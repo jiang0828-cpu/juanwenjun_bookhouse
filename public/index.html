@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>文隽书屋 · 字里藏山河 · 灯下见人心</title>
+  <meta name="description" content="文隽书屋：多体裁当代文学馆，收录长篇连载、短篇小说、散文随笔、历史特稿、社会学田野与诗词戏剧。愿你在此寻到旧时光，也寻到自己。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="文隽书屋 · 字里藏山河 · 灯下见人心" />
+  <meta property="og:description" content="推开木门，在灯下静心读几页好字。涵盖现实主义长篇、短篇集、散文、史笔、田野观察与诗剧。" />
+  <meta property="og:image" content="assets/wenjun_storefront.jpg" />
+  <style>
+    :root {
+      --bg: #F3EAD6;
+      --surface: #FAF4E6;
+      --surface-soft: #E9DEC5;
+      --ink: #2A1F17;
+      --muted: #6E5D4E;
+      --border: #D7C7A9;
+      --walnut: #4A3222;
+      --brand: #8F4324;
+      --brand-soft: rgba(143, 67, 36, 0.10);
+      --teal: #3C544E;
+      --amber: #B87A2B;
+      --good: #355E4B;
+      --fs-body: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    }
+    [data-theme="paper"] {
+      --bg: #FAF7F0; --surface: #FFFFFF; --surface-soft: #EFE8D8; --ink: #1F1D1A; --muted: #6A635A; --border: #E2D9C5;
+    }
+    [data-theme="night"] {
+      --bg: #171411; --surface: #211C18; --surface-soft: #2C251F; --ink: #E8DFCE; --muted: #A19382; --border: #3A3027;
+      --walnut: #3B281B; --brand: #D0804F; --brand-soft: rgba(208, 128, 79, 0.14); --teal: #628A80; --amber: #D49A45; --good: #6BA889;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    .progress-bar { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: var(--amber); z-index: 60; transition: width 0.1s linear; }
+
+    /* Top Wooden-Plaque Masthead */
+    header.topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--walnut);
+      color: #F6EBD8;
+      border-bottom: 2px solid var(--amber);
+      padding: 11px 20px;
+    }
+    .topbar-inner { max-width: 1160px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand-block { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-plaque {
+      border: 1px solid rgba(216, 175, 108, 0.6);
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #F6E6C9;
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .brand-motto { font-size: 12px; color: #D4C3A8; letter-spacing: 0.04em; }
+
+    nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    nav.tabs button {
+      appearance: none; border: 1px solid rgba(216, 175, 108, 0.35); background: transparent; color: #E8DAC0;
+      font-family: var(--font-sans); font-size: 13px; padding: 6px 13px; border-radius: 5px; cursor: pointer;
+    }
+    nav.tabs button:hover { border-color: var(--amber); color: #FFF; }
+    nav.tabs button.active { background: var(--amber); border-color: var(--amber); color: #241911; font-weight: 700; }
+
+    button.btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-family: var(--font-sans); font-size: 13px; padding: 6px 13px; border-radius: 5px; cursor: pointer; min-height: 34px;
+    }
+    button.btn:hover:not(:disabled) { border-color: var(--brand); }
+    button.btn:disabled { opacity: 0.42; cursor: default; }
+    button.btn.primary { background: var(--brand); border-color: var(--brand); color: #FAF4E6; font-weight: 600; }
+    button.btn.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 600; }
+
+    main.container { max-width: 1160px; margin: 0 auto; padding: 26px 20px 80px; }
+    .hidden { display: none !important; }
+
+    /* Storefront Hero (书屋门面 + 今日灯下概览) */
+    .storefront-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--walnut);
+      border-radius: 8px;
+      padding: 26px;
+      margin-bottom: 26px;
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .storefront-frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+    .storefront-circle {
+      width: 288px;
+      height: 288px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 5px solid var(--walnut);
+      box-shadow: 0 10px 26px rgba(42, 31, 23, 0.22);
+      background: #2A1F17;
+    }
+    .storefront-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .storefront-quote {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 280px;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .wooden-notice {
+      padding: 16px 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 6px;
+    }
+    .notice-kicker { font-size: 12px; color: var(--brand); font-weight: 700; letter-spacing: 0.05em; }
+    .wooden-notice h1 { margin: 6px 0 8px; font-size: 24px; line-height: 1.3; }
+    .wooden-notice p { margin: 0 0 14px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    .shelf-overview-box {
+      padding: 16px 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .overview-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .overview-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .overview-stats { font-size: 12px; color: var(--muted); }
+    .hall-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+    .hall-row {
+      display: grid; grid-template-columns: 68px 1fr 48px; gap: 8px; align-items: center;
+      font-size: 12px; cursor: pointer; padding: 4px 6px; border-radius: 4px;
+    }
+    .hall-row:hover { background: var(--surface-soft); }
+    .hall-bar-track { height: 7px; background: var(--surface-soft); border-radius: 4px; overflow: hidden; }
+    .hall-bar-fill { height: 100%; border-radius: 4px; }
+
+    /* Classification Shelf Bar */
+    .shelf-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .shelf-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .search-input, .sort-select {
+      padding: 6px 11px; border: 1px solid var(--border); border-radius: 5px;
+      background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 13px;
+    }
+
+    /* Book Cards (老木书架陈列) */
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+    .book-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      display: grid; grid-template-columns: 11px minmax(0, 1fr);
+      overflow: hidden; cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .book-card:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: 0 8px 20px rgba(42, 31, 23, 0.10); }
+    .book-spine { width: 11px; height: 100%; }
+    .book-card-body { padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .card-meta-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 3px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .badge.teal { background: rgba(60, 84, 78, 0.12); color: var(--teal); }
+    .code-tag { font-size: 11px; color: var(--muted); }
+    .book-card h3 { margin: 6px 0 6px; font-size: 19px; line-height: 1.35; }
+    .book-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--border); }
+
+    /* Magazine Banner */
+    .mag-banner {
+      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--brand);
+      border-radius: 8px; padding: 26px; margin-bottom: 22px;
+    }
+    .mag-banner h2 { margin: 8px 0 10px; font-size: 24px; }
+    .mag-banner p { margin: 0; font-size: 15px; line-height: 1.8; color: var(--muted); }
+
+    /* Frontispiece & Reader */
+    .frontispiece {
+      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--walnut);
+      border-radius: 8px; padding: 24px 28px; margin-bottom: 24px;
+      display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 24px; align-items: start;
+    }
+    .book-cover-art {
+      height: 158px; border-radius: 4px 7px 7px 4px; color: #FAF4E6; padding: 14px 12px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-left: 6px solid var(--amber); box-shadow: 4px 6px 14px rgba(42, 31, 23, 0.18);
+    }
+    .cover-kicker { font-size: 10px; letter-spacing: 0.1em; color: #E2C5A8; }
+    .cover-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .cover-author { font-size: 11px; color: #D8CFC2; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 6px; }
+    .fp-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin: 8px 0 12px; }
+    .fp-summary { font-size: 14.5px; line-height: 1.75; color: var(--ink); margin: 0; }
+
+    .reader-wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; align-items: start; }
+    aside.reader-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 14px; }
+    .side-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .toc-btn { width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--ink); padding: 9px 6px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+    .toc-btn.active { color: var(--brand); font-weight: 700; }
+    article.prose-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 34px 42px; max-width: 760px; }
+    .prose-head { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+    .prose-head h1 { margin: 6px 0 8px; font-size: 27px; line-height: 1.3; }
+    .prose-body { font-size: var(--fs-body); line-height: 1.92; }
+    .prose-body p { margin: 0 0 1.2em; text-align: justify; }
+    .prose-body.indent p { text-indent: 2em; }
+    .prose-body h2 { font-size: 19px; margin: 1.6em 0 0.7em; color: var(--brand); }
+    .chapter-pager { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    .fb-box { background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--amber); border-radius: 8px; padding: 22px; margin-top: 26px; max-width: 760px; }
+    .score-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+    .score-btn { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 5px; cursor: pointer; }
+    .score-btn.active { background: var(--brand); border-color: var(--brand); color: #FFF; font-weight: 700; }
+    textarea.field, input.field { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; }
+    pre.log-pre { white-space: pre-wrap; word-break: break-word; font-family: var(--font-sans); font-size: 13px; line-height: 1.7; background: var(--bg); padding: 14px; border-radius: 6px; border: 1px solid var(--border); margin: 8px 0 0; }
+    .doc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 26px 30px; max-width: 900px; }
+    .weight-track { height: 6px; background: var(--surface-soft); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+    .weight-fill { height: 100%; background: var(--brand); border-radius: 4px; }
+
+    /* Auth Gate (书屋门禁迎宾屏) */
+    .auth-gate {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: var(--bg);
+    }
+    .auth-card {
+      width: min(440px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--walnut);
+      border-radius: 10px;
+      padding: 28px 26px;
+      box-shadow: 0 14px 36px rgba(42, 31, 23, 0.14);
+      text-align: center;
+    }
+    .auth-seal-img {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--walnut);
+      margin: 0 auto 12px;
+      display: block;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 18px 0 16px;
+    }
+    .auth-field {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .auth-err {
+      min-height: 18px;
+      font-size: 12px;
+      color: #A63A2B;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    @media (max-width: 920px) {
+      .storefront-hero { grid-template-columns: 1fr; }
+      .reader-wrap { grid-template-columns: 1fr; }
+      aside.reader-side { position: static; }
+    }
+    @media (max-width: 600px) {
+      .hall-bars { grid-template-columns: 1fr; }
+      .frontispiece { grid-template-columns: 1fr; }
+      .storefront-circle { width: 220px; height: 220px; }
+      article.prose-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- 隐蔽馆长入口弹窗（默认隐藏，连点两下顶部“文隽书屋”木匾唤醒） -->
+  <section id="authGate" class="auth-gate hidden" style="position:fixed;inset:0;z-index:90;background:rgba(23,20,17,0.72);">
+    <div class="auth-card" style="position:relative;">
+      <button type="button" class="btn" id="btnCloseAuth" style="position:absolute;top:14px;right:14px;padding:4px 10px;min-height:28px;">关闭</button>
+      <img class="auth-seal-img" src="assets/wenjun_storefront.jpg" alt="文隽书屋" />
+      <div class="brand-plaque" id="gatePlaque" style="display:inline-block;background:var(--walnut);color:#F6E6C9;margin-bottom:8px;cursor:default;">文隽书屋</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">字里藏山河 · 灯下见人心</div>
+
+      <form id="authForm">
+        <div class="auth-field" id="adminUserWrap">
+          <label for="authUsername">账号</label>
+          <input class="field" id="authUsername" type="text" autocomplete="username" placeholder="请输入账号" />
+        </div>
+        <div class="auth-field">
+          <label for="authPassword" id="authPassLabel">口令</label>
+          <input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="请输入口令" />
+        </div>
+        <div class="auth-err" id="authError"></div>
+        <button class="btn primary" type="submit" style="width:100%;min-height:40px;font-size:14px;">推门入馆</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block" id="topPlaqueBtn" title="文隽书屋">
+        <div class="brand-plaque">文隽书屋</div>
+        <div class="brand-motto">字里藏山河 · 灯下见人心</div>
+      </div>
+      <nav class="tabs" id="mainTabs">
+        <button class="btn active" data-view="library">入馆看书</button>
+        <button class="btn" data-view="magazine">致读者信</button>
+        <button class="btn hidden" id="navMastersBtn" data-view="masters">驻馆先生</button>
+        <button class="btn hidden" id="navDocsBtn" data-view="docs">书屋手记</button>
+        <span id="roleBadge" style="font-size:12px;color:#E2C5A8;align-self:center;padding:0 6px;"></span>
+        <button class="hidden" id="btnLogout" title="退出馆长模式">退出管理</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: LIBRARY HALL -->
+    <section id="view-library">
+      <!-- 书屋门面与馆藏概览 -->
+      <div class="storefront-hero">
+        <div class="storefront-frame">
+          <div class="storefront-circle">
+            <img src="assets/wenjun_storefront.jpg" alt="文隽书屋门面" />
+          </div>
+          <div class="storefront-quote">
+            书籍是屹立在时间的汪洋大海中的灯塔。<br />
+            <span style="color:var(--brand);font-weight:600;">愿你在此寻到旧时光，也寻到自己</span>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="wooden-notice" id="heroFeature"></div>
+          <div class="shelf-overview-box">
+            <div class="overview-head">
+              <h2>书屋分架概览（点击直达对应书架）</h2>
+              <span class="overview-stats" id="overviewStats"></span>
+            </div>
+            <div class="hall-bars" id="hallBars"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 图书分类架控制栏 -->
+      <div class="shelf-header" style="flex-direction:column;align-items:stretch;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div class="filter-pills" id="genreFilters"></div>
+          <div class="shelf-tools">
+            <select id="sortSelect" class="sort-select">
+              <option value="weight">按先生口碑排序</option>
+              <option value="score">按编委会评分</option>
+              <option value="words">按篇幅字数</option>
+            </select>
+            <input id="searchBox" class="search-input" type="search" placeholder="寻书名、摘要或先生名号…" />
+          </div>
+        </div>
+        <div class="filter-pills" id="collectionFilters" style="padding-top:10px;border-top:1px dashed var(--border);"></div>
+      </div>
+
+      <!-- 分类作品架 -->
+      <div class="grid-cards" id="worksGrid"></div>
+    </section>
+
+    <!-- VIEW 2: MAGAZINE -->
+    <section id="view-magazine" class="hidden">
+      <div id="magazineWrap"></div>
+    </section>
+
+    <!-- VIEW 3: MASTERS & EVOLUTION -->
+    <section id="view-masters" class="hidden">
+      <div class="grid-cards" id="mastersGrid"></div>
+    </section>
+
+    <!-- VIEW 4: UNIFIED HANDBOOK & CHANGELOG -->
+    <section id="view-docs" class="hidden">
+      <div class="doc-card" id="docContent"></div>
+    </section>
+
+    <!-- VIEW 5: BOOK DETAIL & READER -->
+    <section id="view-reader" class="hidden">
+      <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <button class="btn" id="btnBackLibrary">← 回到书屋大厅</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="btnSizeDown">字小些</button>
+          <button class="btn" id="btnSizeUp">字大些</button>
+          <button class="btn" data-theme-set="light">旧木纸页</button>
+          <button class="btn" data-theme-set="paper">素白宣纸</button>
+          <button class="btn" data-theme-set="night">灯下夜读</button>
+          <button class="btn primary" id="btnShareWork">抄录分享给友人</button>
+        </div>
+      </div>
+
+      <!-- 作品点击后的藏书扉页与简介 -->
+      <div class="frontispiece" id="readerFrontispiece"></div>
+
+      <div class="reader-wrap">
+        <aside class="reader-side">
+          <div class="side-box">
+            <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px;">卷目索引</div>
+            <div id="rToc"></div>
+          </div>
+        </aside>
+
+        <div>
+          <article class="prose-card">
+            <div class="prose-head">
+              <div style="font-size:12px;color:var(--brand);font-weight:700;" id="rKicker"></div>
+              <h1 id="rChTitle"></h1>
+              <div style="font-size:12px;color:var(--muted);" id="rChMeta"></div>
+            </div>
+            <div class="prose-body indent" id="rBody"></div>
+            <div class="chapter-pager">
+              <button class="btn" id="btnPrevCh">← 上一章</button>
+              <span id="rPageInfo" style="font-size:12px;color:var(--muted);"></span>
+              <button class="btn" id="btnNextCh">下一章 →</button>
+            </div>
+          </article>
+
+          <div id="shareBanner" class="fb-box hidden" style="border-top-color:var(--teal);">
+            <div style="font-weight:700;margin-bottom:8px;">已拟好荐书便条与书签卡（发给同事与友人共读）</div>
+            <textarea id="shareText" class="field" rows="4"></textarea>
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="btn primary" id="btnCopyNow">复制便条与直达链接</button>
+              <button class="btn" id="btnMakeBookmark">生成金句书签图 (PNG)</button>
+              <span id="shareMsg" style="font-size:12px;color:var(--good);"></span>
+            </div>
+            <div id="bookmarkPreviewWrap" class="hidden" style="margin-top:14px;">
+              <canvas id="bookmarkCanvas" width="600" height="820" style="max-width:280px;width:100%;border:1px solid var(--border);border-radius:6px;display:block;"></canvas>
+              <a id="btnDownloadBookmark" class="btn primary" download="wenjun_bookmark.png" style="display:inline-block;margin-top:8px;text-decoration:none;">保存书签图片</a>
+            </div>
+          </div>
+
+          <div class="fb-box">
+            <h3 style="margin:0 0 6px;font-size:17px;">读后手记</h3>
+            <p style="margin:0;font-size:13px;color:var(--muted);">读罢此篇，欢迎在此留下一两句感想，与同好书友共品。</p>
+            <div class="score-row" id="rScoreRow"><span style="font-size:13px;color:var(--muted);margin-right:4px;">评分：</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="rTags"></div>
+            <div style="margin-bottom:10px;">
+              <input class="field" id="fbReader" value="书屋常客" placeholder="你的署名" style="max-width:200px;" />
+            </div>
+            <textarea class="field" id="fbComment" rows="3" placeholder="哪一段让你停下来想了一会儿？写下你的读后感……"></textarea>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <span id="fbStatus" style="font-size:12px;color:var(--good);"></span>
+              <button class="btn primary" id="btnSubmitFb">留下手记</button>
+            </div>
+            <div id="fbList" style="margin-top:18px;display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script>
+    /* __EMBEDDED_DATA__ */
+    const AUTH_HASHES = {
+      guestPass: "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      adminUser: "73d1b1b1bc1dabfb97f216d897b7968e44b06457920f00f2dc6c1ed3be25ad4c",
+      adminPass: "6df8f5efcd20b43db013d7f8945e9c03f11b245177a021b90012010dbe80b6e6",
+    };
+
+    function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const l = bytes.length * 8;
+      const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+      const buf = new Uint8Array(paddedLen);
+      buf.set(bytes);
+      buf[bytes.length] = 0x80;
+      const view = new DataView(buf.buffer);
+      view.setUint32(paddedLen - 4, l >>> 0, false);
+      view.setUint32(paddedLen - 8, Math.floor(l / 0x100000000), false);
+      const rrot = (x, n) => (x >>> n) | (x << (32 - n));
+      const w = new Uint32Array(64);
+      for (let i = 0; i < paddedLen; i += 64) {
+        for (let t = 0; t < 16; t++) w[t] = view.getUint32(i + t * 4, false);
+        for (let t = 16; t < 64; t++) {
+          const s0 = rrot(w[t-15], 7) ^ rrot(w[t-15], 18) ^ (w[t-15] >>> 3);
+          const s1 = rrot(w[t-2], 17) ^ rrot(w[t-2], 19) ^ (w[t-2] >>> 10);
+          w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+          const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+        H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+      }
+      return H.map(x => x.toString(16).padStart(8, "0")).join("");
+    }
+
+    let authMode = "guest";
+    let currentRole = null;
+
+    const GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "历史特稿", "社会学", "诗词戏剧"];
+    const GENRE_COLLECTIONS = {
+      "小说连载": ["现实主义", "浪漫主义", "乡土纪实"],
+      "短篇小说": ["折痕集", "春水集", "器物志"],
+      "散文随笔": ["灯下随笔", "山河手记"],
+      "历史特稿": ["微观史考", "朝野账册"],
+      "社会学":   ["田野切片", "县域观察"],
+      "诗词戏剧": ["行旅诗抄", "独幕世相"],
+    };
+    const GENRE_STYLE = {
+      "小说连载": { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519 0%, #5B3522 100%)", code: "长篇连载" },
+      "短篇小说": { color: "#A85D2C", bg: "linear-gradient(135deg, #3E2A1D 0%, #684126 100%)", code: "短篇" },
+      "散文随笔": { color: "#3C544E", bg: "linear-gradient(135deg, #24332F 0%, #374E48 100%)", code: "散文" },
+      "历史特稿": { color: "#8C6239", bg: "linear-gradient(135deg, #35291C 0%, #58432D 100%)", code: "史笔" },
+      "社会学":   { color: "#354B54", bg: "linear-gradient(135deg, #212E34 0%, #334A54 100%)", code: "田野" },
+      "诗词戏剧": { color: "#6B3A45", bg: "linear-gradient(135deg, #311D22 0%, #542E38 100%)", code: "诗剧" },
+    };
+    const FB_TAGS = ["开篇入戏", "烟火气足", "人物立住了", "耐人寻味", "节奏略缓", "细节稍悬", "说教感重", "意犹未尽"];
+
+    let DATA = window.__BOOKHOUSE_DATA__ || null;
+    let activeGenre = "全部";
+    let activeCollection = "全部合集";
+    let sortBy = "weight";
+    let searchQuery = "";
+    let currentWork = null;
+    let currentChIdx = 0;
+    let fbRating = 9;
+    let fbPickedTags = new Set();
+    let fontSize = 18;
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    const MEMORY_STORAGE = {};
+    function safeGetJson(key, fallback) {
+      try {
+        const raw = window.localStorage ? window.localStorage.getItem(key) : MEMORY_STORAGE[key];
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return MEMORY_STORAGE[key] ? JSON.parse(MEMORY_STORAGE[key]) : fallback;
+      }
+    }
+    function safeSetJson(key, val) {
+      const raw = JSON.stringify(val);
+      MEMORY_STORAGE[key] = raw;
+      try {
+        if (window.localStorage) window.localStorage.setItem(key, raw);
+      } catch {}
+    }
+
+    function showView(name) {
+      ["library", "magazine", "masters", "docs", "reader"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
+      });
+      document.querySelectorAll("#mainTabs button").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === name);
+      });
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch { window.scrollTo(0, 0); }
+    }
+
+    function renderOverview() {
+      const lead = DATA.works[0];
+      const lastRead = safeGetJson("wenjun_last_read", null);
+      const resumeBar = (lastRead && lastRead.workId && DATA.works.some(w => w.id === lastRead.workId))
+        ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+             <span style="color:var(--muted);">上次灯下读到：<strong style="color:var(--ink);">《${esc(lastRead.title)}》· ${esc(lastRead.chTitle)}</strong></span>
+             <button class="btn" style="padding:3px 10px;min-height:26px;font-size:12px;" data-open-work="${esc(lastRead.workId)}" data-ch-idx="${Number(lastRead.chIdx) || 0}">继续阅读 →</button>
+           </div>`
+        : "";
+      document.getElementById("heroFeature").innerHTML = `
+        <div class="notice-kicker">今日灯下主推 · ${esc(lead.genre)}</div>
+        <h1>《${esc(lead.title)}》</h1>
+        <p>${esc(lead.summary)}</p>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button class="btn primary" data-open-work="${esc(lead.id)}" data-ch-idx="0">入座展卷</button>
+          <button class="btn" data-open-work="${esc(lead.id)}" data-ch-idx="${Math.max(0, lead.chapters.length - 1)}">读最新一章（第 ${lead.chapters.length} 章）</button>
+          <span style="font-size:12px;color:var(--muted);">已写 ${lead.total_words.toLocaleString()} 字 · ${esc(lead.author_display.split("·")[0].trim())}</span>
+        </div>
+        ${resumeBar}
+      `;
+
+      const totalWords = DATA.works.reduce((acc, w) => acc + w.total_words, 0);
+      document.getElementById("overviewStats").textContent = `${DATA.works.length} 部馆藏 · ${totalWords.toLocaleString()} 字`;
+
+      const counts = {};
+      DATA.works.forEach(w => { counts[w.genre] = (counts[w.genre] || 0) + w.total_words; });
+      const maxWords = Math.max(1, ...Object.values(counts));
+      document.getElementById("hallBars").innerHTML = GENRES.slice(1).map(g => {
+        const wCount = DATA.works.filter(w => w.genre === g).length;
+        const words = counts[g] || 0;
+        const pct = Math.max(10, Math.round((words / maxWords) * 100));
+        const c = (GENRE_STYLE[g] || {}).color || "#8F4324";
+        return `
+          <div class="hall-row" data-filter-genre="${esc(g)}" title="点击查看 ${esc(g)} 书架">
+            <span style="font-weight:600;color:var(--ink);">${esc(g)}</span>
+            <div class="hall-bar-track"><div class="hall-bar-fill" style="width:${pct}%;background:${c};"></div></div>
+            <span style="text-align:right;color:var(--muted);">${wCount} 部</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterByGenre(g) {
+      activeGenre = g;
+      activeCollection = "全部合集";
+      renderLibrary();
+      try { document.getElementById("worksGrid").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
+    }
+
+    function renderLibrary() {
+      const fBar = document.getElementById("genreFilters");
+      fBar.innerHTML = `<span style="font-size:13px;color:var(--muted);margin-right:4px;">书架分类：</span>`;
+      GENRES.forEach(g => {
+        const b = document.createElement("button");
+        b.className = "btn" + (activeGenre === g ? " active" : "");
+        b.textContent = g;
+        b.dataset.filterGenre = g;
+        fBar.appendChild(b);
+      });
+
+      // 二级合集 / 流派标签：仅在选择了具体类别时展示
+      const cBar = document.getElementById("collectionFilters");
+      if (activeGenre === "全部") {
+        activeCollection = "全部合集";
+        cBar.classList.add("hidden");
+        cBar.innerHTML = "";
+      } else {
+        cBar.classList.remove("hidden");
+        cBar.innerHTML = `<span style="font-size:12px;color:var(--muted);margin-right:4px;">合集流派：</span>`;
+        const curated = GENRE_COLLECTIONS[activeGenre] || [];
+        const fromData = DATA.works
+          .filter(w => w.genre === activeGenre)
+          .map(w => w.collection)
+          .filter(Boolean);
+        const colList = ["全部合集", ...Array.from(new Set([...fromData, ...curated]))];
+        if (!colList.includes(activeCollection)) activeCollection = "全部合集";
+
+        colList.forEach(c => {
+          const count = c === "全部合集"
+            ? DATA.works.filter(w => w.genre === activeGenre).length
+            : DATA.works.filter(w => w.genre === activeGenre && w.collection === c).length;
+          const b = document.createElement("button");
+          b.className = "btn" + (activeCollection === c ? " active" : "");
+          b.style.fontSize = "12px";
+          b.style.padding = "4px 10px";
+          b.style.minHeight = "28px";
+          b.textContent = count > 0 ? `${c} (${count})` : c;
+          b.dataset.filterCollection = c;
+          cBar.appendChild(b);
+        });
+      }
+
+      const weights = (DATA.weights && DATA.weights.masters) || {};
+      const q = searchQuery.trim().toLowerCase();
+      const list = DATA.works.filter(w => {
+        const matchGenre = activeGenre === "全部" || w.genre === activeGenre;
+        const matchCol = activeCollection === "全部合集" || w.collection === activeCollection;
+        const matchQ = !q || [w.title, w.summary, w.author_display, w.genre, w.collection].some(x => String(x || "").toLowerCase().includes(q));
+        return matchGenre && matchCol && matchQ;
+      });
+      list.sort((a, b) => {
+        if (sortBy === "score") return (b.gate_score || 0) - (a.gate_score || 0);
+        if (sortBy === "words") return (b.total_words || 0) - (a.total_words || 0);
+        return (weights[b.master_id]?.weight || 1) - (weights[a.master_id]?.weight || 1);
+      });
+
+      const grid = document.getElementById("worksGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div style="color:var(--muted);font-size:14px;padding:18px 0;">该合集暂无已上架作品，驻馆先生正在灯下赶稿中……</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(w => {
+        const st = GENRE_STYLE[w.genre] || { color: "#8F4324", code: "藏书" };
+        const colBadge = w.collection ? `<span class="badge teal">${esc(w.collection)}</span>` : "";
+        const scoreTag = currentRole === "admin" ? `<span class="code-tag">编委会 ${esc(w.gate_score)} 分</span>` : `<span class="code-tag">${esc(w.published_at || "2026-12-09")}</span>`;
+        return `
+          <div class="book-card" data-open-work="${esc(w.id)}" data-ch-idx="0">
+            <div class="book-spine" style="background:${st.color};"></div>
+            <div class="book-card-body">
+              <div>
+                <div class="card-meta-top">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="badge">${esc(w.genre)}</span>
+                    ${colBadge}
+                  </div>
+                  ${scoreTag}
+                </div>
+                <h3>《${esc(w.title)}》</h3>
+                <p>${esc(w.summary)}</p>
+              </div>
+          <div class="card-foot">
+                <span>${esc(w.author_display)} · ${w.chapters.length} 节 / ${w.total_words.toLocaleString()} 字</span>
+                <span style="color:var(--brand);font-weight:700;">翻开阅读 →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMagazine() {
+      const wrap = document.getElementById("magazineWrap");
+      const letterHtml = `
+        <div class="mag-banner" style="max-width:780px;margin:0 auto 24px;">
+          <span class="badge">文隽书屋 · 致读者</span>
+          <h2 style="margin-top:10px;">写给推门而入的你</h2>
+          <div style="font-size:15.5px;color:var(--ink);margin-top:16px;line-height:1.95;">
+            <p style="margin:0 0 1em;">远道而来的朋友，展信安好：</p>
+            <p style="margin:0 0 1em;">外头的世界很喧闹，日子常常赶着人往前跑。谢谢你愿意在某个清晨、午后或是深夜，推开「文隽书屋」这扇门，坐到灯下来看几页字。</p>
+            <p style="margin:0 0 1em;">我搭起这座小小的书屋，只想做一件朴素的事：把真正用心写出来的文字留在这里。无论是一段普通人的悲欢、一页尘封的历史、一场田野里的风，还是几句写给夜归人的短诗，我都希望它们能陪你看见一个更辽阔、也更真实的世界；更希望你在别人的故事里，照见自己，找到一份安顿心神的力量。</p>
+            <p style="margin:0 0 1em;">书屋的门永远向爱读书的人敞开。这里不急着赶路，你读得慢些也无妨。若某一句话恰好碰到了你心口最软或最硬的地方，请一定告诉我——你的每一次翻阅、每一句真话，都是这盏灯一直亮下去的原因。</p>
+            <p style="margin:1.4em 0 0;font-weight:600;color:var(--brand);">至诚致敬，祝你在这里寻到好书，也寻到自己。</p>
+            <p style="margin:0.4em 0 0;font-size:13px;color:var(--muted);">文隽书屋 敬上</p>
+          </div>
+        </div>
+
+        <div class="fb-box" style="max-width:780px;margin:0 auto;">
+          <h3 style="margin:0 0 6px;font-size:18px;">书友茶座 · 了解你与你的阅读足迹</h3>
+          <p style="margin:0 0 16px;font-size:13px;color:var(--muted);">想多了解一点你的阅读习惯与心意——你平时喜欢读什么、什么时候读书、对书屋有什么期待或建议，都可以留在这里。</p>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
+            <div>
+              <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600;">你的称呼 / 笔名</label>
+              <input class="field" id="guestNameInput" placeholder="如：林先生 / 书屋常客" />
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600;">常在何时读书</label>
+              <select class="sort-select" id="guestTimeSelect" style="width:100%;height:40px;">
+                <option value="深夜灯下">深夜灯下（睡前慢读）</option>
+                <option value="清晨通勤">清晨通勤（路上碎片）</option>
+                <option value="午后小憩">午后小憩（茶余片刻）</option>
+                <option value="周末整块">周末整块（沉浸长读）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">偏爱的作品类型（可多选）</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="guestGenrePrefs"></div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600;">读后感、想看的题材或给书屋的建议</label>
+            <textarea class="field" id="guestMessageInput" rows="3" placeholder="说说你最近在读哪篇、有什么共鸣，或者下一期想看到什么样的新故事……"></textarea>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <span id="guestSaveStatus" style="font-size:12px;color:var(--good);"></span>
+            <button class="btn primary" id="btnSaveGuestLog">记入书屋阅读册</button>
+          </div>
+
+          <div id="guestHistoryList" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      `;
+      wrap.innerHTML = letterHtml;
+      initGuestTeaRoom();
+    }
+
+    function initGuestTeaRoom() {
+      const prefOptions = ["现实主义长篇", "短篇小说", "散文随笔", "历史叙事", "社会田野", "诗词戏剧"];
+      const pickedPrefs = new Set(safeGetJson("wenjun_guest_prefs", ["现实主义长篇"]));
+      const nameInput = document.getElementById("guestNameInput");
+      const timeSelect = document.getElementById("guestTimeSelect");
+      const savedProfile = safeGetJson("wenjun_guest_profile", {});
+      if (savedProfile.name) nameInput.value = savedProfile.name;
+      if (savedProfile.readTime) timeSelect.value = savedProfile.readTime;
+
+      const prefWrap = document.getElementById("guestGenrePrefs");
+      prefOptions.forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn" + (pickedPrefs.has(opt) ? " active" : "");
+        b.style.fontSize = "12px";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (pickedPrefs.has(opt)) pickedPrefs.delete(opt); else pickedPrefs.add(opt);
+          b.classList.toggle("active", pickedPrefs.has(opt));
+        };
+        prefWrap.appendChild(b);
+      });
+
+      function renderGuestLogs() {
+        const localLogs = safeGetJson("wenjun_guest_tea_logs", []);
+        const serverLogs = (DATA.feedback || []).filter(f => f.work_id === "BOOKHOUSE_LETTER");
+        const all = [...localLogs, ...serverLogs];
+        const listEl = document.getElementById("guestHistoryList");
+        if (!all.length) {
+          listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);">茶座册页尚新，欢迎写下你的阅读偏好与第一句回音。</div>`;
+          return;
+        }
+        listEl.innerHTML = all.map(item => `
+          <div style="padding:12px 14px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:13px;">
+            <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:4px;flex-wrap:wrap;gap:6px;">
+              <strong style="color:var(--ink);">${esc(item.reader)} · ${esc(item.read_time || "灯下慢读")}</strong>
+              <span>${esc(item.time)}</span>
+            </div>
+            ${(item.tags && item.tags.length) ? `<div style="color:var(--brand);font-size:12px;margin-bottom:4px;">偏爱：${item.tags.map(esc).join(" · ")}</div>` : ""}
+            ${item.comment ? `<div style="line-height:1.65;">${esc(item.comment)}</div>` : ""}
+          </div>
+        `).join("");
+      }
+      renderGuestLogs();
+
+      document.getElementById("btnSaveGuestLog").onclick = async () => {
+        const reader = nameInput.value.trim() || "书屋常客";
+        const readTime = timeSelect.value;
+        const comment = document.getElementById("guestMessageInput").value.trim();
+        const tags = Array.from(pickedPrefs);
+        const statusEl = document.getElementById("guestSaveStatus");
+
+        safeSetJson("wenjun_guest_profile", { name: reader, readTime });
+        safeSetJson("wenjun_guest_prefs", tags);
+
+        const payload = {
+          work_id: "BOOKHOUSE_LETTER",
+          reader,
+          read_time: readTime,
+          rating: 9,
+          tags,
+          comment: comment || `登记了阅读偏好（${readTime}）`,
+          time: new Date().toLocaleString("zh-CN", { hour12: false }),
+        };
+
+        let synced = false;
+        if (location.protocol.startsWith("http")) {
+          try {
+            const res = await fetch("/api/feedback", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            if (res.ok) {
+              DATA = await (await fetch("/api/bookhouse")).json();
+              synced = true;
+              statusEl.textContent = "已记入书屋阅读册，谢谢你的来信！";
+            }
+          } catch {}
+        }
+        if (!synced) {
+          const logs = safeGetJson("wenjun_guest_tea_logs", []);
+          logs.unshift(payload);
+          safeSetJson("wenjun_guest_tea_logs", logs);
+          statusEl.textContent = "已记入你的书屋阅读册，谢谢你的分享！";
+        }
+        document.getElementById("guestMessageInput").value = "";
+        renderGuestLogs();
+      };
+    }
+
+    function renderMasters() {
+      const weights = (DATA.weights && DATA.weights.masters) || {};
+      document.getElementById("mastersGrid").innerHTML = (DATA.masters || []).map(m => {
+        const wInfo = weights[m.id] || { weight: 1.0, avg_rating: 8.8 };
+        const pct = Math.min(100, Math.round((wInfo.weight / 2.0) * 100));
+        return `
+          <div class="book-card" style="cursor:default;">
+            <div class="book-spine" style="background:var(--walnut);"></div>
+            <div class="book-card-body">
+              <div>
+                <div class="card-meta-top">
+                  <span class="badge teal">${esc(m.genre)}</span>
+                  <span class="code-tag">读者口碑 ${wInfo.avg_rating} 分 · 排期权重 ${wInfo.weight}</span>
+                </div>
+                <h3>${esc(m.name)}</h3>
+                <p>${esc(m.tagline)}</p>
+                <div class="weight-track"><div class="weight-fill" style="width:${pct}%;"></div></div>
+                <p style="margin-top:10px;font-size:12px;"><strong>案头铁律：</strong>${esc(m.craft)}</p>
+              </div>
+              <details style="font-size:12px;color:var(--muted);margin-top:6px;">
+                <summary style="cursor:pointer;font-weight:600;color:var(--ink);">翻看先生自省录与读者手记</summary>
+                <pre class="log-pre">${esc(m.shame_log + "\n" + m.pain_map)}</pre>
+              </details>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function mdToHtml(md) {
+      const lines = String(md || "").replace(/<!--[\s\S]*?-->/g, "").split("\n");
+      let out = [];
+      let inCode = false;
+      let inTable = false;
+      let inList = false;
+      const inline = s => esc(s)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, '<code style="background:var(--surface-soft);padding:1px 5px;border-radius:3px;font-size:12.5px;">$1</code>');
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.trim().startsWith("```")) {
+          if (inTable) { out.push("</tbody></table></div>"); inTable = false; }
+          if (inList) { out.push("</ul>"); inList = false; }
+          if (!inCode) { inCode = true; out.push('<pre class="log-pre" style="margin:12px 0;">'); }
+          else { inCode = false; out.push("</pre>"); }
+          continue;
+        }
+        if (inCode) { out.push(esc(line) + "\n"); continue; }
+
+        if (line.trim().startsWith("|")) {
+          if (inList) { out.push("</ul>"); inList = false; }
+          const cells = line.trim().slice(1, -1).split("|").map(c => c.trim());
+          if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+          if (!inTable) {
+            inTable = true;
+            out.push('<div style="overflow-x:auto;margin:12px 0;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr>');
+            cells.forEach(c => out.push(`<th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);color:var(--brand);">${inline(c)}</th>`));
+            out.push("</tr></thead><tbody>");
+          } else {
+            out.push("<tr>");
+            cells.forEach(c => out.push(`<td style="padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;">${inline(c)}</td>`));
+            out.push("</tr>");
+          }
+          continue;
+        }
+        if (inTable) { out.push("</tbody></table></div>"); inTable = false; }
+
+        if (/^\s*[-*]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+          if (!inList) { inList = true; out.push('<ul style="margin:8px 0 12px 20px;padding:0;line-height:1.75;font-size:14px;">'); }
+          out.push(`<li style="margin-bottom:4px;">${inline(line.replace(/^\s*(?:[-*]|\d+\.)\s+/, ""))}</li>`);
+          continue;
+        }
+        if (inList) { out.push("</ul>"); inList = false; }
+
+        const t = line.trim();
+        if (!t) continue;
+        if (t === "---") { out.push('<hr style="border:0;border-top:1px solid var(--border);margin:20px 0;">'); }
+        else if (t.startsWith("### ")) { out.push(`<h3 style="margin:18px 0 8px;font-size:16px;color:var(--brand);">${inline(t.slice(4))}</h3>`); }
+        else if (t.startsWith("## ")) { out.push(`<h2 style="margin:24px 0 10px;font-size:19px;border-bottom:1px solid var(--border);padding-bottom:6px;">${inline(t.slice(3))}</h2>`); }
+        else if (t.startsWith("# ")) { out.push(`<h1 style="margin:0 0 12px;font-size:24px;">${inline(t.slice(2))}</h1>`); }
+        else if (t.startsWith("> ")) { out.push(`<blockquote style="margin:10px 0;padding:10px 14px;background:var(--bg);border-left:3px solid var(--amber);font-size:13.5px;line-height:1.7;">${inline(t.slice(2))}</blockquote>`); }
+        else { out.push(`<p style="margin:8px 0;font-size:14px;line-height:1.75;">${inline(t)}</p>`); }
+      }
+      if (inTable) out.push("</tbody></table></div>");
+      if (inList) out.push("</ul>");
+      if (inCode) out.push("</pre>");
+      return out.join("");
+    }
+
+    function renderDocs() {
+      const el = document.getElementById("docContent");
+      el.innerHTML = mdToHtml(DATA.handbook || "暂无说明文档");
+    }
+
+    window.openWork = function(workId, chIdx = 0) {
+      currentWork = DATA.works.find(w => w.id === workId);
+      if (!currentWork) return;
+      currentChIdx = Math.max(0, Math.min(chIdx, currentWork.chapters.length - 1));
+      const ch = currentWork.chapters[currentChIdx] || currentWork.chapters[0];
+      safeSetJson("wenjun_last_read", {
+        workId: currentWork.id,
+        chIdx: currentChIdx,
+        title: currentWork.title,
+        chTitle: ch ? ch.title : "",
+      });
+      try {
+        history.replaceState(null, "", `#work=${encodeURIComponent(currentWork.id)}&ch=${currentChIdx + 1}`);
+      } catch {}
+      renderReader();
+      renderOverview();
+      showView("reader");
+    };
+
+    function renderReader() {
+      const w = currentWork;
+      const ch = w.chapters[currentChIdx] || w.chapters[0];
+      const st = GENRE_STYLE[w.genre] || { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519, #5B3522)", code: "藏书" };
+
+      document.getElementById("readerFrontispiece").innerHTML = `
+        <div class="book-cover-art" style="background:${st.bg};border-left-color:${st.color};">
+          <div class="cover-kicker">文隽书屋 · ${st.code}</div>
+          <div class="cover-title">《${esc(w.title)}》</div>
+          <div class="cover-author">${esc(w.author_display)}</div>
+        </div>
+        <div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="badge">${esc(w.genre)}</span>
+            ${w.collection ? `<span class="badge">${esc(w.collection)}</span>` : ""}
+            ${currentRole === "admin" ? `<span class="badge teal">编委会 ${esc(w.gate_score)} 分</span>` : ""}
+            <span class="code-tag">上架日期 ${esc(w.published_at || "2026-12-09")}</span>
+          </div>
+          <h2 style="margin:8px 0 4px;font-size:22px;">《${esc(w.title)}》</h2>
+          <div class="fp-meta">
+            <span>作者：${esc(w.author_display)}</span>
+            <span>全书体量：${w.chapters.length} 节 · ${w.total_words.toLocaleString()} 字</span>
+          </div>
+          <p class="fp-summary"><strong>藏书按语：</strong>${esc(w.summary)}</p>
+        </div>
+      `;
+
+      document.getElementById("rToc").innerHTML = w.chapters.map((c, idx) => `
+        <button class="toc-btn ${idx === currentChIdx ? "active" : ""}" data-open-work="${esc(w.id)}" data-ch-idx="${idx}">
+          <span>${esc(c.title)}</span><span>${c.words} 字</span>
+        </button>
+      `).join("");
+
+      document.getElementById("rKicker").textContent = `《${w.title}》 · ${w.genre}`;
+      document.getElementById("rChTitle").textContent = ch.title;
+      document.getElementById("rChMeta").textContent = `约 ${ch.words.toLocaleString()} 字 · 抄录于 ${ch.updated}`;
+
+      const bodyEl = document.getElementById("rBody");
+      const isPoemOrDrama = w.genre === "诗词戏剧";
+      bodyEl.className = "prose-body" + (isPoemOrDrama ? "" : " indent");
+      bodyEl.style.fontSize = fontSize + "px";
+
+      const blocks = ch.content.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+      bodyEl.innerHTML = blocks.map(b => {
+        if (b.startsWith("## ")) return `<h2>${esc(b.slice(3))}</h2>`;
+        if (b === "---") return `<hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">`;
+        return `<p>${esc(b).replace(/\n/g, "<br>")}</p>`;
+      }).join("");
+
+      const prev = document.getElementById("btnPrevCh");
+      const next = document.getElementById("btnNextCh");
+      prev.disabled = currentChIdx <= 0;
+      next.disabled = currentChIdx >= w.chapters.length - 1;
+      next.textContent = next.disabled ? "已是最新一章（静候下回）" : "下一章 →";
+      document.getElementById("rPageInfo").textContent = `第 ${currentChIdx + 1} / ${w.chapters.length} 节`;
+
+      renderFeedbackList();
+    }
+
+    function renderFeedbackList() {
+      const local = safeGetJson("wenjun_bookhouse_local_fb", []);
+      const all = [...local, ...(DATA.feedback || [])].filter(f => f.work_id === currentWork.id);
+      const wrap = document.getElementById("fbList");
+      if (!all.length) {
+        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);">案头尚空，欢迎写下你的第一则读后手记。</div>`;
+        return;
+      }
+      wrap.innerHTML = all.map(f => `
+        <div style="padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:13px;">
+          <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:4px;">
+            <strong style="color:var(--ink);">${esc(f.reader)} · ${f.rating}/10 分</strong>
+            <span>${esc(f.time)}</span>
+          </div>
+          ${(f.tags && f.tags.length) ? `<div style="color:var(--brand);font-size:12px;margin-bottom:4px;">${f.tags.map(esc).join(" · ")}</div>` : ""}
+          <div>${esc(f.comment)}</div>
+        </div>
+      `).join("");
+    }
+
+    function setupControls() {
+      document.addEventListener("click", e => {
+        const openEl = e.target.closest("[data-open-work]");
+        if (openEl) {
+          const wid = openEl.getAttribute("data-open-work");
+          const ch = parseInt(openEl.getAttribute("data-ch-idx") || "0", 10);
+          openWork(wid, isNaN(ch) ? 0 : ch);
+          return;
+        }
+        const genreEl = e.target.closest("[data-filter-genre]");
+        if (genreEl) {
+          filterByGenre(genreEl.getAttribute("data-filter-genre"));
+          return;
+        }
+        const colEl = e.target.closest("[data-filter-collection]");
+        if (colEl) {
+          activeCollection = colEl.getAttribute("data-filter-collection");
+          renderLibrary();
+          return;
+        }
+        const viewEl = e.target.closest("[data-show-view]");
+        if (viewEl) {
+          showView(viewEl.getAttribute("data-show-view"));
+        }
+      });
+      document.querySelectorAll("#mainTabs button").forEach(b => { b.onclick = () => showView(b.dataset.view); });
+      document.getElementById("searchBox").addEventListener("input", e => { searchQuery = e.target.value; renderLibrary(); });
+      document.getElementById("sortSelect").addEventListener("change", e => { sortBy = e.target.value; renderLibrary(); });
+
+      document.getElementById("btnBackLibrary").onclick = () => showView("library");
+      document.getElementById("btnPrevCh").onclick = () => { if (currentChIdx > 0) openWork(currentWork.id, currentChIdx - 1); };
+      document.getElementById("btnNextCh").onclick = () => { if (currentChIdx < currentWork.chapters.length - 1) openWork(currentWork.id, currentChIdx + 1); };
+      document.getElementById("btnSizeUp").onclick = () => { fontSize = Math.min(24, fontSize + 2); document.getElementById("rBody").style.fontSize = fontSize + "px"; };
+      document.getElementById("btnSizeDown").onclick = () => { fontSize = Math.max(15, fontSize - 2); document.getElementById("rBody").style.fontSize = fontSize + "px"; };
+      document.querySelectorAll("[data-theme-set]").forEach(b => {
+        b.onclick = () => {
+          const t = b.dataset.themeSet;
+          if (t === "light") document.documentElement.removeAttribute("data-theme");
+          else document.documentElement.setAttribute("data-theme", t);
+        };
+      });
+      document.getElementById("btnShareWork").onclick = () => {
+        const box = document.getElementById("shareBanner");
+        box.classList.toggle("hidden");
+        const directUrl = location.href.split("#")[0] + `#work=${encodeURIComponent(currentWork.id)}&ch=${currentChIdx + 1}`;
+        document.getElementById("shareText").value =
+          `在【文隽书屋】读到 ${currentWork.author_display} 的《${currentWork.title}》：\n${currentWork.summary}\n直达阅读：${directUrl}`;
+      };
+      document.getElementById("btnCopyNow").onclick = async () => {
+        const txt = document.getElementById("shareText").value;
+        try { await navigator.clipboard.writeText(txt); } catch {}
+        document.getElementById("shareMsg").textContent = "已复制！";
+      };
+      document.getElementById("btnMakeBookmark").onclick = () => {
+        const ch = currentWork.chapters[currentChIdx] || currentWork.chapters[0];
+        const firstPara = (ch.content.split(/\n\s*\n/).find(p => p.trim() && !p.trim().startsWith("#")) || currentWork.summary).trim().slice(0, 110);
+        const canvas = document.getElementById("bookmarkCanvas");
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#F3EAD6";
+        ctx.fillRect(0, 0, 600, 820);
+        ctx.fillStyle = "#4A3222";
+        ctx.fillRect(0, 0, 600, 18);
+        ctx.fillRect(0, 802, 600, 18);
+        ctx.strokeStyle = "#B87A2B";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(28, 36, 544, 748);
+
+        ctx.fillStyle = "#8F4324";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText("文隽书屋 · 摘句书签", 56, 86);
+        ctx.fillStyle = "#6E5D4E";
+        ctx.font = "16px sans-serif";
+        ctx.fillText("字里藏山河 · 灯下见人心", 56, 116);
+
+        ctx.fillStyle = "#2A1F17";
+        ctx.font = "bold 32px sans-serif";
+        ctx.fillText(`《${currentWork.title}》`, 56, 186);
+        ctx.fillStyle = "#6E5D4E";
+        ctx.font = "18px sans-serif";
+        ctx.fillText(`${currentWork.author_display} · ${ch.title}`, 56, 224);
+
+        ctx.fillStyle = "#2A1F17";
+        ctx.font = "22px sans-serif";
+        let y = 290;
+        let line = "";
+        for (const char of firstPara + "……") {
+          if (ctx.measureText(line + char).width > 480) {
+            ctx.fillText(line, 56, y);
+            line = char;
+            y += 38;
+          } else {
+            line += char;
+          }
+        }
+        if (line) ctx.fillText(line, 56, y);
+
+        ctx.fillStyle = "#8F4324";
+        ctx.font = "16px sans-serif";
+        ctx.fillText("愿你在此寻到旧时光，也寻到自己", 56, 738);
+
+        const wrap = document.getElementById("bookmarkPreviewWrap");
+        wrap.classList.remove("hidden");
+        document.getElementById("btnDownloadBookmark").href = canvas.toDataURL("image/png");
+      };
+
+      const sRow = document.getElementById("rScoreRow");
+      for (let i = 1; i <= 10; i++) {
+        const b = document.createElement("button");
+        b.className = "score-btn" + (i === fbRating ? " active" : "");
+        b.textContent = i;
+        b.onclick = () => {
+          fbRating = i;
+          sRow.querySelectorAll(".score-btn").forEach((el, idx) => el.classList.toggle("active", idx + 1 === fbRating));
+        };
+        sRow.appendChild(b);
+      }
+      const tWrap = document.getElementById("rTags");
+      FB_TAGS.forEach(t => {
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.textContent = t;
+        b.onclick = () => {
+          if (fbPickedTags.has(t)) fbPickedTags.delete(t); else fbPickedTags.add(t);
+          b.classList.toggle("active", fbPickedTags.has(t));
+        };
+        tWrap.appendChild(b);
+      });
+
+      document.getElementById("btnSubmitFb").onclick = async () => {
+        const comment = document.getElementById("fbComment").value.trim();
+        const reader = document.getElementById("fbReader").value.trim() || "书屋常客";
+        const status = document.getElementById("fbStatus");
+        if (!comment && fbPickedTags.size === 0) {
+          status.textContent = "请至少选一个标签或写一句手记。";
+          return;
+        }
+        const payload = {
+          work_id: currentWork.id,
+          reader,
+          rating: fbRating,
+          tags: Array.from(fbPickedTags),
+          comment,
+          time: new Date().toLocaleString("zh-CN", { hour12: false }),
+        };
+
+        let syncedLive = false;
+        if (location.protocol.startsWith("http")) {
+          try {
+            const res = await fetch("/api/feedback", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            if (res.ok) {
+              DATA = await (await fetch("/api/bookhouse")).json();
+              syncedLive = true;
+              status.textContent = "已投入信箱，先生自省录与书屋权重已同步更新！";
+              renderMasters();
+              renderDocs("handbook");
+            }
+          } catch {}
+        }
+        if (!syncedLive) {
+          const local = safeGetJson("wenjun_bookhouse_local_fb", []);
+          local.unshift(payload);
+          safeSetJson("wenjun_bookhouse_local_fb", local);
+          try {
+            await navigator.clipboard.writeText(`【文隽书屋读者手记】《${currentWork.title}》评分：${fbRating}/10；标签：${payload.tags.join("、") || "无"}；意见：${comment}`);
+          } catch {}
+          status.textContent = "手记已存好并复制，直接发给掌柜即可同步进化。";
+        }
+        document.getElementById("fbComment").value = "";
+        fbPickedTags.clear();
+        document.querySelectorAll("#rTags button").forEach(x => x.classList.remove("active"));
+        renderFeedbackList();
+      };
+
+      window.addEventListener("scroll", () => {
+        const h = document.documentElement;
+        document.getElementById("progressBar").style.width =
+          Math.min(100, (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100) + "%";
+      });
+    }
+
+    function applyAuthSession(session) {
+      currentRole = session ? session.role : "guest";
+      document.getElementById("authGate").classList.add("hidden");
+      const isAdmin = currentRole === "admin";
+      document.getElementById("navMastersBtn").classList.toggle("hidden", !isAdmin);
+      document.getElementById("navDocsBtn").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btnLogout").classList.toggle("hidden", !isAdmin);
+      document.getElementById("roleBadge").textContent = isAdmin ? "馆长 · super" : "";
+      renderLibrary();
+    }
+
+    function setupAuth() {
+      const gate = document.getElementById("authGate");
+      const errEl = document.getElementById("authError");
+      const topPlaque = document.getElementById("topPlaqueBtn");
+      let plaqueClicks = 0;
+      let clickTimer = null;
+
+      topPlaque.addEventListener("click", () => {
+        plaqueClicks += 1;
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => { plaqueClicks = 0; }, 1200);
+        if (plaqueClicks >= 2 && currentRole !== "admin") {
+          plaqueClicks = 0;
+          gate.classList.remove("hidden");
+          errEl.textContent = "";
+          document.getElementById("authUsername").focus();
+        } else {
+          showView("library");
+        }
+      });
+
+      document.getElementById("btnCloseAuth").onclick = () => {
+        gate.classList.add("hidden");
+        errEl.textContent = "";
+      };
+
+      document.getElementById("authForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const u = document.getElementById("authUsername").value.trim();
+        const p = document.getElementById("authPassword").value;
+        if (sha256Hex(u) === AUTH_HASHES.adminUser && sha256Hex(p) === AUTH_HASHES.adminPass) {
+          const sess = { role: "admin" };
+          safeSetJson("wenjun_bookhouse_session", sess);
+          document.getElementById("authPassword").value = "";
+          applyAuthSession(sess);
+        } else {
+          errEl.textContent = "账号或口令有误。";
+        }
+      });
+
+      document.getElementById("btnLogout").onclick = () => {
+        safeSetJson("wenjun_bookhouse_session", null);
+        applyAuthSession({ role: "guest" });
+        showView("library");
+      };
+
+      const saved = safeGetJson("wenjun_bookhouse_session", null);
+      if (saved && saved.role === "admin") {
+        applyAuthSession(saved);
+      } else {
+        applyAuthSession({ role: "guest" });
+      }
+    }
+
+    function openFromHash() {
+      const h = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const wid = h.get("work");
+      if (wid && DATA.works.some(w => w.id === wid)) {
+        const chNum = parseInt(h.get("ch") || "1", 10);
+        openWork(wid, isNaN(chNum) ? 0 : Math.max(0, chNum - 1));
+      }
+    }
+
+    async function boot() {
+      if (!DATA) {
+        const res = await fetch("/api/bookhouse");
+        DATA = await res.json();
+      }
+      setupControls();
+      setupAuth();
+      renderOverview();
+      renderLibrary();
+      renderMagazine();
+      renderMasters();
+      renderDocs("handbook");
+      openFromHash();
+
+      // Live auto-refresh when running on server.py / dynamic host
+      if (location.protocol.startsWith("http")) {
+        setInterval(async () => {
+          try {
+            const res = await fetch("/api/bookhouse");
+            if (!res.ok) return;
+            const fresh = await res.json();
+            if (fresh && fresh.updated_at && fresh.updated_at !== DATA.updated_at) {
+              DATA = fresh;
+              renderOverview();
+              renderLibrary();
+              renderMagazine();
+              renderMasters();
+              renderDocs("handbook");
+              if (currentWork) {
+                const updatedWork = DATA.works.find(w => w.id === currentWork.id);
+                if (updatedWork) { currentWork = updatedWork; renderReader(); }
+              }
+            }
+          } catch {}
+        }, 30000);
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

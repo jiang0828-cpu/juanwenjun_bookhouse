@@ -1,0 +1,520 @@
+#!/usr/bin/env python3
+"""Wenjun Bookhouse (文隽书屋) unified CLI & dual-evolution engine (standard library only).
+
+Commands:
+  init          Initialize the Wenjun Bookhouse workspace and 5 Master Guild brains
+  status        Print masters, works, issues, and evolution weights
+  scan          Scan a markdown manuscript for AI tells and concrete texture
+  evolve        Aggregate reader feedback into masters' SHAME_LOG/maps and platform_weights.json
+  build-static  Compile catalog + full texts into dist/index.html (self-contained) & dist/data.json
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+MASTERS_DIR = ROOT / "masters"
+WORKS_DIR = ROOT / "works"
+ISSUES_DIR = ROOT / "issues"
+PUBLIC_DIR = ROOT / "public"
+DIST_DIR = ROOT / "dist"
+FEEDBACK_FILE = ROOT / "feedback.json"
+WEIGHTS_FILE = ROOT / "platform_weights.json"
+
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+TELLS_RE = {
+    "preachy": r"(?:这一刻|此时此刻)[^。！？\n]{0,25}(?:终于明白|懂得了)|这(?:才是|就是)真正的(?:成长|生活|人生)|生活(?:就是|总是)这样",
+    "ai_cliche": r"眸中闪过|眼中闪过一丝|嘴角勾起一抹|不由自主地|不禁感到|心中五味杂陈|心如刀绞|百感交集|仿佛置身于",
+    "not_but": r"(?:不是|并非|不只是|不仅仅是)[^。！？\n]{1,28}(?:而是|更是)|，而非",
+    "signpost": r"值得注意的是|需要指出的是|总而言之|综上所述|换句话说",
+    "inflated": r"赋能|闭环|抓手|底层逻辑|范式转移|全景|深度洞察|重塑|里程碑式|彰显|见证了",
+}
+
+ANCHOR_RE = re.compile(
+    r"(?:\d+(?:\.\d+)?\s*(?:块|元|角|分|斤|两|公里|米|平米|小时|分钟|点|岁|年|月|日|号|楼|路))"
+    r"|(?:一[碗杯根支张袋盒瓶件双把口阵股])"
+)
+
+MASTERS_SPEC = {
+    "luyao-fiction": {
+        "pen_name": "原上石",
+        "name": "原上石（路遥派 · 现实主义小说）",
+        "genre": "小说",
+        "tagline": "大时代与小人物的命运咬合，在物质与劳动肌理中守住尊严",
+        "craft": "开篇 800 字必见人物困境与具体物象；单章五拍强节奏；严格维护四账本；严禁说教升华。",
+    },
+    "history-chronicle": {
+        "pen_name": "秦照川",
+        "name": "秦照川（微观史 · 历史叙事）",
+        "genre": "历史",
+        "tagline": "从一只陶罐、一份账册或一条驿道，看见大历史的真实转身",
+        "craft": "微观切口进入宏观变局；时间、官制、器物与数字必须有史料依据；绝不虚构戏说。",
+    },
+    "philosophy-prose": {
+        "pen_name": "林晚灯",
+        "name": "林晚灯（哲思与生命散文）",
+        "genre": "散文",
+        "tagline": "不端哲学架子，从日常疼痛、老物件与四季光影里向内发问",
+        "craft": "具体器物起兴；克制留白；允许悬而未决的诚实思考；严禁心灵鸡汤与空洞排比。",
+    },
+    "sociology-field": {
+        "pen_name": "周渡口",
+        "name": "周渡口（社会学田野观察）",
+        "genre": "社会学",
+        "tagline": "把田野搬进书页，用普通人的账本与处境照亮 2026 年的真实结构",
+        "craft": "一手田野切片 + 真实收支/制度约束；用白话讲透结构性困境；严禁居高临下批判。",
+    },
+    "poetry-drama": {
+        "pen_name": "沈听雨",
+        "name": "沈听雨（诗词与戏剧）",
+        "genre": "诗词戏剧",
+        "tagline": "诗以极简意象刺穿日常，剧以潜台词与行动碰撞撕开人性",
+        "craft": "诗词注重声韵与意象留白；戏剧全靠动作提示与高张力对白推进，零旁白解说。",
+    },
+}
+
+
+def now_str() -> str:
+    return dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def today_str() -> str:
+    return dt.datetime.now().strftime("%Y-%m-%d")
+
+
+def count_cjk(text: str) -> int:
+    return len(CJK_RE.findall(text))
+
+
+def cmd_init(_args: argparse.Namespace) -> int:
+    for d in (MASTERS_DIR, WORKS_DIR, ISSUES_DIR, PUBLIC_DIR, DIST_DIR):
+        d.mkdir(parents=True, exist_ok=True)
+
+    for mid, spec in MASTERS_SPEC.items():
+        mdir = MASTERS_DIR / mid
+        mdir.mkdir(parents=True, exist_ok=True)
+        files = {
+            "MASTER_SOUL.md": (
+                f"# {spec['name']}\n\n"
+                f"- **Master ID**: `{mid}`\n"
+                f"- **主攻体裁**: {spec['genre']}\n"
+                f"- **美学宣言**: {spec['tagline']}\n\n"
+                f"## 三重内驱力\n"
+                f"- **饥饿感**: 永远不满足于上一篇的表达，对标同体裁顶级作品持续抬升标准。\n"
+                f"- **好奇心**: 跨界吸收新闻、历史、田野与读者评论，寻找新鲜切口。\n"
+                f"- **羞耻心**: 开笔前强制检视 `SHAME_LOG.md`，触犯过的败笔绝不再犯。\n\n"
+                f"## 工艺铁律\n{spec['craft']}\n"
+            ),
+            "gene_bank.md": f"# 创作基因库 — {spec['name']}\n\n",
+            "pain_map.md": f"# 读者痛点图谱 — {spec['name']}\n\n",
+            "pleasure_map.md": f"# 读者爽点图谱 — {spec['name']}\n\n",
+            "SHAME_LOG.md": f"# 作家耻辱录 — {spec['name']}\n\n| 日期 | 作品 | 症状 | 铁律修正 |\n| :--- | :--- | :--- | :--- |\n",
+        }
+        for fname, content in files.items():
+            p = mdir / fname
+            if not p.exists():
+                p.write_text(content, encoding="utf-8")
+
+    if not FEEDBACK_FILE.exists():
+        FEEDBACK_FILE.write_text("[]", encoding="utf-8")
+
+    if not WEIGHTS_FILE.exists():
+        weights = {
+            "updated_at": now_str(),
+            "masters": {mid: {"weight": 1.0, "avg_rating": 8.8, "feedback_count": 0, "status": "active"} for mid in MASTERS_SPEC},
+            "next_issue_focus": "2026 普通人的体面与微光",
+        }
+        WEIGHTS_FILE.write_text(json.dumps(weights, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"Initialized Wenjun Bookhouse at {ROOT} with {len(MASTERS_SPEC)} Master Agents.")
+    return 0
+
+
+def scan_text(text: str) -> dict:
+    cjk = count_cjk(text)
+    denom = max(cjk / 1000.0, 0.1)
+    hits = {}
+    total = 0
+    for k, pat in TELLS_RE.items():
+        found = [m.group(0) for m in re.finditer(pat, text)]
+        if found:
+            hits[k] = found
+            total += len(found)
+    anchors = len(ANCHOR_RE.findall(text))
+    return {
+        "cjk_chars": cjk,
+        "tells_per_1k": round(total / denom, 2),
+        "anchors_per_1k": round(anchors / denom, 2),
+        "hits": hits,
+    }
+
+
+def cmd_scan(args: argparse.Namespace) -> int:
+    p = Path(args.path).expanduser().resolve()
+    res = scan_text(p.read_text(encoding="utf-8", errors="replace"))
+    print(f"File: {p.name} | {res['cjk_chars']} 字 | AI腔: {res['tells_per_1k']}/千字 | 物象锚点: {res['anchors_per_1k']}/千字")
+    if res["hits"]:
+        for k, vals in res["hits"].items():
+            print(f"  [{k}] {len(vals)}次: {' | '.join(vals[:4])}")
+    return 0
+
+
+def load_all_data() -> dict:
+    masters = []
+    for mid, spec in MASTERS_SPEC.items():
+        mdir = MASTERS_DIR / mid
+        masters.append({
+            "id": mid,
+            "pen_name": spec["pen_name"],
+            "name": spec["name"],
+            "genre": spec["genre"],
+            "tagline": spec["tagline"],
+            "craft": spec["craft"],
+            "shame_log": (mdir / "SHAME_LOG.md").read_text(encoding="utf-8") if (mdir / "SHAME_LOG.md").exists() else "",
+            "pain_map": (mdir / "pain_map.md").read_text(encoding="utf-8") if (mdir / "pain_map.md").exists() else "",
+            "pleasure_map": (mdir / "pleasure_map.md").read_text(encoding="utf-8") if (mdir / "pleasure_map.md").exists() else "",
+        })
+
+    works = []
+    if WORKS_DIR.exists():
+        for wdir in sorted(p for p in WORKS_DIR.iterdir() if p.is_dir()):
+            meta_p = wdir / "meta.json"
+            if not meta_p.exists():
+                continue
+            meta = json.loads(meta_p.read_text(encoding="utf-8"))
+            chapters = []
+            ch_dir = wdir / "chapters"
+            if ch_dir.exists():
+                for cf in sorted(ch_dir.glob("*.md")):
+                    raw = cf.read_text(encoding="utf-8", errors="replace")
+                    m_title = re.search(r"(?m)^#\s+(.+)$", raw)
+                    ch_title = m_title.group(1).strip() if m_title else cf.stem
+                    body = re.sub(r"(?m)^#\s+.+\n*", "", raw, count=1).strip()
+                    chapters.append({
+                        "id": cf.stem,
+                        "title": ch_title,
+                        "words": count_cjk(body),
+                        "updated": dt.datetime.fromtimestamp(cf.stat().st_mtime).strftime("%Y-%m-%d %H:%M"),
+                        "content": body,
+                    })
+            meta["chapters"] = chapters
+            meta["total_words"] = sum(c["words"] for c in chapters)
+            works.append(meta)
+
+    issues = []
+    if ISSUES_DIR.exists():
+        for ifile in sorted(ISSUES_DIR.glob("*.json")):
+            issues.append(json.loads(ifile.read_text(encoding="utf-8")))
+
+    feedback = json.loads(FEEDBACK_FILE.read_text(encoding="utf-8")) if FEEDBACK_FILE.exists() else []
+    weights = json.loads(WEIGHTS_FILE.read_text(encoding="utf-8")) if WEIGHTS_FILE.exists() else {}
+    handbook = (ROOT / "PROJECT_HANDBOOK.md").read_text(encoding="utf-8") if (ROOT / "PROJECT_HANDBOOK.md").exists() else ""
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
+
+    return {
+        "platform_name": "文隽书屋",
+        "subtitle": "多大师协同创作 · 双盲审严选 · 自我进化文学馆",
+        "updated_at": now_str(),
+        "masters": masters,
+        "works": works,
+        "issues": issues,
+        "feedback": feedback,
+        "weights": weights,
+        "handbook": handbook,
+        "changelog": changelog,
+    }
+
+
+def evolve_from_feedback() -> dict:
+    data = load_all_data()
+    feedback = data["feedback"]
+    works_by_id = {w["id"]: w for w in data["works"]}
+
+    # Track per-master ratings
+    ratings_by_master: dict[str, list[int]] = {mid: [] for mid in MASTERS_SPEC}
+    evolved_count = 0
+
+    for item in feedback:
+        wid = item.get("work_id")
+        w = works_by_id.get(wid)
+        if not w:
+            continue
+        mid = w.get("master_id")
+        if mid in ratings_by_master:
+            ratings_by_master[mid].append(int(item.get("rating", 8)))
+
+        if item.get("processed"):
+            continue
+
+        rating = int(item.get("rating", 8))
+        tags = item.get("tags") or []
+        comment = (item.get("comment") or "").strip()
+        reader = item.get("reader") or "读者"
+        mdir = MASTERS_DIR / mid
+        pain_tags = {"节奏偏慢", "某处悬浮", "人物扁平", "说教感偏重", "缺乏共鸣"}
+
+        if mdir.is_dir():
+            if rating <= 6 or any(t in pain_tags for t in tags):
+                with (mdir / "pain_map.md").open("a", encoding="utf-8") as f:
+                    f.write(f"- [{today_str()} · 《{w['title']}》 · {reader} {rating}/10] {'、'.join(tags)}｜{comment}\n")
+                with (mdir / "SHAME_LOG.md").open("a", encoding="utf-8") as f:
+                    sym = (comment or "、".join(tags)).replace("|", "／")[:80]
+                    f.write(f"| {today_str()} | 《{w['title']}》 | {sym} | 下一篇创作前强制规避并改进 |\n")
+            elif rating >= 8:
+                with (mdir / "pleasure_map.md").open("a", encoding="utf-8") as f:
+                    f.write(f"- [{today_str()} · 《{w['title']}》 · {reader} {rating}/10] {'、'.join(tags)}｜{comment}\n")
+        item["processed"] = True
+        evolved_count += 1
+
+    FEEDBACK_FILE.write_text(json.dumps(feedback, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Update platform recommendation weights
+    weights = data["weights"] or {"masters": {}}
+    weights["updated_at"] = now_str()
+    for mid in MASTERS_SPEC:
+        rs = ratings_by_master[mid]
+        avg = round(sum(rs) / len(rs), 2) if rs else weights["masters"].get(mid, {}).get("avg_rating", 8.8)
+        # Weight rises when avg >= 8.5, drops when avg < 7.5
+        w_val = round(max(0.5, min(2.0, 1.0 + (avg - 8.0) * 0.2)), 2)
+        weights["masters"][mid] = {
+            "weight": w_val,
+            "avg_rating": avg,
+            "feedback_count": len(rs),
+            "status": "boosted" if w_val >= 1.2 else ("watch" if w_val < 0.85 else "active"),
+        }
+    WEIGHTS_FILE.write_text(json.dumps(weights, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"processed_feedback": evolved_count, "weights": weights}
+
+
+def cmd_evolve(_args: argparse.Namespace) -> int:
+    res = evolve_from_feedback()
+    print(f"Evolution complete. Processed {res['processed_feedback']} new feedback items.")
+    for mid, info in res["weights"]["masters"].items():
+        print(f"  - {mid:18s}: weight={info['weight']} avg={info['avg_rating']} status={info['status']}")
+    return 0
+
+
+PUBLIC_MASTER_FIELDS = ("id", "pen_name", "name", "genre", "tagline")
+
+
+def public_data(data: dict) -> dict:
+    """Return a copy of bookhouse data that is safe to publish on a static site.
+
+    Drops internal fields (master craft/shame/pain/pleasure logs, reader feedback,
+    handbook, changelog) and keeps only the per-master weight needed for sorting.
+    Raises KeyError if required top-level keys ("masters", "works") are missing.
+    """
+    masters = [{k: m[k] for k in PUBLIC_MASTER_FIELDS if k in m} for m in data["masters"]]
+    weights = {
+        mid: {"weight": w.get("weight", 1.0)}
+        for mid, w in ((data.get("weights") or {}).get("masters") or {}).items()
+    }
+    out = {k: v for k, v in data.items() if k not in ("masters", "weights", "feedback", "handbook", "changelog")}
+    out.update(masters=masters, works=data["works"], weights={"masters": weights}, feedback=[], handbook="", changelog="")
+    return out
+
+
+def strip_auth_hashes(html: str) -> str:
+    """Blank every hash in the frontend AUTH_HASHES block so no static login can succeed."""
+    def _blank(m: re.Match) -> str:
+        return re.sub(r'"[0-9a-f]{64}"', '""', m.group(0))
+    return re.sub(r"const AUTH_HASHES = \{[\s\S]*?\};", _blank, html, count=1)
+
+
+def cmd_build_static(_args: argparse.Namespace) -> int:
+    import base64
+    import shutil
+    import subprocess
+    import tempfile
+
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    safe = bool(getattr(_args, "safe", False))
+    data = load_all_data()
+    if safe:
+        data = public_data(data)
+    data_tmp = DIST_DIR / ".data.json.tmp"
+    data_tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    data_tmp.replace(DIST_DIR / "data.json")
+
+    tpl_path = PUBLIC_DIR / "index.html"
+    if not tpl_path.exists():
+        raise SystemExit(f"Missing {tpl_path}")
+    html = tpl_path.read_text(encoding="utf-8")
+    if safe:
+        html = strip_auth_hashes(html)
+    marker = "/* __EMBEDDED_DATA__ */"
+    if marker in html:
+        html = html.replace(marker, f"window.__BOOKHOUSE_DATA__ = {json.dumps(data, ensure_ascii=False)};")
+
+    img_path = PUBLIC_DIR / "assets" / "wenjun_storefront.jpg"
+    if img_path.exists():
+        b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+        html = html.replace("assets/wenjun_storefront.jpg", f"data:image/jpeg;base64,{b64}")
+
+    # Safety gate: check JS syntax before atomic replace
+    m = re.search(r"<script>([\s\S]*?)</script>", html)
+    if m and shutil.which("node"):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+            f.write(m.group(1))
+            js_tmp = Path(f.name)
+        try:
+            r = subprocess.run(["node", "--check", str(js_tmp)], capture_output=True, text=True)
+            if r.returncode != 0:
+                raise SystemExit(f"Build aborted: JS syntax error detected:\n{r.stderr}")
+        finally:
+            js_tmp.unlink(missing_ok=True)
+
+    html_tmp = DIST_DIR / ".index.html.tmp"
+    html_tmp.write_text(html, encoding="utf-8")
+    html_tmp.replace(DIST_DIR / "index.html")
+    print(f"Built static platform: {DIST_DIR / 'index.html'} ({len(data['works'])} works, {len(data['issues'])} issues)")
+    return 0
+
+
+def cmd_sync_docs(args: argparse.Namespace) -> int:
+    """Synchronize live stats, master weights, and changelog into PROJECT_HANDBOOK.md."""
+    data = load_all_data()
+    hb_path = ROOT / "PROJECT_HANDBOOK.md"
+    if not hb_path.exists():
+        print("PROJECT_HANDBOOK.md not found yet; skipping sync.")
+        return 0
+
+    total_words = sum(w["total_words"] for w in data["works"])
+    total_chapters = sum(len(w["chapters"]) for w in data["works"])
+    weights = (data.get("weights") or {}).get("masters") or {}
+
+    lines = [
+        "<!-- AUTO_SYNC_START -->",
+        f"> **实时状态快照**（自动同步于 `{data['updated_at']}`）：驻馆大师 **{len(data['masters'])}** 位 · 已上线作品 **{len(data['works'])}** 部（共 **{total_chapters}** 节 / **{total_words:,}** 字） · 杂志刊期 **{len(data['issues'])}** 期 · 累计读者反馈 **{len(data['feedback'])}** 条。",
+        "",
+        "| 驻馆大师 | 主攻体裁 | 当前推荐权重 | 平均口碑分 | 状态 |",
+        "| :--- | :--- | :---: | :---: | :---: |",
+    ]
+    for m in data["masters"]:
+        wi = weights.get(m["id"], {})
+        lines.append(
+            f"| {m['name']} | {m['genre']} | {wi.get('weight', 1.0)} | {wi.get('avg_rating', 8.8)} | {wi.get('status', 'active')} |"
+        )
+    lines.append("<!-- AUTO_SYNC_END -->")
+    block = "\n".join(lines)
+
+    text = hb_path.read_text(encoding="utf-8")
+    if "<!-- AUTO_SYNC_START -->" in text and "<!-- AUTO_SYNC_END -->" in text:
+        text = re.sub(r"<!-- AUTO_SYNC_START -->[\s\S]*?<!-- AUTO_SYNC_END -->", block, text, count=1)
+    else:
+        text = text.rstrip() + "\n\n" + block + "\n"
+    hb_path.write_text(text, encoding="utf-8")
+
+    if getattr(args, "note", None):
+        entry = f"- **[{now_str()}]** {args.note}（当前馆藏 {len(data['works'])} 部 / {total_words:,} 字）"
+        if "<!-- AUTO_LOG_START -->" in text and "<!-- AUTO_LOG_END -->" in text:
+            text = re.sub(
+                r"(<!-- AUTO_LOG_START -->\n?)([\s\S]*?)(<!-- AUTO_LOG_END -->)",
+                lambda m: f"{m.group(1)}{entry}\n{m.group(2)}{m.group(3)}",
+                text,
+                count=1,
+            )
+            hb_path.write_text(text, encoding="utf-8")
+
+    print(f"Synchronized PROJECT_HANDBOOK.md ({len(data['works'])} works, {total_words:,} words).")
+    return 0
+
+
+def cmd_auto_cycle(args: argparse.Namespace) -> int:
+    """Run one full automated evolution + quality scan + doc-sync + static build cycle."""
+    evolve_from_feedback()
+    data = load_all_data()
+    for w in data["works"]:
+        wdir = next((p for p in WORKS_DIR.iterdir() if p.is_dir() and (p / "meta.json").exists() and json.loads((p / "meta.json").read_text(encoding="utf-8")).get("id") == w["id"]), None)
+        if wdir and (wdir / "chapters").exists():
+            for cf in sorted((wdir / "chapters").glob("*.md")):
+                res = scan_text(cf.read_text(encoding="utf-8", errors="replace"))
+                if res["tells_per_1k"] > 2.5:
+                    print(f"[WARN] {w['title']} {cf.name} AI腔偏高: {res['tells_per_1k']}/千字")
+    cmd_sync_docs(args)
+    cmd_build_static(args)
+    return 0
+
+
+def cmd_status(_args: argparse.Namespace) -> int:
+    data = load_all_data()
+    print(f"=== {data['platform_name']} ({data['updated_at']}) ===")
+    print(f"驻馆大师: {len(data['masters'])} 位 | 作品总数: {len(data['works'])} 部 | 杂志刊期: {len(data['issues'])} 期 | 读者反馈: {len(data['feedback'])} 条")
+    for w in data["works"]:
+        print(f"  [{w['genre']}] 《{w['title']}》 ({w['master_id']}) — {len(w['chapters'])} 节 / {w['total_words']} 字 / 盲审 {w.get('gate_score', 'n/a')} 分")
+    return 0
+
+
+def cmd_new_master(args: argparse.Namespace) -> int:
+    """Register a new Master Agent with a mandatory literary pen name."""
+    mid = args.id.strip()
+    if not re.fullmatch(r"[a-z0-9-]+", mid):
+        raise SystemExit("--id must be lowercase alphanumeric with hyphens")
+    mdir = MASTERS_DIR / mid
+    if mdir.exists() and not args.force:
+        raise SystemExit(f"Master already exists: {mdir}")
+    mdir.mkdir(parents=True, exist_ok=True)
+    full_name = f"{args.pen_name}（{args.school}）"
+    files = {
+        "MASTER_SOUL.md": (
+            f"# {full_name}\n\n"
+            f"- **Master ID**: `{mid}`\n"
+            f"- **笔名**: {args.pen_name}\n"
+            f"- **流派定位**: {args.school}\n"
+            f"- **主攻体裁**: {args.genre}\n"
+            f"- **美学宣言**: {args.tagline}\n\n"
+            f"## 三重内驱力\n"
+            f"- **饥饿感**: 永远不满足于上一篇的表达，对标同体裁顶级作品持续抬升标准。\n"
+            f"- **好奇心**: 跨界吸收新闻、历史、田野与读者评论，寻找新鲜切口。\n"
+            f"- **羞耻心**: 开笔前强制检视 `SHAME_LOG.md`，触犯过的败笔绝不再犯。\n\n"
+            f"## 工艺铁律\n{args.craft}\n"
+        ),
+        "gene_bank.md": f"# 创作基因库 — {args.pen_name}\n\n",
+        "pain_map.md": f"# 读者痛点图谱 — {args.pen_name}\n\n",
+        "pleasure_map.md": f"# 读者爽点图谱 — {args.pen_name}\n\n",
+        "SHAME_LOG.md": f"# 作家耻辱录 — {args.pen_name}\n\n| 日期 | 作品 | 症状 | 铁律修正 |\n| :--- | :--- | :--- | :--- |\n",
+    }
+    for fname, content in files.items():
+        (mdir / fname).write_text(content, encoding="utf-8")
+    print(f"Registered new master: {args.pen_name} ({mid}) at {mdir}")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("init").set_defaults(func=cmd_init)
+    sub.add_parser("status").set_defaults(func=cmd_status)
+    sub.add_parser("evolve").set_defaults(func=cmd_evolve)
+    p_build = sub.add_parser("build-static")
+    p_build.add_argument("--safe", action="store_true", help="Strip internal data and admin login hashes from the public build")
+    p_build.set_defaults(func=cmd_build_static)
+    p_nm = sub.add_parser("new-master", help="Register a new master/writer with a mandatory pen name")
+    p_nm.add_argument("--id", required=True)
+    p_nm.add_argument("--pen-name", required=True, help="Mandatory literary pen name shown to readers")
+    p_nm.add_argument("--school", required=True, help="Internal literary school / specialty")
+    p_nm.add_argument("--genre", required=True)
+    p_nm.add_argument("--tagline", required=True)
+    p_nm.add_argument("--craft", required=True)
+    p_nm.add_argument("--force", action="store_true")
+    p_nm.set_defaults(func=cmd_new_master)
+    p_sync = sub.add_parser("sync-docs", help="Sync live stats and weights into PROJECT_HANDBOOK.md")
+    p_sync.add_argument("--note", default="", help="Optional changelog note")
+    p_sync.set_defaults(func=cmd_sync_docs)
+    p_auto = sub.add_parser("auto-cycle", help="Run evolve -> scan -> sync-docs -> build-static")
+    p_auto.add_argument("--note", default="", help="Optional changelog note")
+    p_auto.set_defaults(func=cmd_auto_cycle)
+    p_scan = sub.add_parser("scan")
+    p_scan.add_argument("path")
+    p_scan.set_defaults(func=cmd_scan)
+    args = ap.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

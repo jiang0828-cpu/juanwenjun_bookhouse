@@ -1,0 +1,39 @@
+name: Wenjun Bookhouse Auto Publish
+
+on:
+  schedule:
+    - cron: "0 12,21 * * *"  # 每天北京时间 05:00 与 20:00 自动创作、进化并发布上线
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run cloud auto-writer (when LLM_API_KEY secret is configured)
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: python3 cloud_auto_write.py
+      - name: Run daily evolution, scan & build static site
+        run: python3 bookhouse_cli.py auto-cycle --note "GitHub Actions 定时自动更新"
+      - name: Commit newly generated chapters back to main
+        run: |
+          git config user.name "wenjun-bookhouse-bot"
+          git config user.email "bot@wenjun-bookhouse.local"
+          git add -A
+          git diff --cached --quiet || git commit -m "auto: scheduled chapter & evolution update" && git push || true
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist

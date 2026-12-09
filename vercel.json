@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "name": "wenjun-bookhouse",
+  "buildCommand": "python3 bookhouse_cli.py auto-cycle",
+  "outputDirectory": "dist"
+}

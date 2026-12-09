@@ -1,0 +1,36 @@
+{
+  "updated_at": "2026-12-09 17:32",
+  "masters": {
+    "luyao-fiction": {
+      "weight": 1.16,
+      "avg_rating": 8.8,
+      "feedback_count": 0,
+      "status": "active"
+    },
+    "history-chronicle": {
+      "weight": 1.16,
+      "avg_rating": 8.8,
+      "feedback_count": 0,
+      "status": "active"
+    },
+    "philosophy-prose": {
+      "weight": 1.16,
+      "avg_rating": 8.8,
+      "feedback_count": 0,
+      "status": "active"
+    },
+    "sociology-field": {
+      "weight": 1.16,
+      "avg_rating": 8.8,
+      "feedback_count": 0,
+      "status": "active"
+    },
+    "poetry-drama": {
+      "weight": 1.16,
+      "avg_rating": 8.8,
+      "feedback_count": 0,
+      "status": "active"
+    }
+  },
+  "next_issue_focus": "2026 普通人的体面与微光"
+}
