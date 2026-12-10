@@ -75,7 +75,7 @@ wenjun_bookhouse/
 ├── feedback.json             # 读者手记与茶座偏好记录
 ├── platform_weights.json     # 平台自动进化权重表
 ├── PROJECT_HANDBOOK.md       # 本全景手册（系统自动同步）
-└── vercel.json / wrangler.toml / .github/workflows/auto-publish.yml  # 公网部署与每日定时发布配置
+└── wrangler.toml / .github/workflows/auto-publish.yml / deploy/setup_book_site.sh  # 公网部署与每日定时发布配置
 ```
 
 ---
@@ -85,7 +85,7 @@ wenjun_bookhouse/
 ### 1. 三种部署与运行方式对比
 | 模式 | 适用场景 | 启动 / 部署方式 | 核心优势 |
 | :--- | :--- | :--- | :--- |
-| **公网静态托管（最推荐）** | 公开宣传、同事与大众长期追更 | 推送至 GitHub，绑定 **Cloudflare Pages**（`wrangler.toml`）或 **Vercel**（`vercel.json`） | 全球 CDN 秒开、自带 HTTPS、永不宕机、同一个链接永久有效 |
+| **公网静态托管（最推荐）** | 公开宣传、同事与大众长期追更 | 推送至 GitHub，绑定 **Cloudflare Pages**（`wrangler.toml`） | 全球 CDN 秒开、自带 HTTPS、永不宕机、同一个链接永久有效 |
 | **本地实时服务** | 个人调试、内网小范围实时留评进化 | `python3 /home/ubuntu/Market/wenjun_bookhouse/server.py --port 8780` | 点评实时写入本地 `feedback.json` 并立即重算权重、刷新前台 |
 | **单文件离线分享** | 微信/飞书快速传阅当前快照 | 直接打开或转发 `dist/index.html`（或根目录 `文隽书屋_正式成品版.html`） | 零依赖、离线可读、内置完整门面图与全部章节 |
 
