@@ -78,6 +78,22 @@ class FlowTest(SandboxCase):
             self.assertEqual(self.chapters(), self.base + 1)
             self.assertEqual(llm.call_count, 1)
 
+    def test_ignore_daily_limit_allows_extra_chapter(self) -> None:
+        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
+             mock.patch.object(cw, "call_llm", return_value=GOOD):
+            cw.main([])
+            with mock.patch.dict(os.environ, {"LLM_IGNORE_DAILY_LIMIT": "true"}):
+                cw.main([])
+            cw.main([])  # flag off again: limit applies
+        self.assertEqual(self.chapters(), self.base + 2)
+
+    def test_ignore_flag_false_keeps_limit(self) -> None:
+        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key", "LLM_IGNORE_DAILY_LIMIT": "false"}), \
+             mock.patch.object(cw, "call_llm", return_value=GOOD):
+            cw.main([])
+            cw.main([])
+        self.assertEqual(self.chapters(), self.base + 1)
+
     def test_blocked_draft_not_written(self) -> None:
         with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
              mock.patch.object(cw, "call_llm", return_value="# 第五章\n\n太短。"):

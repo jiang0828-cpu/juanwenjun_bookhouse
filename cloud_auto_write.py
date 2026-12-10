@@ -277,7 +277,10 @@ def main(argv: list[str] | None = None) -> int:
 
     limit = env_int("LLM_DAILY_LIMIT", 1)
     done = published_today(load_log(), today_bjt())
-    if done >= limit and not args.dry_run:
+    force = os.environ.get("LLM_IGNORE_DAILY_LIMIT", "").strip().lower() in ("1", "true", "yes")
+    if force:
+        print(f"Manual run: ignoring daily limit ({done}/{limit} published today).")
+    elif done >= limit and not args.dry_run:
         print(f"Daily limit reached ({done}/{limit}); skipping.")
         return 0
 

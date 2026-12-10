@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 12,21 * * *"  # 每天北京时间 05:00 与 20:00 自动创作、进化并发布上线
   workflow_dispatch:
+    inputs:
+      ignore_daily_limit:
+        description: "本次手动运行不受每日章数上限限制（加更一章）"
+        type: boolean
+        default: false
   push:
     branches: [ main ]
 
@@ -28,6 +33,7 @@ jobs:
           LLM_FALLBACK_API_KEY: ${{ secrets.LLM_FALLBACK_API_KEY }}
           LLM_FALLBACK_BASE_URL: ${{ vars.LLM_FALLBACK_BASE_URL || secrets.LLM_FALLBACK_BASE_URL }}
           LLM_FALLBACK_MODEL: ${{ vars.LLM_FALLBACK_MODEL || secrets.LLM_FALLBACK_MODEL }}
+          LLM_IGNORE_DAILY_LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.ignore_daily_limit }}
           LLM_DAILY_LIMIT: ${{ vars.LLM_DAILY_LIMIT }}
           LLM_MIN_CHARS: ${{ vars.LLM_MIN_CHARS }}
           LLM_MAX_CHARS: ${{ vars.LLM_MAX_CHARS }}
