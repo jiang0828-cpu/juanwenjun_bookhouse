@@ -295,11 +295,64 @@
       .reader-wrap { grid-template-columns: 1fr; }
       aside.reader-side { position: static; }
     }
+    .toc-toggle { all: unset; display: flex; justify-content: space-between; align-items: center; width: 100%;
+      font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; cursor: default; }
+    .toc-toggle .toc-arrow { display: none; }
     @media (max-width: 600px) {
+      /* 手机版：一屏一件事，少占地方，先见正文 */
+      header.topbar { padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); }
+      .topbar-inner { flex-wrap: nowrap; gap: 10px; }
+      .brand-motto { display: none; }
+      .brand-plaque { font-size: 15px; padding: 4px 10px; flex-shrink: 0; }
+      nav.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      nav.tabs::-webkit-scrollbar { display: none; }
+      nav.tabs button { padding: 6px 10px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+      #roleBadge { display: none; }
+      main.container { padding: 14px 12px calc(56px + env(safe-area-inset-bottom)); }
+
+      /* 首页：门面缩成一行，分架概览与下方书架筛选重复，手机上省去 */
+      .storefront-hero { gap: 12px; margin-bottom: 14px; padding: 14px; }
+      .storefront-frame { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
+      .storefront-circle { width: 76px; height: 76px; flex-shrink: 0; border-width: 3px; }
+      .storefront-quote { font-size: 12px; margin: 0; text-align: left; }
+      .wooden-notice { padding: 16px; }
+      .wooden-notice h1 { font-size: 21px; }
+      .shelf-overview-box { display: none; }
       .hall-bars { grid-template-columns: 1fr; }
-      .frontispiece { grid-template-columns: 1fr; }
-      .storefront-circle { width: 220px; height: 220px; }
-      article.prose-card { padding: 22px 18px; }
+
+      /* 书架筛选：一行横滑，不再挤成三行 */
+      .shelf-header { padding: 12px; }
+      .filter-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      .filter-pills::-webkit-scrollbar { display: none; }
+      .filter-pills > * { flex-shrink: 0; white-space: nowrap; }
+      .shelf-tools { width: 100%; flex-wrap: nowrap; }
+      .shelf-tools .sort-select { flex: 0 0 auto; }
+      .shelf-tools .search-input { flex: 1; min-width: 0; }
+      .search-input, .sort-select, .field { font-size: 16px; }  /* 防止 iPhone 聚焦时自动放大 */
+      .grid-cards { gap: 12px; }
+
+      /* 阅读页：工具一行横滑，扉页精简，卷目默认收起 */
+      #readerToolbar { flex-wrap: nowrap !important; margin-bottom: 10px !important; }
+      #readerToolbar > div { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+      #readerToolbar > div::-webkit-scrollbar { display: none; }
+      #readerToolbar .btn { padding: 6px 10px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+      .frontispiece { grid-template-columns: 1fr; padding: 14px; gap: 0; margin-bottom: 12px; }
+      .frontispiece .book-cover-art { display: none; }
+      .frontispiece h2 { font-size: 19px !important; }
+      .fp-summary { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0; }
+      .reader-wrap { gap: 12px; }
+      .side-box { padding: 10px 12px; }
+      .toc-toggle { cursor: pointer; font-size: 13px; margin-bottom: 0; }
+      .toc-toggle .toc-arrow { display: inline; }
+      .side-box:not(.open) #rToc { display: none; }
+      .side-box.open .toc-toggle { margin-bottom: 6px; }
+      article.prose-card { padding: 20px 16px; border-radius: 6px; }
+      .prose-head h1 { font-size: 22px; line-height: 1.35; }
+      .prose-body { line-height: 1.9; }
+      .chapter-pager { position: sticky; bottom: 0; background: var(--surface); margin: 24px -16px -20px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border); box-shadow: 0 -4px 12px rgba(0,0,0,0.06); }
+      .chapter-pager .btn { padding: 8px 12px; font-size: 14px; }
+      .fb-box { padding: 16px; }
     }
       /* 书屋管理 */
     .mg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -441,7 +494,7 @@
 
     <!-- VIEW 5: BOOK DETAIL & READER -->
     <section id="view-reader" class="hidden">
-      <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div id="readerToolbar" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <button class="btn" id="btnBackLibrary">← 回到书屋大厅</button>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="btnSizeDown">字小些</button>
@@ -458,8 +511,8 @@
 
       <div class="reader-wrap">
         <aside class="reader-side">
-          <div class="side-box">
-            <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px;">卷目索引</div>
+          <div class="side-box" id="tocBox">
+            <button class="toc-toggle" id="tocToggle" type="button"><span id="tocLabel">卷目索引</span><span class="toc-arrow">展开 ▾</span></button>
             <div id="rToc"></div>
           </div>
         </aside>
@@ -1431,10 +1484,21 @@
       try {
         history.replaceState(null, "", `#work=${encodeURIComponent(currentWork.id)}&ch=${currentChIdx + 1}`);
       } catch {}
+      const sameWork = lastReaderWorkId === currentWork.id && !document.getElementById("view-reader").classList.contains("hidden");
+      lastReaderWorkId = currentWork.id;
       renderReader();
       renderOverview();
       showView("reader");
+      // 手机上翻章：直接停在正文开头，不用再滑过工具栏和扉页
+      if (sameWork && window.matchMedia("(max-width: 600px)").matches) {
+        setTimeout(() => {
+          const top = document.querySelector("article.prose-card").getBoundingClientRect().top + window.scrollY
+            - document.querySelector("header.topbar").offsetHeight - 6;
+          window.scrollTo(0, Math.max(0, top));
+        }, 0);
+      }
     };
+    let lastReaderWorkId = null;
 
     function renderReader() {
       const w = currentWork;
@@ -1468,6 +1532,9 @@
           <span>${esc(c.title)}</span><span>${c.words} 字</span>
         </button>
       `).join("");
+      document.getElementById("tocLabel").textContent = `卷目索引 · 第 ${currentChIdx + 1} / ${w.chapters.length} 节`;
+      document.getElementById("tocBox").classList.remove("open");
+      document.querySelector("#tocToggle .toc-arrow").textContent = "展开 ▾";
 
       document.getElementById("rKicker").textContent = `《${w.title}》 · ${w.genre}`;
       document.getElementById("rChTitle").textContent = ch.title;
@@ -1556,7 +1623,12 @@
       document.getElementById("sortSelect").addEventListener("change", e => { sortBy = e.target.value; renderLibrary(); });
 
       document.getElementById("btnBackLibrary").onclick = () => showView("library");
-      document.getElementById("btnPrevCh").onclick = () => { if (currentChIdx > 0) openWork(currentWork.id, currentChIdx - 1); };
+      document.getElementById("tocToggle").onclick = () => {
+        const box = document.getElementById("tocBox");
+        const open = box.classList.toggle("open");
+        document.querySelector("#tocToggle .toc-arrow").textContent = open ? "收起 ▴" : "展开 ▾";
+      };
+      document.getElementById("btnPrevCh").onclick =() => { if (currentChIdx > 0) openWork(currentWork.id, currentChIdx - 1); };
       document.getElementById("btnNextCh").onclick = () => { if (currentChIdx < currentWork.chapters.length - 1) openWork(currentWork.id, currentChIdx + 1); };
       document.getElementById("btnSizeUp").onclick = () => { fontSize = Math.min(24, fontSize + 2); document.getElementById("rBody").style.fontSize = fontSize + "px"; };
       document.getElementById("btnSizeDown").onclick = () => { fontSize = Math.max(15, fontSize - 2); document.getElementById("rBody").style.fontSize = fontSize + "px"; };
