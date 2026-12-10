@@ -184,7 +184,7 @@ class FlowTest(SandboxCase):
 
 
 MAG = "W-009_jiejiao"
-MAG_GOOD = "# 街角故事｜第七个路口\n\n" + "王师傅把三块钱的豆浆放在车筐里，等第七个路口的红灯。\n" * 45  # ~1100 CJK chars
+MAG_GOOD = "# 世相人间｜第七个路口\n\n" + "王师傅把三块钱的豆浆放在车筐里，等第七个路口的红灯。\n" * 45  # ~1100 CJK chars
 
 
 class MagazineTest(unittest.TestCase):
@@ -214,15 +214,15 @@ class MagazineTest(unittest.TestCase):
 
     def test_rotation_restarts_after_editorial_note(self) -> None:
         col = cw.magazine_column(self.dir, self.chapters())  # last piece is 编后记 -> first column
-        self.assertEqual(col["name"], "街角故事")
+        self.assertEqual(col["name"], "世相人间")
         self.assertLess(col["min"], 1100)
         self.assertGreater(col["max"], 2000)
 
     def test_rotation_follows_last_column(self) -> None:
-        (self.dir / "chapters" / "10.md").write_text("# 烟火人间｜x\n\n正文", encoding="utf-8")
-        self.assertEqual(cw.magazine_column(self.dir, self.chapters())["name"], "小满语")
-        (self.dir / "chapters" / "11.md").write_text("# 巷口奇谈｜x\n\n正文", encoding="utf-8")
-        self.assertEqual(cw.magazine_column(self.dir, self.chapters())["name"], "街角故事")  # wraps around
+        (self.dir / "chapters" / "19.md").write_text("# 人间博物｜x\n\n正文", encoding="utf-8")
+        self.assertEqual(cw.magazine_column(self.dir, self.chapters())["name"], "破壁札记")
+        (self.dir / "chapters" / "20.md").write_text("# 荒诞一幕｜x\n\n正文", encoding="utf-8")
+        self.assertEqual(cw.magazine_column(self.dir, self.chapters())["name"], "世相人间")  # wraps around
 
     def test_not_a_magazine(self) -> None:
         self.assertIsNone(cw.magazine_column(REPO / "works" / "W-001_beipo-lights", []))
@@ -235,15 +235,15 @@ class MagazineTest(unittest.TestCase):
             return MAG_GOOD
         with mock.patch.object(cw, "call_llm", side_effect=llm):
             cw.main([])
-        self.assertIn("「街角故事」栏目", seen["prompt"])
+        self.assertIn("「世相人间」栏目", seen["prompt"])
         self.assertIn("市声斋主", seen["system"])
-        self.assertTrue((self.dir / "chapters" / "10.md").exists())
+        self.assertTrue((self.dir / "chapters" / "19.md").exists())
         self.assertEqual(cw.load_log()[0]["result"], "published")
 
     def test_magazine_too_long_blocked(self) -> None:
-        with mock.patch.object(cw, "call_llm", return_value=GOOD):  # ~2900 chars > 街角故事 cap
+        with mock.patch.object(cw, "call_llm", return_value=GOOD):  # ~2900 chars > 世相人间 cap
             cw.main([])
-        self.assertFalse((self.dir / "chapters" / "10.md").exists())
+        self.assertFalse((self.dir / "chapters" / "19.md").exists())
         self.assertIn("字数", cw.load_log()[0]["reason"])
 
 

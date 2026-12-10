@@ -1547,11 +1547,15 @@
       document.getElementById("tocLabel").textContent = `卷目索引 · 第 ${currentChIdx + 1} / ${w.chapters.length} 节`;
       document.getElementById("tocBox").classList.remove("open");
       document.getElementById("fbBox").open = false;  // 读后手记默认折叠，每次换章重新收起
+      document.getElementById("shareBanner").classList.add("hidden");
+      document.getElementById("bookmarkPreviewWrap").classList.add("hidden");
+      document.getElementById("shareMsg").textContent = "";
       document.querySelector("#tocToggle .toc-arrow").textContent = "展开 ▾";
 
       document.getElementById("rKicker").textContent = `《${w.title}》 · ${w.genre}`;
       document.getElementById("rChTitle").textContent = ch.title;
-      document.getElementById("rChMeta").textContent = `约 ${ch.words.toLocaleString()} 字 · 抄录于 ${ch.updated}`;
+      const readMins = Math.max(1, Math.round((ch.words || 0) / 450));
+      document.getElementById("rChMeta").textContent = `约 ${ch.words.toLocaleString()} 字 · 约 ${readMins} 分钟读完 · 抄录于 ${ch.updated}`;
 
       const bodyEl = document.getElementById("rBody");
       const isPoemOrDrama = w.genre === "诗词戏剧";
@@ -1561,7 +1565,8 @@
       const blocks = ch.content.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
       const inl = s => esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
       bodyEl.innerHTML = blocks.map(b => {
-        if (b.startsWith("## ")) return `<h2>${esc(b.slice(3))}</h2>`;
+        if (b.startsWith("### ")) return `<h3>${inl(b.slice(4))}</h3>`;
+        if (b.startsWith("## ")) return `<h2>${inl(b.slice(3))}</h2>`;
         if (b === "---") return `<hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">`;
         if (b.startsWith("|")) return mdToHtml(b);  // 表格（如杂志栏目说明）
         const lines = b.split("\n");
@@ -1635,22 +1640,60 @@
       document.getElementById("searchBox").addEventListener("input", e => { searchQuery = e.target.value; renderLibrary(); });
       document.getElementById("sortSelect").addEventListener("change", e => { sortBy = e.target.value; renderLibrary(); });
 
-      document.getElementById("btnBackLibrary").onclick = () => showView("library");
+      document.getElementById("btnBackLibrary").onclick = () => {
+        if (location.hash.startsWith("#work=")) {
+          try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+        }
+        showView("library");
+      };
       document.getElementById("tocToggle").onclick = () => {
         const box = document.getElementById("tocBox");
         const open = box.classList.toggle("open");
         document.querySelector("#tocToggle .toc-arrow").textContent = open ? "收起 ▴" : "展开 ▾";
       };
-      document.getElementById("btnPrevCh").onclick =() => { if (currentChIdx > 0) openWork(currentWork.id, currentChIdx - 1); };
+      document.getElementById("btnPrevCh").onclick = () => { if (currentChIdx > 0) openWork(currentWork.id, currentChIdx - 1); };
       document.getElementById("btnNextCh").onclick = () => { if (currentChIdx < currentWork.chapters.length - 1) openWork(currentWork.id, currentChIdx + 1); };
-      document.getElementById("btnSizeUp").onclick = () => { fontSize = Math.min(24, fontSize + 2); document.getElementById("rBody").style.fontSize = fontSize + "px"; };
-      document.getElementById("btnSizeDown").onclick = () => { fontSize = Math.max(15, fontSize - 2); document.getElementById("rBody").style.fontSize = fontSize + "px"; };
+
+      const savedPrefs = safeGetJson("wenjun_reader_prefs", {});
+      let currentTheme = ["light", "paper", "night"].includes(savedPrefs.theme) ? savedPrefs.theme : "light";
+      if (typeof savedPrefs.fontSize === "number" && savedPrefs.fontSize >= 15 && savedPrefs.fontSize <= 24) {
+        fontSize = savedPrefs.fontSize;
+      }
+      function applyReaderPrefs(theme, size) {
+        currentTheme = theme;
+        fontSize = Math.max(15, Math.min(24, size));
+        if (currentTheme === "light") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", currentTheme);
+        document.getElementById("rBody").style.fontSize = fontSize + "px";
+        document.querySelectorAll("[data-theme-set]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.themeSet === currentTheme);
+        });
+        safeSetJson("wenjun_reader_prefs", { theme: currentTheme, fontSize });
+      }
+      applyReaderPrefs(currentTheme, fontSize);
+
+      document.getElementById("btnSizeUp").onclick = () => applyReaderPrefs(currentTheme, fontSize + 2);
+      document.getElementById("btnSizeDown").onclick = () => applyReaderPrefs(currentTheme, fontSize - 2);
       document.querySelectorAll("[data-theme-set]").forEach(b => {
-        b.onclick = () => {
-          const t = b.dataset.themeSet;
-          if (t === "light") document.documentElement.removeAttribute("data-theme");
-          else document.documentElement.setAttribute("data-theme", t);
-        };
+        b.onclick = () => applyReaderPrefs(b.dataset.themeSet, fontSize);
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+        const readerHidden = document.getElementById("view-reader").classList.contains("hidden");
+        const authHidden = document.getElementById("authGate").classList.contains("hidden");
+        if (readerHidden || !authHidden || !currentWork) return;
+        if (e.key === "ArrowLeft" && currentChIdx > 0) {
+          e.preventDefault();
+          openWork(currentWork.id, currentChIdx - 1);
+        } else if (e.key === "ArrowRight" && currentChIdx < currentWork.chapters.length - 1) {
+          e.preventDefault();
+          openWork(currentWork.id, currentChIdx + 1);
+        } else if (e.key === "Escape") {
+          document.getElementById("btnBackLibrary").click();
+        }
       });
       document.getElementById("btnShareWork").onclick = () => {
         const box = document.getElementById("shareBanner");
@@ -1685,27 +1728,32 @@
         ctx.font = "16px sans-serif";
         ctx.fillText("字里藏山河 · 灯下见人心", 56, 116);
 
+        function drawWrapped(text, startY, lineHeight, maxWidth) {
+          let cy = startY;
+          let cur = "";
+          for (const chChar of text) {
+            if (ctx.measureText(cur + chChar).width > maxWidth) {
+              ctx.fillText(cur, 56, cy);
+              cur = chChar;
+              cy += lineHeight;
+            } else {
+              cur += chChar;
+            }
+          }
+          if (cur) { ctx.fillText(cur, 56, cy); cy += lineHeight; }
+          return cy;
+        }
+
         ctx.fillStyle = "#2A1F17";
-        ctx.font = "bold 32px sans-serif";
-        ctx.fillText(`《${currentWork.title}》`, 56, 186);
+        ctx.font = "bold 30px sans-serif";
+        const afterTitleY = drawWrapped(`《${currentWork.title}》`, 184, 40, 488);
         ctx.fillStyle = "#6E5D4E";
         ctx.font = "18px sans-serif";
-        ctx.fillText(`${currentWork.author_display} · ${ch.title}`, 56, 224);
+        const afterMetaY = drawWrapped(`${currentWork.author_display} · ${ch.title}`, afterTitleY + 2, 26, 488);
 
         ctx.fillStyle = "#2A1F17";
         ctx.font = "22px sans-serif";
-        let y = 290;
-        let line = "";
-        for (const char of firstPara + "……") {
-          if (ctx.measureText(line + char).width > 480) {
-            ctx.fillText(line, 56, y);
-            line = char;
-            y += 38;
-          } else {
-            line += char;
-          }
-        }
-        if (line) ctx.fillText(line, 56, y);
+        drawWrapped(firstPara + "……", Math.max(290, afterMetaY + 34), 38, 480);
 
         ctx.fillStyle = "#8F4324";
         ctx.font = "16px sans-serif";

@@ -191,6 +191,16 @@ class HardeningTest(unittest.TestCase):
         self.assertNotIn("-X theirs", wf)
         self.assertIn("git stash push --include-untracked", wf)
 
+    def test_reader_ux_enhancements(self) -> None:
+        html = (ROOT / "public" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("wenjun_reader_prefs", html)
+        self.assertIn("applyReaderPrefs", html)
+        self.assertIn("分钟读完", html)
+        self.assertIn('e.key === "ArrowLeft"', html)
+        self.assertIn('e.key === "ArrowRight"', html)
+        self.assertIn('b.startsWith("### ")', html)
+        self.assertIn("function drawWrapped(", html)
+
 
 if __name__ == "__main__":
     unittest.main()
