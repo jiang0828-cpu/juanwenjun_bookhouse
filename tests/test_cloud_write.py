@@ -93,6 +93,28 @@ class ScheduleTest(SandboxCase):
         self.assertEqual(len(plan), len(works))
         self.assertEqual(plan[-1]["name"], "W-001_beipo-lights")  # already has one today -> last
 
+    def test_priority_works_go_first_even_after_one_today(self) -> None:
+        works = cw.load_works()
+        log = [{"date": "D", "result": "published", "work": "W-001_beipo-lights"}]
+        plan = cw.plan_run(works, log, "D", 3, 2, ["W-001", "W-008"])  # room = 3 - 1 = 2
+        self.assertEqual([w["name"] for w in plan], ["W-001_beipo-lights", "W-008_waiting-for-the-bus"])
+
+    def test_new_work_beats_priority(self) -> None:
+        works = cw.load_works()
+        new = next(w for w in works if w["meta"]["id"] == "W-003")
+        for f in (Path(new["dir"]) / "chapters").glob("*.md"):
+            f.unlink()  # sandbox copy: W-003 now looks like a brand-new work
+        plan = cw.plan_run(works, [], "D", 1, 2, ["W-001", "W-008"])
+        self.assertEqual(plan[0]["meta"]["id"], "W-003")
+
+    def test_priority_file_missing_or_bad(self) -> None:
+        self.assertEqual(cw.load_priority(self.tmp / "nope.json"), [])
+        bad = self.tmp / "bad.json"
+        bad.write_text("{oops", encoding="utf-8")
+        self.assertEqual(cw.load_priority(bad), [])
+        bad.write_text('{"priority": ["W-001", 3, ""]}', encoding="utf-8")
+        self.assertEqual(cw.load_priority(bad), ["W-001"])
+
     def test_plan_respects_caps(self) -> None:
         works = cw.load_works()
         full = [{"date": "D", "result": "published", "work": w["name"]} for w in works for _ in range(2)]

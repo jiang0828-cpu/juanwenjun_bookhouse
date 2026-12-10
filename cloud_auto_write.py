@@ -255,19 +255,52 @@ def master_weight(master_id: str) -> float:
         return 1.0
 
 
-def plan_run(works: list[dict], log: list[dict], day: str, site_cap: int, work_max: int) -> list[dict]:
+NEW_WORK_CHAPTERS = 2  # 已写章节少于这个数的作品算「新增作品」，续写时排在最前
+
+
+def load_priority(path: Path | None = None) -> list[str]:
+    """Work ids the curator wants updated first (write_priority.json -> "priority").
+
+    Missing or malformed file -> no priority (falls back to the default fair rotation).
+    """
+    p = path or ROOT / "write_priority.json"
+    try:
+        data = json.loads(p.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return []
+    ids = data.get("priority") if isinstance(data, dict) else None
+    return [x for x in ids if isinstance(x, str) and x] if isinstance(ids, list) else []
+
+
+def chapter_count(work: dict) -> int:
+    """Number of chapter files already written for a work (0 if it has no chapters dir)."""
+    return len(list((Path(work["dir"]) / "chapters").glob("*.md")))
+
+
+def plan_run(works: list[dict], log: list[dict], day: str, site_cap: int, work_max: int,
+             priority: list[str] | None = None) -> list[dict]:
     """Pick the works to update in this run: at most one chapter each.
 
-    Works with 0 chapters today come first (so every work gets >= 1 per day), then works
-    with 1; within a tier higher master weight first. Stops at the site-wide daily cap.
+    Order: new works (fewer than NEW_WORK_CHAPTERS chapters) first; then the curator's
+    priority works (write_priority.json, in listed order); then everything else. Within a
+    group, works with fewer chapters today come first, then higher master weight.
+    Stops at the site-wide daily cap; no work exceeds work_max chapters per day.
     """
     published = [e for e in log if e.get("date") == day and e.get("result") == "published"]
     room = site_cap - len(published)
     if room <= 0:
         return []
+    prio = priority or []
     count = {w["name"]: sum(1 for e in published if e.get("work") == w["name"]) for w in works}
     eligible = [w for w in works if count[w["name"]] < work_max]
-    eligible.sort(key=lambda w: (count[w["name"]], -master_weight(w["meta"].get("master_id", "")), w["name"]))
+
+    def rank(w: dict) -> tuple:
+        wid = w["meta"].get("id", "")
+        group = 0 if chapter_count(w) < NEW_WORK_CHAPTERS else (1 if wid in prio else 2)
+        return (group, prio.index(wid) if group == 1 else 0, count[w["name"]],
+                -master_weight(w["meta"].get("master_id", "")), w["name"])
+
+    eligible.sort(key=rank)
     return eligible[:room]
 
 
@@ -425,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     work_max = env_int("LLM_WORK_DAILY_MAX", 2)
     day = today_bjt()
     log = load_log()
-    plan = plan_run(load_works(), log, day, site_cap, work_max)
+    plan = plan_run(load_works(), log, day, site_cap, work_max, load_priority())
     print(f"Today {day}: {published_today(log, day)}/{site_cap} published site-wide; "
           f"this run will update {len(plan)} work(s): {', '.join(w['name'] for w in plan) or '-'}")
     for work in plan:
