@@ -7,7 +7,7 @@
 ## 一、书屋实时运行仪表盘（自动同步）
 
 <!-- AUTO_SYNC_START -->
-> **实时状态快照**（自动同步于 `2026-12-10 01:34`）：驻馆大师 **5** 位 · 已上线作品 **8** 部（共 **11** 节 / **17,293** 字） · 杂志刊期 **1** 期 · 累计读者反馈 **0** 条。
+> **实时状态快照**（自动同步于 `2026-12-10 09:45`）：驻馆大师 **5** 位 · 已上线作品 **8** 部（共 **11** 节 / **17,293** 字） · 杂志刊期 **1** 期 · 累计读者反馈 **0** 条。
 
 | 驻馆大师 | 主攻体裁 | 当前推荐权重 | 平均口碑分 | 状态 |
 | :--- | :--- | :---: | :---: | :---: |
@@ -75,30 +75,50 @@ wenjun_bookhouse/
 ├── feedback.json             # 读者手记与茶座偏好记录
 ├── platform_weights.json     # 平台自动进化权重表
 ├── PROJECT_HANDBOOK.md       # 本全景手册（系统自动同步）
-└── wrangler.toml / .github/workflows/auto-publish.yml / deploy/setup_book_site.sh  # 公网部署与每日定时发布配置
+├── HANDOFF.md / CHANGELOG.md # 交接文件 / 迭代日志
+├── cloud_auto_write.py       # 云端无人值守续写（需 LLM_API_KEY）
+├── tests/                    # 单元测试（python -m unittest discover -s tests）
+├── deploy/setup_book_site.sh # 自有服务器部署脚本（nginx + 定时同步 + HTTPS）
+├── .github/workflows/auto-publish.yml  # Actions：定时进化、构建、发布 gh-pages
+└── wrangler.toml             # 旧 Cloudflare 配置（当前未使用）
 ```
 
 ---
 
 ## 五、部署、自动化与日常使用指南
 
-### 1. 三种部署与运行方式对比
-| 模式 | 适用场景 | 启动 / 部署方式 | 核心优势 |
+### 1. 当前线上部署（2026-12-10 起）
+| 站点 | 地址 | 托管方式 | 更新方式 |
 | :--- | :--- | :--- | :--- |
-| **公网静态托管（最推荐）** | 公开宣传、同事与大众长期追更 | 推送至 GitHub，绑定 **Cloudflare Pages**（`wrangler.toml`） | 全球 CDN 秒开、自带 HTTPS、永不宕机、同一个链接永久有效 |
-| **本地实时服务** | 个人调试、内网小范围实时留评进化 | `python3 /home/ubuntu/Market/wenjun_bookhouse/server.py --port 8780` | 点评实时写入本地 `feedback.json` 并立即重算权重、刷新前台 |
-| **单文件离线分享** | 微信/飞书快速传阅当前快照 | 直接打开或转发 `dist/index.html`（或根目录 `文隽书屋_正式成品版.html`） | 零依赖、离线可读、内置完整门面图与全部章节 |
+| **主站** | `https://book.trialmatch.xin` | 自有阿里云服务器（已备案）+ nginx 托管 `dist/`，certbot 自动续期 HTTPS | 服务器 cron 每 10 分钟从 GitHub `main` 拉取 |
+| 备用站 | `https://jiang0828-cpu.github.io/juanwenjun_bookhouse/` | GitHub Pages（`gh-pages` 分支） | Actions 每次运行后发布 |
 
-### 2. 开启每日全自动定时连载（`/schedule`）
-在对话中输入 `/schedule` 设定每日固定时间（如每晚 `20:00`），调用 `wenjun-bookhouse` 技能执行：
-1. 联网刷新时代脉搏 + `evolve` 结算读者反馈；
-2. 按权重轮转安排驻馆作家创作新章节或多元体裁新作；
-3. 运行 `scan` 去 AI 味与双盲审过关；
-4. 执行 `python3 bookhouse_cli.py auto-cycle --note "..."` 自动编译并推送上线。
+```text
+本地 / 机器人提交 → GitHub main（权威源）
+   ├─ GitHub Actions（push 触发 + 北京时间每日 05:00 / 20:00）
+   │     cloud_auto_write.py（有 LLM_API_KEY 才续写）→ auto-cycle → 提交回 main → 发布 gh-pages
+   └─ 阿里云服务器 cron（每 10 分钟）→ nginx 直接托管 dist/
+```
 
-### 3. 读者端 & 馆长端操作速查
+- 首次部署服务器：在服务器上以 root 运行 `deploy/setup_book_site.sh book.trialmatch.xin`（只新增站点配置；回滚方法见脚本末尾提示）。
+- 服务器同步日志：`/var/log/wenjun_book_sync.log`。不要在服务器上直接改文件。
+- 如需公开版剥离后台数据：`python bookhouse_cli.py build-static --safe`（会同时关闭馆长登录）。
+
+### 2. 其他运行方式
+| 模式 | 适用场景 | 启动方式 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 本地实时服务 | 个人调试、本机留评进化 | 在工作区运行 `python server.py --port 8780`，访问 `http://localhost:8780` | 点评写入本地 `feedback.json` 并立即重算权重、刷新前台 |
+| 单文件离线分享 | 微信/飞书传阅当前快照 | 直接打开或转发 `dist/index.html` | 零依赖、离线可读 |
+
+### 3. 每日定时更新
+- **云端（已生效）**：GitHub Actions 每日北京时间 05:00 / 20:00 运行 `auto-cycle`（进化结算 → 全量 scan → 同步本手册 → 构建）并发布。
+- **云端续写（未开启）**：在仓库 Settings → Secrets and variables → Actions 中配置 `LLM_API_KEY`（可选 `LLM_BASE_URL`、`LLM_MODEL`）后，`cloud_auto_write.py` 会续写《北坡的灯》新章，AI 腔 > 2.5/千字的草稿自动拦截并记入耻辱录。
+- **人工 / 对话驱动**：调用 `wenjun-bookhouse` 技能写新章，`scan` 过关后 `auto-cycle --note "..."`，再 `git push`。
+
+### 4. 读者端 & 馆长端操作速查
 - **大众读者（免密直读）**：点开即读，支持两级书架筛选（大类 + 合集流派如 `现实主义 / 折痕集 / 春水集`）、URL 直达单章（`#work=W-001&ch=4`）、自动记忆上次阅读位置、纸页/宣纸/夜读三主题、生成竖版「金句书签图 (PNG)」及「致读者信 / 书友茶座」互动。
-- **超级管理员（隐蔽入口）**：连点两下顶部**「文隽书屋」木匾**静默唤醒登录框，输入账号 `super`（口令不写入文档）即可解锁「驻馆先生（进化权重与耻辱录）」及「书屋手记（本全景手册）」。
+- **超级管理员（隐蔽入口）**：连点两下顶部**「文隽书屋」木匾**静默唤醒登录框，输入账号 `super`（口令不写入文档）即可解锁「驻馆先生（进化权重与耻辱录）」及「书屋手记（本全景手册）」。注意：这是前端视图隔离，后台数据随页面公开下发，不是安全防护。
+- **读者反馈现状**：静态站没有 `/api/feedback` 后端，读者评分与茶座留言只保存在读者本机浏览器，不会回流到大师进化。
 
 ---
 
@@ -114,6 +134,7 @@ wenjun_bookhouse/
 | **v3.3–3.4** | 2026-12-09 | 上新第 3 章《裂缝》、第 4 章《体面的价码》（3,280 字）及春水集短篇《等车的人》；新增 30 秒在线轮询更新；将第二栏重构为至诚的「致读者信」+「书友茶座」读者画像与反馈互动区。 |
 | **v3.5** | 2026-12-09 | 面向宣传与稳定性升级：大众免密直读 + 连点两下木匾静默唤醒 `super` 馆长入口；新增 Open Graph 分享卡片、URL 直达章节、续读记忆、Canvas 金句书签图 (PNG) 生成及 `build-static` JS 语法熔断与原子替换。 |
 | **v3.6** | 2026-12-09 | 将全量手册、运维指南与迭代日志合并为本全景系统手册，新增 Mermaid 架构图与书屋内置 Markdown 富排版渲染。 |
+| **v3.7** | 2026-12-10 | 正式上线：推送 GitHub、启用 GitHub Pages 备用站、主站部署到自有服务器 `book.trialmatch.xin`（HTTPS + 每 10 分钟同步）；新增 `build-static --safe` 与单元测试；文档移除明文口令；删除 Vercel 项目与 `vercel.json`。 |
 
 <!-- AUTO_LOG_START -->
 - **[2026-12-10 01:34]** GitHub Actions 定时自动更新（当前馆藏 8 部 / 17,293 字）
@@ -130,6 +151,8 @@ wenjun_bookhouse/
 | 类别 | 优化建议 | 优先级 | 状态 |
 | :--- | :--- | :---: | :--- |
 | **内容连载** | 续写《北坡的灯》第 5 章（揭晓北坡县人民医院急诊科来电悬念，推进父子与冷库双线危机） | P0 | 待下轮连载 |
-| **云端闭环** | 将静态站底部的 `POST /api/feedback` 对接至 Cloudflare D1 / Supabase，实现公网多人点评自动入库 | P1 | 待公网账号接入 |
+| **云端续写** | 接入大模型 API Key，开启 `cloud_auto_write.py` 无人值守续写，并补充费用上限与人工抽检 | P0 | 方案已出，待配置密钥 |
+| **云端闭环** | 在自有服务器上为 `POST /api/feedback` 增加轻量接口（SQLite 存储 + 防刷 + 内容过滤），实现公网读者反馈入库 | P1 | 待决策 |
+| **运维** | Actions 每次运行都会向本手册追加一条“定时自动更新”日志，可改为仅在有新内容时记录 | P2 | 待处理 |
 | **性能优化** | 馆藏突破 20 部时，将 `data.json` 拆分为轻量目录索引 + 按需加载单篇章节 JSON，并将门面图压缩为 WebP | P2 | 预留扩展 |
 | **互动玩法** | 为阅读器增加“正文划线摘录”，自动把读者高频划线金句沉淀进对应大师的 `gene_bank.md` | P2 | 规划中 |
