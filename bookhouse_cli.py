@@ -24,6 +24,50 @@ PUBLIC_DIR = ROOT / "public"
 DIST_DIR = ROOT / "dist"
 FEEDBACK_FILE = ROOT / "feedback.json"
 WEIGHTS_FILE = ROOT / "platform_weights.json"
+CURATION_FILE = ROOT / "curation.json"
+WRITE_LOG_FILE = ROOT / "cloud_write_log.json"
+BADGES = ("", "新书", "推荐", "限时", "完结")
+
+
+def load_curation(path: Path | None = None) -> dict:
+    """Read the shelf curation file (书屋管理): featured work, display order, per-work flags.
+
+    Missing or malformed file -> empty curation (every work listed, default order).
+    """
+    p = path or CURATION_FILE
+    try:
+        cur = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"featured": "", "order": [], "works": {}}
+    if not isinstance(cur, dict):
+        return {"featured": "", "order": [], "works": {}}
+    cur.setdefault("featured", "")
+    cur["order"] = [x for x in cur.get("order") or [] if isinstance(x, str)]
+    cur["works"] = cur.get("works") if isinstance(cur.get("works"), dict) else {}
+    return cur
+
+
+def apply_curation(works: list[dict], cur: dict) -> list[dict]:
+    """Annotate works with listed / auto_write / badge / featured and sort by curated order.
+
+    Works not named in cur["order"] keep their original order after the named ones.
+    If the featured work is missing or unlisted, the first listed work becomes featured.
+    """
+    rank = {wid: i for i, wid in enumerate(cur.get("order") or [])}
+    flags = cur.get("works") or {}
+    out = sorted(works, key=lambda w: (rank.get(w.get("id"), len(rank)), works.index(w)))
+    for w in out:
+        f = flags.get(w.get("id")) or {}
+        w["listed"] = f.get("listed", True) is not False
+        w["auto_write"] = f.get("auto_write", True) is not False
+        badge = f.get("badge", "")
+        w["badge"] = badge if badge in BADGES else ""
+        w["featured"] = False
+    listed = [w for w in out if w["listed"]]
+    lead = next((w for w in listed if w.get("id") == cur.get("featured")), listed[0] if listed else None)
+    if lead:
+        lead["featured"] = True
+    return out
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -215,6 +259,12 @@ def load_all_data() -> dict:
     weights = json.loads(WEIGHTS_FILE.read_text(encoding="utf-8")) if WEIGHTS_FILE.exists() else {}
     handbook = (ROOT / "PROJECT_HANDBOOK.md").read_text(encoding="utf-8") if (ROOT / "PROJECT_HANDBOOK.md").exists() else ""
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
+    curation = load_curation()
+    works = apply_curation(works, curation)
+    try:
+        write_log = json.loads(WRITE_LOG_FILE.read_text(encoding="utf-8"))[-300:]
+    except (OSError, ValueError):
+        write_log = []
 
     return {
         "platform_name": "文隽书屋",
@@ -227,6 +277,8 @@ def load_all_data() -> dict:
         "weights": weights,
         "handbook": handbook,
         "changelog": changelog,
+        "curation": curation,
+        "write_log": write_log,
     }
 
 
@@ -314,8 +366,11 @@ def public_data(data: dict) -> dict:
         mid: {"weight": w.get("weight", 1.0)}
         for mid, w in ((data.get("weights") or {}).get("masters") or {}).items()
     }
-    out = {k: v for k, v in data.items() if k not in ("masters", "weights", "feedback", "handbook", "changelog")}
-    out.update(masters=masters, works=data["works"], weights={"masters": weights}, feedback=[], handbook="", changelog="")
+    drop = ("masters", "weights", "feedback", "handbook", "changelog", "write_log", "curation")
+    out = {k: v for k, v in data.items() if k not in drop}
+    works = [w for w in data["works"] if w.get("listed", True)]
+    out.update(masters=masters, works=works, weights={"masters": weights}, feedback=[], handbook="", changelog="",
+               write_log=[], curation={})
     return out
 
 

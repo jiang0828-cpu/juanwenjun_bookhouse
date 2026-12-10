@@ -301,7 +301,30 @@
       .storefront-circle { width: 220px; height: 220px; }
       article.prose-card { padding: 22px 18px; }
     }
-  </style>
+      /* 书屋管理 */
+    .mg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .mg-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; }
+    .mg-stat b { display: block; font-size: 22px; color: var(--ink); }
+    .mg-stat span { font-size: 12px; color: var(--muted); }
+    .mg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+    .mg-card h3 { margin: 0 0 10px; font-size: 16px; }
+    .mg-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .mg-table-wrap { overflow-x: auto; }
+    .mg-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
+    .mg-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .mg-table td { padding: 8px 6px; border-bottom: 1px dashed var(--border); vertical-align: middle; }
+    .mg-table tr.off td { opacity: .5; }
+    .mg-table tr.off td.mg-keep { opacity: 1; }
+    .mg-title { font-weight: 700; color: var(--ink); }
+    .mg-sub { font-size: 12px; color: var(--muted); }
+    .mg-mini { padding: 2px 8px !important; min-height: 24px !important; font-size: 12px !important; }
+    .mg-switch { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+    .mg-bar { position: sticky; bottom: 0; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .mg-dirty { color: #B8442B; font-weight: 700; }
+    .mg-log { font-size: 12.5px; max-height: 260px; overflow-y: auto; }
+    .mg-log div { padding: 4px 0; border-bottom: 1px dashed var(--border); }
+    .badge.hot { background: #B8442B; color: #FFF8EE; }
+</style>
 </head>
 <body>
   <div class="progress-bar" id="progressBar"></div>
@@ -340,6 +363,7 @@
         <button class="btn active" data-view="library">入馆看书</button>
         <button class="btn" data-view="magazine">致读者信</button>
         <button class="btn hidden" id="navMastersBtn" data-view="masters">驻馆先生</button>
+        <button class="btn hidden" id="navManageBtn" data-view="manage">书屋管理</button>
         <button class="btn hidden" id="navDocsBtn" data-view="docs">书屋手记</button>
         <span id="roleBadge" style="font-size:12px;color:#E2C5A8;align-self:center;padding:0 6px;"></span>
         <button class="hidden" id="btnLogout" title="退出馆长模式">退出管理</button>
@@ -380,6 +404,7 @@
           <div class="filter-pills" id="genreFilters"></div>
           <div class="shelf-tools">
             <select id="sortSelect" class="sort-select">
+              <option value="shelf">按书屋陈列</option>
               <option value="weight">按先生口碑排序</option>
               <option value="score">按编委会评分</option>
               <option value="words">按篇幅字数</option>
@@ -402,6 +427,11 @@
     <!-- VIEW 3: MASTERS & EVOLUTION -->
     <section id="view-masters" class="hidden">
       <div class="grid-cards" id="mastersGrid"></div>
+    </section>
+
+    <!-- VIEW 3.5: SHELF MANAGEMENT (admin) -->
+    <section id="view-manage" class="hidden">
+      <div id="manageWrap"></div>
     </section>
 
     <!-- VIEW 4: UNIFIED HANDBOOK & CHANGELOG -->
@@ -563,7 +593,7 @@
     let DATA = window.__BOOKHOUSE_DATA__ || null;
     let activeGenre = "全部";
     let activeCollection = "全部合集";
-    let sortBy = "weight";
+    let sortBy = "shelf";
     let searchQuery = "";
     let currentWork = null;
     let currentChIdx = 0;
@@ -593,7 +623,8 @@
     }
 
     function showView(name) {
-      ["library", "magazine", "masters", "docs", "reader"].forEach(v => {
+      if (name === "manage") renderManage();
+      ["library", "magazine", "masters", "manage", "docs", "reader"].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
       });
       document.querySelectorAll("#mainTabs button").forEach(b => {
@@ -603,7 +634,8 @@
     }
 
     function renderOverview() {
-      const lead = DATA.works[0];
+      const lead = DATA.works.find(w => w.featured) || DATA.works[0];
+      if (!lead) { document.getElementById("heroFeature").innerHTML = "<p>书架整理中，敬请稍候。</p>"; return; }
       const lastRead = safeGetJson("wenjun_last_read", null);
       const resumeBar = (lastRead && lastRead.workId && DATA.works.some(w => w.id === lastRead.workId))
         ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -703,6 +735,7 @@
         return matchGenre && matchCol && matchQ;
       });
       list.sort((a, b) => {
+        if (sortBy === "shelf") return DATA.works.indexOf(a) - DATA.works.indexOf(b);
         if (sortBy === "score") return (b.gate_score || 0) - (a.gate_score || 0);
         if (sortBy === "words") return (b.total_words || 0) - (a.total_words || 0);
         return (weights[b.master_id]?.weight || 1) - (weights[a.master_id]?.weight || 1);
@@ -724,6 +757,7 @@
               <div>
                 <div class="card-meta-top">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${w.badge ? `<span class="badge hot">${esc(w.badge)}</span>` : ""}
                     <span class="badge">${esc(w.genre)}</span>
                     ${colBadge}
                   </div>
@@ -986,8 +1020,210 @@
       el.innerHTML = mdToHtml(DATA.handbook || "暂无说明文档");
     }
 
+    /* ===== 书屋管理：陈列、主推、上下架、角标、续写开关 ===== */
+    const CUR_DRAFT_KEY = "wenjun_curation_draft";
+    const CUR_BADGES = ["", "新书", "推荐", "限时", "完结"];
+    const CUR_REPO_EDIT = "https://github.com/jiang0828-cpu/juanwenjun_bookhouse/edit/main/curation.json";
+    let mgCur = null;   // 正在编辑的陈列配置
+    let mgNotice = "";
+
+    function normCuration(cur) {
+      const all = DATA.allWorks || DATA.works;
+      const c = cur && typeof cur === "object" ? cur : {};
+      const order = (Array.isArray(c.order) ? c.order : []).filter(id => all.some(w => w.id === id));
+      all.forEach(w => { if (!order.includes(w.id)) order.push(w.id); });
+      const works = {};
+      order.forEach(id => {
+        const f = (c.works && c.works[id]) || {};
+        works[id] = { listed: f.listed !== false, auto_write: f.auto_write !== false, badge: CUR_BADGES.includes(f.badge) ? f.badge : "" };
+      });
+      const featured = order.includes(c.featured) && works[c.featured].listed ? c.featured : (order.find(id => works[id].listed) || "");
+      return { featured, order, works };
+    }
+
+    function applyCuration(cur) {
+      const all = DATA.allWorks;
+      const c = normCuration(cur);
+      all.sort((a, b) => c.order.indexOf(a.id) - c.order.indexOf(b.id));
+      all.forEach(w => {
+        const f = c.works[w.id];
+        w.listed = f.listed; w.auto_write = f.auto_write; w.badge = f.badge; w.featured = w.id === c.featured;
+      });
+      DATA.works = all.filter(w => w.listed);
+    }
+
+    function prepareData() {
+      if (!DATA.allWorks) DATA.allWorks = DATA.works.slice();
+      const draft = currentRole === "admin" ? safeGetJson(CUR_DRAFT_KEY, null) : null;
+      applyCuration(draft || DATA.curation);
+    }
+
+    function publishedCuration() { return normCuration(DATA.curation); }
+    function curJson(c) { return JSON.stringify({ updated_at: c.updated_at || "", featured: c.featured, order: c.order, works: c.works }, null, 2); }
+    function curDirty() {
+      const strip = c => JSON.stringify({ f: c.featured, o: c.order, w: c.works });
+      return strip(mgCur) !== strip(publishedCuration());
+    }
+
+    function mgCommit() {
+      mgCur = normCuration(mgCur);
+      if (curDirty()) safeSetJson(CUR_DRAFT_KEY, mgCur); else safeSetJson(CUR_DRAFT_KEY, null);
+      applyCuration(mgCur);
+      renderOverview();
+      renderLibrary();
+      renderManage();
+    }
+
+    function todayBjt() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); }
+
+    function renderManage() {
+      const wrap = document.getElementById("manageWrap");
+      if (currentRole !== "admin") { wrap.innerHTML = ""; return; }
+      if (!mgCur) mgCur = normCuration(safeGetJson(CUR_DRAFT_KEY, null) || DATA.curation);
+      const all = DATA.allWorks;
+      const byId = Object.fromEntries(all.map(w => [w.id, w]));
+      const log = Array.isArray(DATA.write_log) ? DATA.write_log : [];
+      const today = todayBjt();
+      const todayPub = log.filter(e => e.date === today && e.result === "published");
+      const todayBlocked = log.filter(e => e.date === today && e.result === "blocked");
+      const dirName = w => (w.slug ? `${w.id}_${w.slug}` : w.id);
+      const todayOf = w => todayPub.filter(e => e.work === dirName(w) || e.work === w.id).length;
+      const listedN = mgCur.order.filter(id => mgCur.works[id].listed).length;
+      const writingN = mgCur.order.filter(id => mgCur.works[id].listed && mgCur.works[id].auto_write).length;
+      const totalWords = all.filter(w => mgCur.works[w.id].listed).reduce((a, w) => a + (w.total_words || 0), 0);
+      const dirty = curDirty();
+
+      const rows = mgCur.order.map((id, i) => {
+        const w = byId[id]; const f = mgCur.works[id];
+        const last = w.chapters.length ? w.chapters[w.chapters.length - 1] : null;
+        const badgeOpts = CUR_BADGES.map(b => `<option value="${b}" ${b === f.badge ? "selected" : ""}>${b || "无"}</option>`).join("");
+        return `
+          <tr class="${f.listed ? "" : "off"}">
+            <td class="mg-keep" style="white-space:nowrap;">
+              <span style="display:inline-block;width:18px;color:var(--muted);">${i + 1}</span>
+              <button class="btn mg-mini" data-mg="up" data-id="${esc(id)}" ${i === 0 ? "disabled" : ""} title="上移">↑</button>
+              <button class="btn mg-mini" data-mg="down" data-id="${esc(id)}" ${i === mgCur.order.length - 1 ? "disabled" : ""} title="下移">↓</button>
+              <button class="btn mg-mini" data-mg="top" data-id="${esc(id)}" ${i === 0 ? "disabled" : ""} title="置顶">顶</button>
+            </td>
+            <td>
+              <div class="mg-title">《${esc(w.title)}》${f.badge ? ` <span class="badge hot">${esc(f.badge)}</span>` : ""}</div>
+              <div class="mg-sub">${esc(w.genre)} · ${esc(w.collection || "-")} · ${esc((w.author_display || "").split("·")[0].trim())}</div>
+            </td>
+            <td class="mg-sub" style="white-space:nowrap;">${w.chapters.length} 章 / ${(w.total_words || 0).toLocaleString()} 字<br>最近 ${esc(last ? last.updated : "-")}</td>
+            <td style="text-align:center;">${todayOf(w)}</td>
+            <td class="mg-keep"><label class="mg-switch"><input type="radio" name="mgFeatured" data-mg="featured" data-id="${esc(id)}" ${mgCur.featured === id ? "checked" : ""} ${f.listed ? "" : "disabled"}>主推</label></td>
+            <td class="mg-keep"><label class="mg-switch"><input type="checkbox" data-mg="listed" data-id="${esc(id)}" ${f.listed ? "checked" : ""}>${f.listed ? "在架" : "已下架"}</label></td>
+            <td class="mg-keep"><label class="mg-switch"><input type="checkbox" data-mg="auto_write" data-id="${esc(id)}" ${f.auto_write ? "checked" : ""} ${f.listed ? "" : "disabled"}>${f.listed && f.auto_write ? "续写中" : "停更"}</label></td>
+            <td class="mg-keep"><select class="sort-select mg-mini" data-mg="badge" data-id="${esc(id)}">${badgeOpts}</select></td>
+            <td class="mg-keep"><button class="btn mg-mini" data-open-work="${esc(id)}" data-ch-idx="${Math.max(0, w.chapters.length - 1)}">读最新</button></td>
+          </tr>`;
+      }).join("");
+
+      const logRows = log.slice(-30).reverse().map(e => {
+        const w = all.find(x => dirName(x) === e.work || x.id === e.work);
+        const ok = e.result === "published";
+        return `<div><span style="color:${ok ? "var(--good)" : "#B8442B"};font-weight:700;">${ok ? "已发布" : "被拦截"}</span>
+          ${esc(e.date)} ${esc(e.time || "")} · 《${esc(w ? w.title : e.work)}》第 ${esc(e.chapter)} 章/篇 · ${esc(e.chars)} 字 · AI腔 ${esc(e.ai_tells)}/千字 · ${esc(e.model || "")}
+          ${ok ? "" : `<span class="mg-sub">（${esc(e.reason || "")}）</span>`}</div>`;
+      }).join("") || `<div class="mg-sub">暂无云端续写记录。</div>`;
+
+      wrap.innerHTML = `
+        <div class="mg-stats">
+          <div class="mg-stat"><b>${listedN}</b><span>在架作品（共 ${all.length} 部）</span></div>
+          <div class="mg-stat"><b>${all.length - listedN}</b><span>已下架</span></div>
+          <div class="mg-stat"><b>${writingN}</b><span>云端续写中</span></div>
+          <div class="mg-stat"><b>${todayPub.length}</b><span>今日已更新（上限 10）</span></div>
+          <div class="mg-stat"><b>${todayBlocked.length}</b><span>今日被拦截草稿</span></div>
+          <div class="mg-stat"><b>${totalWords.toLocaleString()}</b><span>在架总字数</span></div>
+        </div>
+
+        <div class="mg-card">
+          <h3>陈列与上下架</h3>
+          <div class="mg-toolbar">
+            <button class="btn mg-mini" data-mg="sort-weight">按先生口碑重排</button>
+            <button class="btn mg-mini" data-mg="sort-words">按篇幅重排</button>
+            <button class="btn mg-mini" data-mg="sort-recent">按最近更新重排</button>
+            <button class="btn mg-mini" data-mg="list-all">全部上架</button>
+            <span class="mg-sub">顺序 = 读者首页「按书屋陈列」的顺序；主推 = 首页「今日灯下主推」；下架后读者看不到，也不再云端续写；停更 = 仍在架但不再自动写新章。</span>
+          </div>
+          <div class="mg-table-wrap">
+            <table class="mg-table">
+              <thead><tr><th>陈列顺序</th><th>作品</th><th>篇幅</th><th>今日更新</th><th>主推</th><th>上下架</th><th>云端续写</th><th>角标</th><th></th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mg-card">
+          <h3>最近云端续写记录</h3>
+          <div class="mg-log">${logRows}</div>
+        </div>
+
+        <div class="mg-bar">
+          <span>${dirty ? `<span class="mg-dirty">● 有未发布的改动</span>（目前只在你这台设备上预览，读者看不到）` : `<span class="mg-sub">与线上一致</span>`}${mgNotice ? `<br><span style="color:var(--brand);">${mgNotice}</span>` : ""}</span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" data-mg="discard" ${dirty ? "" : "disabled"}>放弃改动</button>
+            <button class="btn" data-mg="download">下载配置文件</button>
+            <button class="btn primary" data-mg="publish" ${dirty ? "" : "disabled"}>发布到线上</button>
+          </span>
+        </div>
+      `;
+    }
+
+    function setupManage() {
+      const wrap = document.getElementById("manageWrap");
+      const moveTo = (id, to) => { const o = mgCur.order; const i = o.indexOf(id); o.splice(i, 1); o.splice(Math.max(0, Math.min(to, o.length)), 0, id); };
+      wrap.addEventListener("click", async e => {
+        const btn = e.target.closest("button[data-mg]");
+        if (!btn) return;
+        const act = btn.dataset.mg, id = btn.dataset.id;
+        const byId = Object.fromEntries(DATA.allWorks.map(w => [w.id, w]));
+        const weights = (DATA.weights && DATA.weights.masters) || {};
+        const lastUpd = w => (w.chapters.length ? w.chapters[w.chapters.length - 1].updated : "");
+        mgNotice = "";
+        if (act === "up") moveTo(id, mgCur.order.indexOf(id) - 1);
+        else if (act === "down") moveTo(id, mgCur.order.indexOf(id) + 1);
+        else if (act === "top") moveTo(id, 0);
+        else if (act === "sort-weight") mgCur.order.sort((a, b) => (weights[byId[b].master_id]?.weight || 1) - (weights[byId[a].master_id]?.weight || 1));
+        else if (act === "sort-words") mgCur.order.sort((a, b) => (byId[b].total_words || 0) - (byId[a].total_words || 0));
+        else if (act === "sort-recent") mgCur.order.sort((a, b) => lastUpd(byId[b]).localeCompare(lastUpd(byId[a])));
+        else if (act === "list-all") mgCur.order.forEach(x => { mgCur.works[x].listed = true; });
+        else if (act === "discard") { mgCur = publishedCuration(); mgNotice = "已恢复为线上配置。"; }
+        else if (act === "download" || act === "publish") {
+          const text = curJson({ ...mgCur, updated_at: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace("T", " ") });
+          if (act === "download") {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([text + "\n"], { type: "application/json" }));
+            a.download = "curation.json"; a.click(); URL.revokeObjectURL(a.href);
+            mgNotice = "已下载 curation.json：放到项目根目录替换原文件，提交推送即可生效。";
+          } else {
+            let copied = false;
+            try { await navigator.clipboard.writeText(text + "\n"); copied = true; } catch {}
+            window.open(CUR_REPO_EDIT, "_blank", "noopener");
+            mgNotice = (copied ? "配置已复制到剪贴板。" : "浏览器不允许自动复制，请改用「下载配置文件」。")
+              + "在新打开的 GitHub 页面：全选删除原内容 → 粘贴 → 点 Commit changes。约 3 分钟后备用站更新，10 分钟内主站更新；生效后这里会显示「与线上一致」。";
+          }
+          renderManage();
+          return;
+        }
+        mgCommit();
+      });
+      wrap.addEventListener("change", e => {
+        const el = e.target.closest("[data-mg]");
+        if (!el) return;
+        const id = el.dataset.id, f = mgCur.works[id];
+        mgNotice = "";
+        if (el.dataset.mg === "listed") f.listed = el.checked;
+        else if (el.dataset.mg === "auto_write") f.auto_write = el.checked;
+        else if (el.dataset.mg === "badge") f.badge = el.value;
+        else if (el.dataset.mg === "featured") mgCur.featured = id;
+        mgCommit();
+      });
+    }
+
     window.openWork = function(workId, chIdx = 0) {
-      currentWork = DATA.works.find(w => w.id === workId);
+      const pool = currentRole === "admin" ? (DATA.allWorks || DATA.works) : DATA.works;  // 馆长可预览已下架作品
+      currentWork = pool.find(w => w.id === workId);
       if (!currentWork) return;
       currentChIdx = Math.max(0, Math.min(chIdx, currentWork.chapters.length - 1));
       const ch = currentWork.chapters[currentChIdx] || currentWork.chapters[0];
@@ -1274,8 +1510,12 @@
       const isAdmin = currentRole === "admin";
       document.getElementById("navMastersBtn").classList.toggle("hidden", !isAdmin);
       document.getElementById("navDocsBtn").classList.toggle("hidden", !isAdmin);
+      document.getElementById("navManageBtn").classList.toggle("hidden", !isAdmin);
       document.getElementById("btnLogout").classList.toggle("hidden", !isAdmin);
       document.getElementById("roleBadge").textContent = isAdmin ? "馆长 · super" : "";
+      mgCur = null;
+      prepareData();
+      renderOverview();
       renderLibrary();
     }
 
@@ -1348,6 +1588,7 @@
         DATA = await res.json();
       }
       setupControls();
+      setupManage();
       setupAuth();
       renderOverview();
       renderLibrary();
@@ -1365,6 +1606,8 @@
             const fresh = await res.json();
             if (fresh && fresh.updated_at && fresh.updated_at !== DATA.updated_at) {
               DATA = fresh;
+              prepareData();
+              if (!document.getElementById("view-manage").classList.contains("hidden")) renderManage();
               renderOverview();
               renderLibrary();
               renderMagazine();

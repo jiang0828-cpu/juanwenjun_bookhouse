@@ -1,0 +1,95 @@
+"""Tests for 书屋管理 curation: ordering, featured, listing, badges, public build and auto-writer filtering."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import bookhouse_cli as cli  # noqa: E402
+import cloud_auto_write as cw  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def works(*ids):
+    return [{"id": i, "title": i} for i in ids]
+
+
+class ApplyCurationTest(unittest.TestCase):
+    def test_empty_curation_keeps_order_and_features_first(self) -> None:
+        out = cli.apply_curation(works("A", "B", "C"), {"featured": "", "order": [], "works": {}})
+        self.assertEqual([w["id"] for w in out], ["A", "B", "C"])
+        self.assertTrue(out[0]["featured"])
+        self.assertTrue(all(w["listed"] and w["auto_write"] for w in out))
+
+    def test_order_featured_badge(self) -> None:
+        cur = {"featured": "C", "order": ["C", "A"], "works": {"A": {"badge": "新书"}, "B": {"badge": "乱填"}}}
+        out = cli.apply_curation(works("A", "B", "C"), cur)
+        self.assertEqual([w["id"] for w in out], ["C", "A", "B"])  # unnamed B goes last
+        self.assertTrue(next(w for w in out if w["id"] == "C")["featured"])
+        self.assertEqual(next(w for w in out if w["id"] == "A")["badge"], "新书")
+        self.assertEqual(next(w for w in out if w["id"] == "B")["badge"], "")  # invalid badge dropped
+
+    def test_unlisted_featured_falls_back(self) -> None:
+        cur = {"featured": "A", "order": [], "works": {"A": {"listed": False}}}
+        out = cli.apply_curation(works("A", "B"), cur)
+        self.assertFalse(out[0]["listed"])
+        self.assertEqual([w["id"] for w in out if w["featured"]], ["B"])
+
+    def test_bad_file_gives_empty_curation(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "c.json").write_text("{not json", encoding="utf-8")
+            self.assertEqual(cli.load_curation(tmp / "c.json"), {"featured": "", "order": [], "works": {}})
+            self.assertEqual(cli.load_curation(tmp / "missing.json")["works"], {})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_public_data_drops_unlisted_and_logs(self) -> None:
+        data = {"masters": [], "works": [{"id": "A", "listed": True}, {"id": "B", "listed": False}],
+                "write_log": [{"x": 1}], "curation": {"featured": "A"}}
+        out = cli.public_data(data)
+        self.assertEqual([w["id"] for w in out["works"]], ["A"])
+        self.assertEqual(out["write_log"], [])
+        self.assertEqual(out["curation"], {})
+
+
+class AutoWriterRespectsCurationTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(REPO / "works", self.tmp / "works")
+        self.p = mock.patch.object(cw, "ROOT", self.tmp)
+        self.p.start()
+
+    def tearDown(self) -> None:
+        self.p.stop()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def names(self) -> set:
+        return {w["meta"]["id"] for w in cw.load_works()}
+
+    def test_unlisted_and_paused_skipped(self) -> None:
+        before = self.names()
+        (self.tmp / "curation.json").write_text(json.dumps({"works": {
+            "W-002": {"listed": False}, "W-003": {"auto_write": False}, "W-004": {"listed": True}}}), encoding="utf-8")
+        after = self.names()
+        self.assertEqual(before - after, {"W-002", "W-003"})
+
+    def test_no_curation_file_writes_all(self) -> None:
+        self.assertGreaterEqual(len(self.names()), 8)
+
+
+class TemplateTest(unittest.TestCase):
+    def test_manage_tab_between_masters_and_docs(self) -> None:
+        html = (REPO / "public" / "index.html").read_text(encoding="utf-8")
+        i_m, i_g, i_d = html.index('data-view="masters"'), html.index('data-view="manage"'), html.index('data-view="docs"')
+        self.assertTrue(i_m < i_g < i_d)
+        self.assertIn('id="view-manage"', html)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -197,10 +197,12 @@ DEFAULT_RULE = (1000, 5000, "1500–3500")
 def load_works() -> list[dict]:
     """Load every work under works/ with its meta, chapter count and length rule."""
     works = []
+    flags = cli.load_curation(ROOT / "curation.json")["works"]  # 书屋管理：下架或停更的作品不续写
     for meta_file in sorted((ROOT / "works").glob("*/meta.json")):
         meta = json.loads(meta_file.read_text(encoding="utf-8"))
         auto = meta.get("auto_write") or {}
-        if auto.get("enabled") is False:
+        f = flags.get(meta.get("id")) or {}
+        if auto.get("enabled") is False or f.get("listed") is False or f.get("auto_write") is False:
             continue
         lo, hi, target = GENRE_RULES.get(meta.get("genre", ""), DEFAULT_RULE)
         works.append({

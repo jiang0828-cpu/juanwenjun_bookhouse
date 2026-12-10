@@ -1,0 +1,56 @@
+{
+  "updated_at": "2026-12-10 11:30",
+  "featured": "W-001",
+  "order": [
+    "W-001",
+    "W-002",
+    "W-003",
+    "W-004",
+    "W-005",
+    "W-006",
+    "W-007",
+    "W-008"
+  ],
+  "works": {
+    "W-001": {
+      "listed": true,
+      "auto_write": true,
+      "badge": ""
+    },
+    "W-002": {
+      "listed": true,
+      "auto_write": true,
+      "badge": ""
+    },
+    "W-003": {
+      "listed": true,
+      "auto_write": true,
+      "badge": ""
+    },
+    "W-004": {
+      "listed": true,
+      "auto_write": true,
+      "badge": ""
+    },
+    "W-005": {
+      "listed": true,
+      "auto_write": true,
+      "badge": ""
+    },
+    "W-006": {
+      "listed": true,
+      "auto_write": true,
+      "badge": ""
+    },
+    "W-007": {
+      "listed": true,
+      "auto_write": true,
+      "badge": ""
+    },
+    "W-008": {
+      "listed": true,
+      "auto_write": true,
+      "badge": ""
+    }
+  }
+}
