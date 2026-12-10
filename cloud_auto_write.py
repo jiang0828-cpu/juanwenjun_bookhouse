@@ -207,7 +207,7 @@ def next_serial_chapter(book_dir: Path, providers: list[dict], dry_run: bool = F
     )
 
     if dry_run:
-        chain = " -> ".join(f"{p['label']}:{p['model']}@{p['base_url']}" for p in providers) or "(no provider configured)"
+        chain = " -> ".join(f"{p['label']}:{p['model']}" for p in providers) or "(no provider configured)"
         print(f"[DRY-RUN] Would generate {next_file.name} via {chain} (chars {min_chars}-{max_chars})")
         return None
 
@@ -253,10 +253,10 @@ def check_provider(label: str) -> int:
     try:
         reply = call_llm("只回复两个字：收到", "你是连通性测试助手。", p["base_url"], p["api_key"], p["model"])
     except Exception as e:
-        print(f"[CHECK] {label}: FAIL model={p['model']} url={p['base_url']} -> {type(e).__name__}: {str(e)[:160]}")
+        print(f"[CHECK] {label}: FAIL model={p['model']} -> {type(e).__name__}: {str(e)[:160]}")
         return 1
     ok = bool(reply.strip())
-    print(f"[CHECK] {label}: {'OK' if ok else 'EMPTY'} model={p['model']} url={p['base_url']} "
+    print(f"[CHECK] {label}: {'OK' if ok else 'EMPTY'} model={p['model']} "
           f"{time.time() - t0:.1f}s reply={reply.strip()[:20]!r}")
     return 0 if ok else 1
 

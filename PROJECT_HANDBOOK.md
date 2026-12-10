@@ -120,7 +120,7 @@ wenjun_bookhouse/
   | Secret | `SENSITIVE_WORDS` | 可选，额外屏蔽词，逗号或换行分隔 |
   | Variable | `LLM_BASE_URL` | OpenAI 兼容接口地址，如 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
   | Variable | `LLM_MODEL` | 模型名，如 `qwen-plus` |
-  | Secret | `LLM_FALLBACK_API_KEY` | 可选，备用接口密钥（如 Sub2API）；主接口调用失败时自动切换 |
+  | Secret | `LLM_FALLBACK_API_KEY` | 可选，备用接口密钥（须能被 GitHub 海外服务器公网访问）；主接口调用失败时自动切换。接口地址如不宜公开，`LLM_FALLBACK_BASE_URL` 也可放 Secrets |
   | Variable | `LLM_FALLBACK_BASE_URL` / `LLM_FALLBACK_MODEL` | 备用接口地址与模型名 |
   | Variable | `LLM_DAILY_LIMIT` | 每天最多发布章数，默认 1 |
   | Variable | `LLM_MIN_CHARS` / `LLM_MAX_CHARS` | 章节字数范围，默认 2500 / 5000 |
