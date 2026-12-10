@@ -144,5 +144,18 @@ class FallbackTest(SandboxCase):
         self.assertNotIn("backup-key", str(ctx.exception))
 
 
+class CheckTest(SandboxCase):
+    def test_check_ok_and_fail_write_nothing(self) -> None:
+        with mock.patch.dict(os.environ, FALLBACK_ENV), \
+             mock.patch.object(cw, "call_llm", side_effect=fake_llm(True, False)):
+            self.assertEqual(cw.main(["--check", "primary"]), 0)
+            self.assertEqual(cw.main(["--check", "fallback"]), 1)
+        self.assertEqual(self.chapters(), self.base)
+        self.assertEqual(cw.load_log(), [])
+
+    def test_check_not_configured(self) -> None:
+        self.assertEqual(cw.main(["--check", "fallback"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

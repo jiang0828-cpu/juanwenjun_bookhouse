@@ -238,10 +238,37 @@ def next_serial_chapter(book_dir: Path, providers: list[dict], dry_run: bool = F
     return next_file
 
 
+def check_provider(label: str) -> int:
+    """Send one tiny request to the named provider ("primary" / "fallback").
+
+    Returns 0 on a non-empty reply, 1 if the provider is not configured or the call fails.
+    Never prints the key; writes nothing to the repo.
+    """
+    import time
+    p = next((x for x in build_providers() if x["label"] == label), None)
+    if p is None:
+        print(f"[CHECK] {label}: NOT CONFIGURED (API key secret is empty)")
+        return 1
+    t0 = time.time()
+    try:
+        reply = call_llm("只回复两个字：收到", "你是连通性测试助手。", p["base_url"], p["api_key"], p["model"])
+    except Exception as e:
+        print(f"[CHECK] {label}: FAIL model={p['model']} url={p['base_url']} -> {type(e).__name__}: {str(e)[:160]}")
+        return 1
+    ok = bool(reply.strip())
+    print(f"[CHECK] {label}: {'OK' if ok else 'EMPTY'} model={p['model']} url={p['base_url']} "
+          f"{time.time() - t0:.1f}s reply={reply.strip()[:20]!r}")
+    return 0 if ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--check", choices=["primary", "fallback"], help="Connectivity check only; no chapter is written")
     args = ap.parse_args(argv)
+
+    if args.check:
+        return check_provider(args.check)
 
     providers = build_providers()
     if not providers and not args.dry_run:
