@@ -321,12 +321,14 @@
       .hall-bars { grid-template-columns: 1fr; }
 
       /* 书架筛选：一行横滑，不再挤成三行 */
-      .shelf-header { padding: 12px; }
-      .filter-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      /* 纵向排列时 wrap 会让整行按内容撑宽，把页面横向撑破，必须 nowrap */
+      .shelf-header { padding: 12px; min-width: 0; flex-wrap: nowrap; }
+      .shelf-header > div:first-child { flex-direction: column; flex-wrap: nowrap !important; align-items: stretch !important; gap: 10px !important; min-width: 0; }
+      .filter-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; min-width: 0; max-width: 100%; -webkit-overflow-scrolling: touch; }
       .filter-pills::-webkit-scrollbar { display: none; }
       .filter-pills > * { flex-shrink: 0; white-space: nowrap; }
-      .shelf-tools { width: 100%; flex-wrap: nowrap; }
-      .shelf-tools .sort-select { flex: 0 0 auto; }
+      .shelf-tools { width: 100%; flex-wrap: nowrap; min-width: 0; }
+      .shelf-tools .sort-select { flex: 0 0 auto; max-width: 42%; }
       .shelf-tools .search-input { flex: 1; min-width: 0; }
       .search-input, .sort-select, .field { font-size: 16px; }  /* 防止 iPhone 聚焦时自动放大 */
       .grid-cards { gap: 12px; }

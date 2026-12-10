@@ -19,6 +19,12 @@ class MobileLayoutTest(unittest.TestCase):
                      "font-size: 16px;"):
             self.assertIn(rule, css)
 
+    def test_shelf_bar_does_not_widen_page(self):
+        # 纵向 flex 一旦 wrap，整行按内容撑宽，会把手机页面横向撑破（微信里右侧留白）
+        css = self.mobile_css()
+        self.assertIn(".shelf-header { padding: 12px; min-width: 0; flex-wrap: nowrap; }", css)
+        self.assertIn("flex-direction: column; flex-wrap: nowrap !important;", css)
+
     def test_toc_collapses_only_on_mobile(self):
         # 桌面默认样式不隐藏卷目，箭头只在手机显示
         desktop = HTML.split("@media (max-width: 600px)")[0]
