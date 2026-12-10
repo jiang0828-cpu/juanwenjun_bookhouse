@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10 03:15",
+  "updated_at": "2026-12-10 03:36",
   "masters": {
     "luyao-fiction": {
       "weight": 1.16,
@@ -26,6 +26,12 @@
       "status": "active"
     },
     "poetry-drama": {
+      "weight": 1.16,
+      "avg_rating": 8.8,
+      "feedback_count": 0,
+      "status": "active"
+    },
+    "digest-editor": {
       "weight": 1.16,
       "avg_rating": 8.8,
       "feedback_count": 0,
