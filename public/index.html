@@ -1041,7 +1041,11 @@
 
     function renderDocs() {
       const el = document.getElementById("docContent");
-      el.innerHTML = mdToHtml(DATA.handbook || "暂无说明文档");
+      // 书屋手记 = 全景手册（框架与说明）+ 迭代日志全文（每次改动），两份文档构建时自动同步
+      const log = (DATA.changelog || "").replace(/^# .*\n/, "");
+      el.innerHTML = mdToHtml(DATA.handbook || "暂无说明文档")
+        + (log.trim() ? `<hr style="margin:32px 0;border:none;border-top:1px dashed var(--line,#d8c8a8);">
+           <h1 id="changelog">迭代日志（每次更改与说明）</h1>` + mdToHtml(log) : "");
     }
 
     /* ===== 书屋管理：陈列、主推、上下架、角标、续写开关 ===== */

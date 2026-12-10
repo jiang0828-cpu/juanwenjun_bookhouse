@@ -414,6 +414,13 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     safe = bool(getattr(_args, "safe", False))
+    # 每次构建都把迭代日志的版本时间线同步进手册，保证「书屋手记」与改动一致
+    hb_path, cl_path = ROOT / "PROJECT_HANDBOOK.md", ROOT / "CHANGELOG.md"
+    if hb_path.exists() and cl_path.exists():
+        hb = hb_path.read_text(encoding="utf-8")
+        synced = sync_timeline(hb, cl_path.read_text(encoding="utf-8"))
+        if synced != hb:
+            hb_path.write_bytes(synced.encode("utf-8"))
     data = load_all_data()
     if safe:
         data = public_data(data)
@@ -456,6 +463,27 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
     return 0
 
 
+CHANGELOG_HEAD = re.compile(r"^### \[(v[\d.]+)\s*·\s*([\d-]+)\]\s*(.+)$", re.M)
+
+
+def sync_timeline(handbook: str, changelog: str) -> str:
+    """Regenerate the handbook's version timeline from CHANGELOG.md headings.
+
+    Replaces the block between ``<!-- TIMELINE_START -->`` and ``<!-- TIMELINE_END -->``;
+    returns the handbook unchanged when the markers are missing or no version heading exists.
+    """
+    if "<!-- TIMELINE_START -->" not in handbook or "<!-- TIMELINE_END -->" not in handbook:
+        return handbook
+    rows = CHANGELOG_HEAD.findall(changelog or "")
+    if not rows:
+        return handbook
+    body = ["<!-- TIMELINE_START -->", "| 版本 | 日期 | 更新内容 |", "| :--- | :---: | :--- |"]
+    body += [f"| **{v}** | {d} | {t.strip().replace('|', '/')} |" for v, d, t in rows]
+    body.append("<!-- TIMELINE_END -->")
+    return re.sub(r"<!-- TIMELINE_START -->[\s\S]*?<!-- TIMELINE_END -->",
+                  lambda _: "\n".join(body), handbook, count=1)
+
+
 def cmd_sync_docs(args: argparse.Namespace) -> int:
     """Synchronize live stats, master weights, and changelog into PROJECT_HANDBOOK.md."""
     data = load_all_data()
@@ -488,11 +516,16 @@ def cmd_sync_docs(args: argparse.Namespace) -> int:
         text = re.sub(r"<!-- AUTO_SYNC_START -->[\s\S]*?<!-- AUTO_SYNC_END -->", block, text, count=1)
     else:
         text = text.rstrip() + "\n\n" + block + "\n"
+    text = sync_timeline(text, data.get("changelog", ""))
     hb_path.write_text(text, encoding="utf-8")
 
     if getattr(args, "note", None):
-        entry = f"- **[{now_str()}]** {args.note}（当前馆藏 {len(data['works'])} 部 / {total_words:,} 字）"
-        if "<!-- AUTO_LOG_START -->" in text and "<!-- AUTO_LOG_END -->" in text:
+        stats = f"（当前馆藏 {len(data['works'])} 部 / {total_words:,} 字）"
+        entry = f"- **[{now_str()}]** {args.note}{stats}"
+        log_m = re.search(r"<!-- AUTO_LOG_START -->\n?- \*\*\[[^\]]*\]\*\* ([^\n]*)", text)
+        if log_m and log_m.group(1) == f"{args.note}{stats}":
+            pass  # 内容没有变化，不重复记录
+        elif "<!-- AUTO_LOG_START -->" in text and "<!-- AUTO_LOG_END -->" in text:
             text = re.sub(
                 r"(<!-- AUTO_LOG_START -->\n?)([\s\S]*?)(<!-- AUTO_LOG_END -->)",
                 lambda m: f"{m.group(1)}{entry}\n{m.group(2)}{m.group(3)}",
