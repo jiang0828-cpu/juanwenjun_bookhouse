@@ -27,6 +27,7 @@ WEIGHTS_FILE = ROOT / "platform_weights.json"
 CURATION_FILE = ROOT / "curation.json"
 WRITE_LOG_FILE = ROOT / "cloud_write_log.json"
 BADGES = ("", "新书", "推荐", "限时", "完结")
+MAX_FEATURED = 3  # 首页主推最多 3 部
 
 
 def load_curation(path: Path | None = None) -> dict:
@@ -38,10 +39,12 @@ def load_curation(path: Path | None = None) -> dict:
     try:
         cur = json.loads(p.read_text(encoding="utf-8-sig"))  # 兼容记事本保存带 BOM 的文件
     except (OSError, ValueError):
-        return {"featured": "", "order": [], "works": {}, "shelves": []}
+        return {"featured": [], "order": [], "works": {}, "shelves": []}
     if not isinstance(cur, dict):
-        return {"featured": "", "order": [], "works": {}, "shelves": []}
-    cur.setdefault("featured", "")
+        return {"featured": [], "order": [], "works": {}, "shelves": []}
+    feat = cur.get("featured")
+    feat = [feat] if isinstance(feat, str) else (feat if isinstance(feat, list) else [])
+    cur["featured"] = list(dict.fromkeys(x for x in feat if isinstance(x, str) and x))  # 旧版单个字符串也兼容
     cur["order"] = [x for x in cur.get("order") or [] if isinstance(x, str)]
     cur["works"] = cur.get("works") if isinstance(cur.get("works"), dict) else {}
     shelves = []
@@ -57,8 +60,11 @@ def apply_curation(works: list[dict], cur: dict) -> list[dict]:
     """Annotate works with listed / auto_write / badge / featured and sort by curated order.
 
     Works not named in cur["order"] keep their original order after the named ones.
-    If the featured work is missing or unlisted, the first listed work becomes featured.
+    Featured works (首页主推) are the listed ones in cur["featured"], at most MAX_FEATURED, ranked
+    by display order (w["featured_rank"] = 1..3). If none is valid, the first listed work becomes featured.
     """
+    feat = cur.get("featured") or []
+    feat = [feat] if isinstance(feat, str) else list(feat)
     rank = {wid: i for i, wid in enumerate(cur.get("order") or [])}
     flags = cur.get("works") or {}
     out = sorted(works, key=lambda w: (rank.get(w.get("id"), len(rank)), works.index(w)))
@@ -74,10 +80,14 @@ def apply_curation(works: list[dict], cur: dict) -> list[dict]:
         badge = f.get("badge", "")
         w["badge"] = badge if badge in BADGES else ""
         w["featured"] = False
+        w["featured_rank"] = 0
     listed = [w for w in out if w["listed"]]
-    lead = next((w for w in listed if w.get("id") == cur.get("featured")), listed[0] if listed else None)
-    if lead:
-        lead["featured"] = True
+    leads = [w for w in listed if w.get("id") in feat][:MAX_FEATURED]  # 主推顺序跟随陈列顺序
+    if not leads and listed:
+        leads = listed[:1]
+    for rank_no, w in enumerate(leads, 1):
+        w["featured"] = True
+        w["featured_rank"] = rank_no
     return out
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")

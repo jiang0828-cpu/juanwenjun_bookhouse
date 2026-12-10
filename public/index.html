@@ -637,7 +637,21 @@
     }
 
     function renderOverview() {
-      const lead = DATA.works.find(w => w.featured) || DATA.works[0];
+      // 首页主推 1–3 部：第一部大版展示，其余以紧凑条目并列
+      const leads = DATA.works.filter(w => w.featured).sort((a, b) => (a.featured_rank || 9) - (b.featured_rank || 9)).slice(0, 3);
+      const lead = leads[0] || DATA.works[0];
+      const moreLeads = leads.slice(1).map(w => `
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12px;color:var(--muted);">同列主推 · ${esc(w.genre)}${w.badge ? ` · <span class="badge hot">${esc(w.badge)}</span>` : ""}</div>
+            <div style="font-weight:700;color:var(--ink);font-size:16px;">《${esc(w.title)}》<span style="font-weight:400;font-size:12px;color:var(--muted);"> ${esc((w.author_display || "").split("·")[0].trim())} · ${w.chapters.length} 章</span></div>
+            <div style="font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(w.summary)}</div>
+          </div>
+          <span style="display:flex;gap:6px;">
+            <button class="btn" style="padding:3px 10px;min-height:26px;font-size:12px;" data-open-work="${esc(w.id)}" data-ch-idx="0">展卷</button>
+            <button class="btn" style="padding:3px 10px;min-height:26px;font-size:12px;" data-open-work="${esc(w.id)}" data-ch-idx="${Math.max(0, w.chapters.length - 1)}">读最新</button>
+          </span>
+        </div>`).join("");
       if (!lead) { document.getElementById("heroFeature").innerHTML = "<p>书架整理中，敬请稍候。</p>"; return; }
       const lastRead = safeGetJson("wenjun_last_read", null);
       const resumeBar = (lastRead && lastRead.workId && DATA.works.some(w => w.id === lastRead.workId))
@@ -655,6 +669,7 @@
           <button class="btn" data-open-work="${esc(lead.id)}" data-ch-idx="${Math.max(0, lead.chapters.length - 1)}">读最新一章（第 ${lead.chapters.length} 章）</button>
           <span style="font-size:12px;color:var(--muted);">已写 ${lead.total_words.toLocaleString()} 字 · ${esc(lead.author_display.split("·")[0].trim())}</span>
         </div>
+        ${moreLeads}
         ${resumeBar}
       `;
 
@@ -1026,6 +1041,7 @@
     /* ===== 书屋管理：陈列、主推、上下架、角标、续写开关 ===== */
     const CUR_DRAFT_KEY = "wenjun_curation_draft";
     const CUR_BADGES = ["", "新书", "推荐", "限时", "完结"];
+    const MAX_FEATURED = 3;  // 首页主推最多 3 部
     const CUR_REPO_EDIT = "https://github.com/jiang0828-cpu/juanwenjun_bookhouse/edit/main/curation.json";
     let mgCur = null;   // 正在编辑的陈列配置
     let mgNotice = "";
@@ -1059,7 +1075,10 @@
         if (!s) { s = { name: genre, collections: [] }; shelves.push(s); }
         if (collection && !s.collections.includes(collection)) s.collections.push(collection);
       });
-      const featured = order.includes(c.featured) && works[c.featured].listed ? c.featured : (order.find(id => works[id].listed) || "");
+      // 首页主推 1–3 部，顺序跟随陈列顺序；兼容旧版单个字符串
+      const feat0 = Array.isArray(c.featured) ? c.featured : (typeof c.featured === "string" && c.featured ? [c.featured] : []);
+      let featured = order.filter(id => feat0.includes(id) && works[id].listed).slice(0, MAX_FEATURED);
+      if (!featured.length) { const first = order.find(id => works[id].listed); if (first) featured = [first]; }
       return { featured, order, works, shelves };
     }
 
@@ -1077,7 +1096,7 @@
       all.sort((a, b) => c.order.indexOf(a.id) - c.order.indexOf(b.id));
       all.forEach(w => {
         const f = c.works[w.id];
-        w.listed = f.listed; w.auto_write = f.auto_write; w.badge = f.badge; w.featured = w.id === c.featured;
+        w.listed = f.listed; w.auto_write = f.auto_write; w.badge = f.badge; w.featured = c.featured.includes(w.id); w.featured_rank = c.featured.indexOf(w.id) + 1;
         w.genre = f.genre; w.collection = f.collection;
       });
       GENRES = ["全部", ...c.shelves.map(s => s.name)];
@@ -1161,7 +1180,13 @@
             </td>
             <td class="mg-sub" style="white-space:nowrap;">${w.chapters.length} 章 / ${(w.total_words || 0).toLocaleString()} 字<br>最近 ${esc(last ? last.updated : "-")}</td>
             <td style="text-align:center;">${todayOf(w)}</td>
-            <td class="mg-keep"><label class="mg-switch"><input type="radio" name="mgFeatured" data-mg="featured" data-id="${esc(id)}" ${mgCur.featured === id ? "checked" : ""} ${f.listed ? "" : "disabled"}>主推</label></td>
+            <td class="mg-keep">${(() => {
+              const on = mgCur.featured.includes(id);
+              const full = !on && mgCur.featured.length >= MAX_FEATURED;
+              const lockLast = on && mgCur.featured.length === 1;
+              const tip = !f.listed ? "下架作品不能主推" : full ? `主推最多 ${MAX_FEATURED} 部，请先取消一部` : lockLast ? "至少保留 1 部主推" : "";
+              return `<label class="mg-switch" title="${tip}"><input type="checkbox" data-mg="featured" data-id="${esc(id)}" ${on ? "checked" : ""} ${!f.listed || full || lockLast ? "disabled" : ""}>${on ? `主推 ${mgCur.featured.indexOf(id) + 1}` : "主推"}</label>`;
+            })()}</td>
             <td class="mg-keep"><label class="mg-switch"><input type="checkbox" data-mg="listed" data-id="${esc(id)}" ${f.listed ? "checked" : ""}>${f.listed ? "在架" : "已下架"}</label></td>
             <td class="mg-keep"><label class="mg-switch"><input type="checkbox" data-mg="auto_write" data-id="${esc(id)}" ${f.auto_write ? "checked" : ""} ${f.listed ? "" : "disabled"}>${f.listed && f.auto_write ? "续写中" : "停更"}</label></td>
             <td class="mg-keep"><select class="sort-select mg-mini" data-mg="badge" data-id="${esc(id)}">${badgeOpts}</select></td>
@@ -1224,7 +1249,7 @@
             <button class="btn mg-mini" data-mg="sort-words">按篇幅重排</button>
             <button class="btn mg-mini" data-mg="sort-recent">按最近更新重排</button>
             <button class="btn mg-mini" data-mg="list-all">全部上架</button>
-            <span class="mg-sub">顺序 = 读者首页「按书屋陈列」的顺序；主推 = 首页「今日灯下主推」；下架后读者看不到，也不再云端续写；停更 = 仍在架但不再自动写新章。</span>
+            <span class="mg-sub">顺序 = 读者首页「按书屋陈列」的顺序；主推 = 首页「今日灯下主推」，可选 1–3 部，按陈列顺序第一部大版展示；下架后读者看不到，也不再云端续写；停更 = 仍在架但不再自动写新章。</span>
           </div>
           <div class="mg-table-wrap">
             <table class="mg-table">
@@ -1371,7 +1396,12 @@
           if (!s || !s.collections.includes(f.collection)) f.collection = "";
         }
         else if (el.dataset.mg === "collection") f.collection = el.value;
-        else if (el.dataset.mg === "featured") mgCur.featured = id;
+        else if (el.dataset.mg === "featured") {
+          const set = new Set(mgCur.featured);
+          if (el.checked && set.size < MAX_FEATURED) set.add(id);
+          else if (!el.checked && set.size > 1) set.delete(id);
+          mgCur.featured = mgCur.order.filter(x => set.has(x));
+        }
         mgCommit();
       });
     }

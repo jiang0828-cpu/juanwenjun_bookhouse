@@ -40,11 +40,24 @@ class ApplyCurationTest(unittest.TestCase):
         self.assertFalse(out[0]["listed"])
         self.assertEqual([w["id"] for w in out if w["featured"]], ["B"])
 
+    def test_multiple_featured_capped_at_three_in_display_order(self) -> None:
+        cur = {"featured": ["D", "B", "A", "C"], "order": ["A", "B", "C", "D"], "works": {}}
+        out = cli.apply_curation(works("A", "B", "C", "D"), cur)
+        feat = sorted((w for w in out if w["featured"]), key=lambda w: w["featured_rank"])
+        self.assertEqual([w["id"] for w in feat], ["A", "B", "C"])  # 最多 3 部，按陈列顺序
+        self.assertEqual([w["featured_rank"] for w in feat], [1, 2, 3])
+        self.assertFalse(next(w for w in out if w["id"] == "D")["featured"])
+
+    def test_two_featured_skip_unlisted(self) -> None:
+        cur = {"featured": ["A", "B", "C"], "order": [], "works": {"B": {"listed": False}}}
+        out = cli.apply_curation(works("A", "B", "C"), cur)
+        self.assertEqual([w["id"] for w in out if w["featured"]], ["A", "C"])
+
     def test_bad_file_gives_empty_curation(self) -> None:
         tmp = Path(tempfile.mkdtemp())
         try:
             (tmp / "c.json").write_text("{not json", encoding="utf-8")
-            self.assertEqual(cli.load_curation(tmp / "c.json"), {"featured": "", "order": [], "works": {}, "shelves": []})
+            self.assertEqual(cli.load_curation(tmp / "c.json"), {"featured": [], "order": [], "works": {}, "shelves": []})
             self.assertEqual(cli.load_curation(tmp / "missing.json")["works"], {})
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -69,7 +82,7 @@ class ApplyCurationTest(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         try:
             (tmp / "c.json").write_text('{"featured": "A"}', encoding="utf-8-sig")
-            self.assertEqual(cli.load_curation(tmp / "c.json")["featured"], "A")
+            self.assertEqual(cli.load_curation(tmp / "c.json")["featured"], ["A"])  # 旧版字符串转为列表
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
