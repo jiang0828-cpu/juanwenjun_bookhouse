@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10 11:30",
+  "updated_at": "2026-12-10 16:00",
   "featured": [
     "W-001"
   ],
@@ -39,27 +39,6 @@
       ]
     },
     {
-      "name": "历史特稿",
-      "collections": [
-        "微观史考",
-        "朝野账册"
-      ]
-    },
-    {
-      "name": "社会学",
-      "collections": [
-        "田野切片",
-        "县域观察"
-      ]
-    },
-    {
-      "name": "诗词戏剧",
-      "collections": [
-        "行旅诗抄",
-        "独幕世相"
-      ]
-    },
-    {
       "name": "文摘杂志",
       "collections": [
         "街角"
@@ -83,23 +62,23 @@
       "badge": ""
     },
     "W-004": {
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "badge": ""
     },
     "W-005": {
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "badge": ""
     },
     "W-006": {
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "badge": ""
     },
     "W-007": {
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "badge": ""
     },
     "W-008": {

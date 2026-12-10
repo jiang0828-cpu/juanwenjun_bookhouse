@@ -1136,7 +1136,7 @@
         const cols = Array.from(new Set((s.collections || []).filter(x => typeof x === "string" && x.trim()).map(x => x.trim())));
         shelves.push(s.color ? { name, collections: cols, color: s.color } : { name, collections: cols });
       });
-      order.forEach(id => {
+      order.filter(id => works[id].listed).forEach(id => {  // 只为上架作品补分类；下架作品不会把已删除的分类带回来
         const { genre, collection } = works[id];
         let s = shelves.find(x => x.name === genre);
         if (!s) { s = { name: genre, collections: [] }; shelves.push(s); }
@@ -1226,7 +1226,8 @@
         const last = w.chapters.length ? w.chapters[w.chapters.length - 1] : null;
         const badgeOpts = CUR_BADGES.map(b => `<option value="${b}" ${b === f.badge ? "selected" : ""}>${b || "无"}</option>`).join("");
         const shelf = mgCur.shelves.find(s => s.name === f.genre) || { collections: [] };
-        const genreOpts = mgCur.shelves.map(s => `<option value="${esc(s.name)}" ${s.name === f.genre ? "selected" : ""}>${esc(s.name)}</option>`).join("");
+        const genreOpts = mgCur.shelves.map(s => `<option value="${esc(s.name)}" ${s.name === f.genre ? "selected" : ""}>${esc(s.name)}</option>`).join("")
+          + (f.genre && !mgCur.shelves.some(s => s.name === f.genre) ? `<option value="${esc(f.genre)}" selected>${esc(f.genre)}（已删除的分类）</option>` : "");
         const colOpts = [`<option value="" ${f.collection ? "" : "selected"}>（不归合集）</option>`]
           .concat(shelf.collections.map(x => `<option value="${esc(x)}" ${x === f.collection ? "selected" : ""}>${esc(x)}</option>`)).join("");
         return `

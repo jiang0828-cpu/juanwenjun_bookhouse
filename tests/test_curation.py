@@ -88,7 +88,11 @@ class ApplyCurationTest(unittest.TestCase):
 
     def test_repo_curation_valid(self) -> None:
         cur = cli.load_curation(REPO / "curation.json")
-        self.assertGreaterEqual(len(cur["shelves"]), 6)
+        self.assertGreaterEqual(len(cur["shelves"]), 1)
+        names = {s["name"] for s in cur["shelves"]}
+        for w in cli.load_all_data()["works"]:
+            if w.get("listed", True):  # 上架作品的分类必须已登记，下架作品不复活已删除的分类
+                self.assertIn(w["genre"], names, w["id"])
         self.assertTrue(cur["featured"])
 
     def test_public_data_drops_unlisted_and_logs(self) -> None:
