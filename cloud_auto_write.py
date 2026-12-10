@@ -284,12 +284,13 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
     system_prompt = (
         f"你是文隽书屋驻馆作家「{pen}」，以笔名创作。{read('MASTER_SOUL.md', 1200)}\n"
         "严禁说教升华尾句、严禁‘不是…而是…’高频排比、严禁‘眸中闪过/五味杂陈’等AI腔；用具体时间、金额、物象与动作说话。"
+        "正文里不写“纯属虚构”“如有雷同”之类的声明，不提及 AI、模型或写作过程。"
     )
     target = work["target"]
     if column:
         task = (f"你是《{title}》杂志主编，请为「{column['name']}」栏目写一篇全新的原创稿件。栏目要求：{column.get('brief', '')}\n"
                 f"以 `# {column['name']}｜标题` 开头（标题要具体，不要煽情）。题材不要与上一篇重复；"
-                "人物与情节均为虚构，不冒充真人真事，不碰时政，不喊口号，不搬运任何报刊作品。")
+                "人物情节自拟，不用真实人名与单位，不声称真人真事；不碰时政，不喊口号，不搬运任何报刊作品。")
         target = column.get("length", target)
     elif meta.get("status") == "serializing" or genre == "小说连载":
         task = f"请继续创作长篇连载《{title}》第 {next_num} 章，紧接上一章情节推进。以 `# 第X章 章节名` 开头。"
