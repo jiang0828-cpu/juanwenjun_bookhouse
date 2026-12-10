@@ -34,7 +34,29 @@ CONF="$CONF_DIR/$DOMAIN.conf"
 say "写入 nginx 配置 $CONF"
 BACKUP=""
 if [ -f "$CONF" ]; then BACKUP="$CONF.bak.$(date +%Y%m%d%H%M%S)"; cp "$CONF" "$BACKUP"; fi
-cat > "$CONF" <<EOF
+if [ -f "$CONF" ] && grep -q "ssl_certificate" "$CONF"; then
+  say "检测到已有 HTTPS 配置，原地升级 /api/ 反代（保留 SSL 证书）"
+  python3 - "$CONF" <<'PYEOF'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+txt = p.read_text(encoding="utf-8")
+proxy_block = """location /api/ {
+        proxy_pass http://127.0.0.1:8781;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }"""
+if "proxy_pass http://127.0.0.1:8781" not in txt:
+    if re.search(r"location\s+/api/\s*\{[^}]*\}", txt):
+        txt = re.sub(r"location\s+/api/\s*\{[^}]*\}", proxy_block, txt, count=1)
+    else:
+        txt = txt.replace('location = /index.html { add_header Cache-Control "no-cache"; }',
+                          'location = /index.html { add_header Cache-Control "no-cache"; }\n    ' + proxy_block, 1)
+    p.write_text(txt, encoding="utf-8")
+PYEOF
+  SKIP_CERTBOT=1
+else
+  SKIP_CERTBOT=0
+  cat > "$CONF" <<EOF
 server {
     listen 80;
     server_name $DOMAIN;
@@ -43,16 +65,49 @@ server {
     location ~ /\. { deny all; }
     location / { try_files \$uri \$uri/ /index.html; }
     location = /index.html { add_header Cache-Control "no-cache"; }
-    location /api/ { return 404; }
+    location /api/ {
+        proxy_pass http://127.0.0.1:8781;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    }
     gzip on; gzip_types application/json;  # text/html 默认已压缩
 }
 EOF
+fi
 if ! nginx -t; then
   say "nginx 配置检查失败，回滚"
   if [ -n "$BACKUP" ]; then mv "$BACKUP" "$CONF"; else rm -f "$CONF"; fi
   exit 1
 fi
 nginx -s reload
+
+# 2.5 配置公网读者反馈入库服务（SQLite 数据独立于代码目录，不会被 git reset 覆盖）
+say "配置读者反馈收集服务 (127.0.0.1:8781)"
+mkdir -p /var/lib/wenjun_bookhouse
+if [ ! -f /etc/default/wenjun-feedback ]; then
+  TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32)
+  cat > /etc/default/wenjun-feedback <<ENVEOF
+WENJUN_FEEDBACK_DB=/var/lib/wenjun_bookhouse/feedback.db
+FEEDBACK_ADMIN_TOKEN=$TOKEN
+ENVEOF
+  chmod 600 /etc/default/wenjun-feedback
+fi
+cat > /etc/systemd/system/wenjun-feedback.service <<SVCEOF
+[Unit]
+Description=Wenjun Bookhouse Public Feedback Collector
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/default/wenjun-feedback
+ExecStart=/usr/bin/python3 $APP_DIR/deploy/feedback_server.py --host 127.0.0.1 --port 8781
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+SVCEOF
+systemctl daemon-reload && systemctl enable --now wenjun-feedback.service || true
 
 # 3. 每 10 分钟自动同步
 say "配置自动同步（每 10 分钟）"
@@ -64,8 +119,10 @@ chmod +x "$SYNC"
 echo "*/10 * * * * root $SYNC >> /var/log/wenjun_book_sync.log 2>&1" > "$CRON"
 chmod 644 "$CRON"
 
-# 4. HTTPS（需 DNS 已生效；有 certbot 才自动申请）
-if command -v certbot >/dev/null; then
+# 4. HTTPS（需 DNS 已生效；已有证书则跳过，有 certbot 才自动申请）
+if [ "${SKIP_CERTBOT:-0}" = "1" ]; then
+  say "保留现有 HTTPS 证书配置"
+elif command -v certbot >/dev/null; then
   say "申请 HTTPS 证书"
   certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --redirect \
     || say "证书申请失败（多半是 DNS 还没生效），稍后重跑：certbot --nginx -d $DOMAIN"
@@ -73,4 +130,4 @@ else
   say "未安装 certbot：HTTP 已可访问；HTTPS 可在阿里云申请免费证书或宝塔面板里一键申请"
 fi
 
-say "完成：http://$DOMAIN  （回滚：删除 $CONF、$CRON、$SYNC 后 nginx -s reload）"
+say "完成：https://$DOMAIN （公网反馈配置位于 /etc/default/wenjun-feedback）"

@@ -559,7 +559,10 @@
             <summary class="fb-summary"><span style="font-size:17px;font-weight:700;">读后手记</span><span class="fb-arrow"></span></summary>
             <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">读罢此篇，欢迎在此留下一两句感想，与同好书友共品。</p>
             <div class="score-row" id="rScoreRow"><span style="font-size:13px;color:var(--muted);margin-right:4px;">评分：</span></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="rTags"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;" id="rTags"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;" id="rIssueTypes">
+              <span style="font-size:12px;color:var(--muted);">精准归类（可选）：</span>
+            </div>
             <div style="margin-bottom:10px;">
               <input class="field" id="fbReader" value="书屋常客" placeholder="你的署名" style="max-width:200px;" />
             </div>
@@ -1589,11 +1592,36 @@
       document.getElementById("rPageInfo").textContent = `第 ${currentChIdx + 1} / ${w.chapters.length} 节`;
 
       renderFeedbackList();
+      loadRemoteFeedback(w.id);
+    }
+
+    const remoteFeedbackCache = {};
+    async function loadRemoteFeedback(workId) {
+      if (!location.protocol.startsWith("http") || remoteFeedbackCache[workId] !== undefined) return;
+      remoteFeedbackCache[workId] = [];
+      try {
+        const res = await fetch(`/api/feedback?work_id=${encodeURIComponent(workId)}`);
+        if (!res.ok) return;
+        const j = await res.json();
+        if (j && Array.isArray(j.items)) {
+          remoteFeedbackCache[workId] = j.items;
+          if (currentWork && currentWork.id === workId) renderFeedbackList();
+        }
+      } catch {}
     }
 
     function renderFeedbackList() {
       const local = safeGetJson("wenjun_bookhouse_local_fb", []);
-      const all = [...local, ...(DATA.feedback || [])].filter(f => f.work_id === currentWork.id);
+      const remote = remoteFeedbackCache[currentWork.id] || [];
+      const seen = new Set();
+      const all = [...local, ...remote, ...(DATA.feedback || [])]
+        .filter(f => f.work_id === currentWork.id)
+        .filter(f => {
+          const k = `${f.reader}|${f.time}|${f.comment}`;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
       const wrap = document.getElementById("fbList");
       if (!all.length) {
         wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);">案头尚空，欢迎写下你的第一则读后手记。</div>`;
@@ -1601,11 +1629,11 @@
       }
       wrap.innerHTML = all.map(f => `
         <div style="padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:13px;">
-          <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:4px;">
-            <strong style="color:var(--ink);">${esc(f.reader)} · ${f.rating}/10 分</strong>
+          <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:4px;gap:8px;flex-wrap:wrap;">
+            <strong style="color:var(--ink);">${esc(f.reader)} · ${f.rating}/10 分${f.chapter_title ? ` · ${esc(f.chapter_title)}` : ""}</strong>
             <span>${esc(f.time)}</span>
           </div>
-          ${(f.tags && f.tags.length) ? `<div style="color:var(--brand);font-size:12px;margin-bottom:4px;">${f.tags.map(esc).join(" · ")}</div>` : ""}
+          ${(f.issue_type || (f.tags && f.tags.length)) ? `<div style="color:var(--brand);font-size:12px;margin-bottom:4px;">${[f.issue_type ? `[${f.issue_type}]` : "", ...(f.tags || [])].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
           <div>${esc(f.comment)}</div>
         </div>
       `).join("");
@@ -1787,6 +1815,22 @@
         tWrap.appendChild(b);
       });
 
+      const ISSUE_TYPES = ["细节硬伤", "逻辑存疑", "人物台词", "节奏拖沓", "偏好亮点"];
+      let fbIssueType = "";
+      const itWrap = document.getElementById("rIssueTypes");
+      ISSUE_TYPES.forEach(tp => {
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.style.padding = "4px 10px";
+        b.style.fontSize = "12px";
+        b.textContent = tp;
+        b.onclick = () => {
+          fbIssueType = fbIssueType === tp ? "" : tp;
+          itWrap.querySelectorAll("button").forEach(x => x.classList.toggle("active", x.textContent === fbIssueType));
+        };
+        itWrap.appendChild(b);
+      });
+
       document.getElementById("btnSubmitFb").onclick = async () => {
         const comment = document.getElementById("fbComment").value.trim();
         const reader = document.getElementById("fbReader").value.trim() || "书屋常客";
@@ -1795,8 +1839,12 @@
           status.textContent = "请至少选一个标签或写一句手记。";
           return;
         }
+        const curCh = (currentWork.chapters && currentWork.chapters[currentChIdx]) || {};
         const payload = {
           work_id: currentWork.id,
+          chapter_idx: currentChIdx + 1,
+          chapter_title: curCh.title || "",
+          issue_type: fbIssueType,
           reader,
           rating: fbRating,
           tags: Array.from(fbPickedTags),
@@ -1813,11 +1861,20 @@
               body: JSON.stringify(payload),
             });
             if (res.ok) {
-              DATA = await (await fetch("/api/bookhouse")).json();
               syncedLive = true;
-              status.textContent = "已投入信箱，先生自省录与书屋权重已同步更新！";
-              renderMasters();
-              renderDocs("handbook");
+              try {
+                const bhRes = await fetch("/api/bookhouse");
+                if (bhRes.ok) {
+                  DATA = await bhRes.json();
+                  renderMasters();
+                  renderDocs("handbook");
+                } else {
+                  remoteFeedbackCache[currentWork.id] = [payload, ...(remoteFeedbackCache[currentWork.id] || [])];
+                }
+              } catch {
+                remoteFeedbackCache[currentWork.id] = [payload, ...(remoteFeedbackCache[currentWork.id] || [])];
+              }
+              status.textContent = "手记已送达书屋信箱，将纳入下轮AI精修与作家自进化！";
             }
           } catch {}
         }
@@ -1826,13 +1883,14 @@
           local.unshift(payload);
           safeSetJson("wenjun_bookhouse_local_fb", local);
           try {
-            await navigator.clipboard.writeText(`【文隽书屋读者手记】《${currentWork.title}》评分：${fbRating}/10；标签：${payload.tags.join("、") || "无"}；意见：${comment}`);
+            await navigator.clipboard.writeText(`【文隽书屋读者手记】《${currentWork.title}》${payload.chapter_title ? `（${payload.chapter_title}）` : ""} 评分：${fbRating}/10；标签：${payload.tags.join("、") || "无"}；意见：${comment}`);
           } catch {}
           status.textContent = "手记已存好并复制，直接发给掌柜即可同步进化。";
         }
         document.getElementById("fbComment").value = "";
         fbPickedTags.clear();
-        document.querySelectorAll("#rTags button").forEach(x => x.classList.remove("active"));
+        fbIssueType = "";
+        document.querySelectorAll("#rTags button, #rIssueTypes button").forEach(x => x.classList.remove("active"));
         renderFeedbackList();
       };
 

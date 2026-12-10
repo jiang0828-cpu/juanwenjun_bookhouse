@@ -358,6 +358,7 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
         + (f"【人物与设定（必须遵守，不得改写）】\n{meta['story_bible']}\n\n" if meta.get("story_bible") else "")
         + f""
         f"【耻辱录（绝不可重犯）】\n{read('SHAME_LOG.md', 800)}\n\n"
+        f"【创作基因库（高赞技法）】\n{read('gene_bank.md', 700)}\n\n"
         f"【读者痛点与爽点】\n{read('pain_map.md', 600)}\n{read('pleasure_map.md', 600)}\n\n"
         f"【上一篇/章结尾】\n{last_tail}\n"
     )
