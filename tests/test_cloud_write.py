@@ -69,7 +69,7 @@ class FlowTest(SandboxCase):
         self.assertEqual(self.chapters(), self.base)
 
     def test_publish_then_daily_limit(self) -> None:
-        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
+        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key", "LLM_DAILY_LIMIT": "1"}), \
              mock.patch.object(cw, "call_llm", return_value=GOOD) as llm:
             self.assertEqual(cw.main([]), 0)
             self.assertEqual(self.chapters(), self.base + 1)
@@ -78,27 +78,35 @@ class FlowTest(SandboxCase):
             self.assertEqual(self.chapters(), self.base + 1)
             self.assertEqual(llm.call_count, 1)
 
-    def test_ignore_daily_limit_allows_extra_chapter(self) -> None:
+    def test_default_daily_cap_is_five(self) -> None:
+        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
+             mock.patch.object(cw, "call_llm", return_value=GOOD) as llm:
+            for _ in range(7):
+                cw.main([])
+        self.assertEqual(self.chapters(), self.base + 5)
+        self.assertEqual(llm.call_count, 5)
+
+    def test_one_chapter_per_run(self) -> None:
         with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
              mock.patch.object(cw, "call_llm", return_value=GOOD):
-            cw.main([])
-            with mock.patch.dict(os.environ, {"LLM_IGNORE_DAILY_LIMIT": "true"}):
-                cw.main([])
-            cw.main([])  # flag off again: limit applies
-        self.assertEqual(self.chapters(), self.base + 2)
-
-    def test_ignore_flag_false_keeps_limit(self) -> None:
-        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key", "LLM_IGNORE_DAILY_LIMIT": "false"}), \
-             mock.patch.object(cw, "call_llm", return_value=GOOD):
-            cw.main([])
             cw.main([])
         self.assertEqual(self.chapters(), self.base + 1)
 
+    def test_blocked_then_retry_publishes(self) -> None:
+        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
+             mock.patch.object(cw, "call_llm", side_effect=["# 第五章\n\n太短。", GOOD]):
+            cw.main([])
+        self.assertEqual(self.chapters(), self.base + 1)
+        log = cw.load_log()
+        self.assertEqual([e["result"] for e in log], ["published", "blocked"])
+        self.assertEqual(log[0]["attempt"], 2)
+
     def test_blocked_draft_not_written(self) -> None:
         with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
-             mock.patch.object(cw, "call_llm", return_value="# 第五章\n\n太短。"):
+             mock.patch.object(cw, "call_llm", return_value="# 第五章\n\n太短。") as llm:
             cw.main([])
         self.assertEqual(self.chapters(), self.base)
+        self.assertEqual(llm.call_count, 2)  # default 2 attempts
         self.assertEqual(cw.load_log()[0]["result"], "blocked")
         self.assertIn("云端生成被拦截", (self.tmp / "masters" / "luyao-fiction" / "SHAME_LOG.md").read_text(encoding="utf-8"))
 

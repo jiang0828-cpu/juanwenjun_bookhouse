@@ -11,7 +11,8 @@ Environment variables:
   LLM_MODEL         Optional (default: gpt-4o)
   LLM_FALLBACK_API_KEY / LLM_FALLBACK_BASE_URL / LLM_FALLBACK_MODEL
                     Optional backup provider, used only when the primary call fails
-  LLM_DAILY_LIMIT   Optional, max chapters published per Beijing-time day (default: 1)
+  LLM_DAILY_LIMIT   Optional, max chapters published per Beijing-time day (default: 5)
+  LLM_MAX_ATTEMPTS  Optional, drafts tried per run when a draft is blocked (default: 2)
   LLM_MIN_CHARS     Optional, min CJK chars of a chapter (default: 2500)
   LLM_MAX_CHARS     Optional, max CJK chars of a chapter (default: 5000)
   SENSITIVE_WORDS   Optional, extra blocked words separated by commas / newlines
@@ -211,31 +212,35 @@ def next_serial_chapter(book_dir: Path, providers: list[dict], dry_run: bool = F
         print(f"[DRY-RUN] Would generate {next_file.name} via {chain} (chars {min_chars}-{max_chars})")
         return None
 
-    raw, model = generate(user_prompt, system_prompt, providers)
-    draft = strip_fences(raw)
-    scan = cli.scan_text(draft)
-    if scan["tells_per_1k"] > REWRITE_AI_TELLS:
-        fix_prompt = (
-            f"以下初稿被检测出 AI 腔 ({scan['tells_per_1k']}/千字)，命中：{json.dumps(scan['hits'], ensure_ascii=False)}。\n"
-            f"请在不改变人物与情节的前提下，彻底重写去掉这些 AI 腔和说教感，直接输出修改后的完整 Markdown：\n\n{draft}"
-        )
-        raw, model = generate(fix_prompt, system_prompt, providers)
+    attempts = env_int("LLM_MAX_ATTEMPTS", 2)
+    sensitive = load_sensitive_words()
+    for attempt in range(1, attempts + 1):
+        raw, model = generate(user_prompt, system_prompt, providers)
         draft = strip_fences(raw)
+        scan = cli.scan_text(draft)
+        if scan["tells_per_1k"] > REWRITE_AI_TELLS:
+            fix_prompt = (
+                f"以下初稿被检测出 AI 腔 ({scan['tells_per_1k']}/千字)，命中：{json.dumps(scan['hits'], ensure_ascii=False)}。\n"
+                f"请在不改变人物与情节的前提下，彻底重写去掉这些 AI 腔和说教感，直接输出修改后的完整 Markdown：\n\n{draft}"
+            )
+            raw, model = generate(fix_prompt, system_prompt, providers)
+            draft = strip_fences(raw)
 
-    ok, reason, scan = validate_draft(draft, min_chars, max_chars, load_sensitive_words())
-    entry = {"date": today_bjt(), "time": dt.datetime.now(BJT).strftime("%H:%M"), "work": book_dir.name,
-             "chapter": next_num, "model": model, "chars": scan["cjk_chars"], "ai_tells": scan["tells_per_1k"]}
-    if not ok:
+        ok, reason, scan = validate_draft(draft, min_chars, max_chars, sensitive)
+        entry = {"date": today_bjt(), "time": dt.datetime.now(BJT).strftime("%H:%M"), "work": book_dir.name,
+                 "chapter": next_num, "attempt": attempt, "model": model,
+                 "chars": scan["cjk_chars"], "ai_tells": scan["tells_per_1k"]}
+        if ok:
+            next_file.write_text(draft + "\n", encoding="utf-8")
+            append_log({**entry, "result": "published"})
+            print(f"Generated & passed checks ({scan['cjk_chars']} chars, AI tells={scan['tells_per_1k']}/1k, "
+                  f"attempt {attempt}/{attempts}): {next_file.name}")
+            return next_file
         with (master_dir / "SHAME_LOG.md").open("a", encoding="utf-8") as f:
             f.write(f"| {entry['date']} | 《北坡的灯》第{next_num}章草稿 | 云端生成被拦截：{reason} | 已拦截未发布，需强化具体细节重写 |\n")
         append_log({**entry, "result": "blocked", "reason": reason})
-        print(f"[BLOCKED] {reason}")
-        return None
-
-    next_file.write_text(draft + "\n", encoding="utf-8")
-    append_log({**entry, "result": "published"})
-    print(f"Generated & passed checks ({scan['cjk_chars']} chars, AI tells={scan['tells_per_1k']}/1k): {next_file.name}")
-    return next_file
+        print(f"[BLOCKED] attempt {attempt}/{attempts}: {reason}")
+    return None
 
 
 def check_provider(label: str) -> int:
@@ -275,12 +280,9 @@ def main(argv: list[str] | None = None) -> int:
         print("LLM_API_KEY / LLM_FALLBACK_API_KEY not set; skipping cloud draft (existing works remain untouched).")
         return 0
 
-    limit = env_int("LLM_DAILY_LIMIT", 1)
+    limit = env_int("LLM_DAILY_LIMIT", 5)
     done = published_today(load_log(), today_bjt())
-    force = os.environ.get("LLM_IGNORE_DAILY_LIMIT", "").strip().lower() in ("1", "true", "yes")
-    if force:
-        print(f"Manual run: ignoring daily limit ({done}/{limit} published today).")
-    elif done >= limit and not args.dry_run:
+    if done >= limit and not args.dry_run:
         print(f"Daily limit reached ({done}/{limit}); skipping.")
         return 0
 
