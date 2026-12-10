@@ -12,7 +12,8 @@ import cloud_auto_write as cw  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 GOOD = "# 第五章 冷库的账\n\n" + "周明远把三百块钱塞进信封，骑车去了冷库。\n" * 160
-CLEAN_ENV = {k: "" for k in ("LLM_API_KEY", "LLM_DAILY_LIMIT", "LLM_MIN_CHARS", "LLM_MAX_CHARS", "SENSITIVE_WORDS")}
+CLEAN_ENV = {k: "" for k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_FALLBACK_API_KEY", "LLM_FALLBACK_BASE_URL",
+                              "LLM_FALLBACK_MODEL", "LLM_DAILY_LIMIT", "LLM_MIN_CHARS", "LLM_MAX_CHARS", "SENSITIVE_WORDS")}
 
 
 class SandboxCase(unittest.TestCase):
@@ -27,6 +28,7 @@ class SandboxCase(unittest.TestCase):
         self.p_root.start()
         self.p_env = mock.patch.dict(os.environ, CLEAN_ENV)
         self.p_env.start()
+        self.base = self.chapters()
 
     def tearDown(self) -> None:
         self.p_env.stop()
@@ -64,23 +66,23 @@ class ValidateTest(unittest.TestCase):
 class FlowTest(SandboxCase):
     def test_no_key_skips(self) -> None:
         self.assertEqual(cw.main([]), 0)
-        self.assertEqual(self.chapters(), 4)
+        self.assertEqual(self.chapters(), self.base)
 
     def test_publish_then_daily_limit(self) -> None:
         with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
              mock.patch.object(cw, "call_llm", return_value=GOOD) as llm:
             self.assertEqual(cw.main([]), 0)
-            self.assertEqual(self.chapters(), 5)
+            self.assertEqual(self.chapters(), self.base + 1)
             self.assertEqual(cw.load_log()[0]["result"], "published")
             cw.main([])  # second run same day: limit 1 reached
-            self.assertEqual(self.chapters(), 5)
+            self.assertEqual(self.chapters(), self.base + 1)
             self.assertEqual(llm.call_count, 1)
 
     def test_blocked_draft_not_written(self) -> None:
         with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
              mock.patch.object(cw, "call_llm", return_value="# 第五章\n\n太短。"):
             cw.main([])
-        self.assertEqual(self.chapters(), 4)
+        self.assertEqual(self.chapters(), self.base)
         self.assertEqual(cw.load_log()[0]["result"], "blocked")
         self.assertIn("云端生成被拦截", (self.tmp / "masters" / "luyao-fiction" / "SHAME_LOG.md").read_text(encoding="utf-8"))
 
@@ -88,7 +90,58 @@ class FlowTest(SandboxCase):
         with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
              mock.patch.object(cw, "call_llm", side_effect=OSError("network down")):
             self.assertEqual(cw.main([]), 0)
-        self.assertEqual(self.chapters(), 4)
+        self.assertEqual(self.chapters(), self.base)
+
+
+FALLBACK_ENV = {"LLM_API_KEY": "primary-key", "LLM_BASE_URL": "https://primary.example", "LLM_MODEL": "m-primary",
+                "LLM_FALLBACK_API_KEY": "backup-key", "LLM_FALLBACK_BASE_URL": "https://backup.example",
+                "LLM_FALLBACK_MODEL": "m-backup"}
+
+
+def fake_llm(primary_ok: bool, backup_ok: bool):
+    def _call(prompt, system_prompt, base_url, api_key, model):
+        ok = primary_ok if "primary" in base_url else backup_ok
+        if not ok:
+            raise OSError(f"{model} down")
+        return GOOD
+    return _call
+
+
+class FallbackTest(SandboxCase):
+    def test_fallback_used_when_primary_fails(self) -> None:
+        with mock.patch.dict(os.environ, FALLBACK_ENV), \
+             mock.patch.object(cw, "call_llm", side_effect=fake_llm(False, True)):
+            cw.main([])
+        self.assertEqual(self.chapters(), self.base + 1)
+        self.assertEqual(cw.load_log()[0]["model"], "m-backup")
+
+    def test_primary_preferred(self) -> None:
+        with mock.patch.dict(os.environ, FALLBACK_ENV), \
+             mock.patch.object(cw, "call_llm", side_effect=fake_llm(True, True)) as llm:
+            cw.main([])
+        self.assertEqual(cw.load_log()[0]["model"], "m-primary")
+        self.assertEqual(llm.call_count, 1)
+
+    def test_both_fail_no_chapter(self) -> None:
+        with mock.patch.dict(os.environ, FALLBACK_ENV), \
+             mock.patch.object(cw, "call_llm", side_effect=fake_llm(False, False)):
+            self.assertEqual(cw.main([]), 0)
+        self.assertEqual(self.chapters(), self.base)
+
+    def test_fallback_only(self) -> None:
+        env = {k: v for k, v in FALLBACK_ENV.items() if k.startswith("LLM_FALLBACK")}
+        with mock.patch.dict(os.environ, env):
+            providers = cw.build_providers()
+        self.assertEqual([p["label"] for p in providers], ["fallback"])
+
+    def test_error_message_hides_keys(self) -> None:
+        with mock.patch.object(cw, "call_llm", side_effect=fake_llm(False, False)):
+            with mock.patch.dict(os.environ, FALLBACK_ENV):
+                providers = cw.build_providers()
+            with self.assertRaises(RuntimeError) as ctx:
+                cw.generate("p", "s", providers)
+        self.assertNotIn("primary-key", str(ctx.exception))
+        self.assertNotIn("backup-key", str(ctx.exception))
 
 
 if __name__ == "__main__":

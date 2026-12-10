@@ -120,6 +120,8 @@ wenjun_bookhouse/
   | Secret | `SENSITIVE_WORDS` | 可选，额外屏蔽词，逗号或换行分隔 |
   | Variable | `LLM_BASE_URL` | OpenAI 兼容接口地址，如 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
   | Variable | `LLM_MODEL` | 模型名，如 `qwen-plus` |
+  | Secret | `LLM_FALLBACK_API_KEY` | 可选，备用接口密钥（如 Sub2API）；主接口调用失败时自动切换 |
+  | Variable | `LLM_FALLBACK_BASE_URL` / `LLM_FALLBACK_MODEL` | 备用接口地址与模型名 |
   | Variable | `LLM_DAILY_LIMIT` | 每天最多发布章数，默认 1 |
   | Variable | `LLM_MIN_CHARS` / `LLM_MAX_CHARS` | 章节字数范围，默认 2500 / 5000 |
 
@@ -147,6 +149,7 @@ wenjun_bookhouse/
 | **v3.6** | 2026-12-09 | 将全量手册、运维指南与迭代日志合并为本全景系统手册，新增 Mermaid 架构图与书屋内置 Markdown 富排版渲染。 |
 | **v3.7** | 2026-12-10 | 正式上线：推送 GitHub、启用 GitHub Pages 备用站、主站部署到自有服务器 `book.trialmatch.xin`（HTTPS + 每 10 分钟同步）；新增 `build-static --safe` 与单元测试；文档移除明文口令；删除 Vercel 项目与 `vercel.json`。 |
 | **v3.8** | 2026-12-10 | 云端续写加固：只在定时/手动运行时续写，每日发布上限、字数与标题校验、敏感词拦截、接口出错不中断发布、生成记录 `cloud_write_log.json`；接口地址与模型名改为仓库变量；新增 9 个测试。 |
+| **v3.9** | 2026-12-10 | 首次云端续写成功：DeepSeek（`deepseek-v4-flash`）生成《北坡的灯》第五章《急诊楼下的烟屁股》（4,026 字，AI 腔 0.0）；新增备用接口自动切换（`LLM_FALLBACK_*`），测试增至 17 个。 |
 
 <!-- AUTO_LOG_START -->
 - **[2026-12-10 02:04]** GitHub Actions 定时自动更新（当前馆藏 8 部 / 21,308 字）

@@ -9,6 +9,8 @@ Environment variables:
   LLM_API_KEY       Required for generation (OpenAI-compatible Bearer token). Never logged.
   LLM_BASE_URL      Optional (default: https://api.openai.com/v1)
   LLM_MODEL         Optional (default: gpt-4o)
+  LLM_FALLBACK_API_KEY / LLM_FALLBACK_BASE_URL / LLM_FALLBACK_MODEL
+                    Optional backup provider, used only when the primary call fails
   LLM_DAILY_LIMIT   Optional, max chapters published per Beijing-time day (default: 1)
   LLM_MIN_CHARS     Optional, min CJK chars of a chapter (default: 2500)
   LLM_MAX_CHARS     Optional, max CJK chars of a chapter (default: 5000)
@@ -131,6 +133,40 @@ def call_llm(prompt: str, system_prompt: str, base_url: str, api_key: str, model
     return data["choices"][0]["message"]["content"].strip()
 
 
+def build_providers() -> list[dict]:
+    """Primary provider from LLM_*, plus an optional fallback from LLM_FALLBACK_* (key required)."""
+    providers = []
+    for prefix, label in (("LLM_", "primary"), ("LLM_FALLBACK_", "fallback")):
+        key = os.environ.get(prefix + "API_KEY", "").strip()
+        if not key:
+            continue
+        providers.append({
+            "label": label,
+            "api_key": key,
+            "base_url": os.environ.get(prefix + "BASE_URL", "").strip() or "https://api.openai.com/v1",
+            "model": os.environ.get(prefix + "MODEL", "").strip() or "gpt-4o",
+        })
+    return providers
+
+
+def generate(prompt: str, system_prompt: str, providers: list[dict]) -> tuple[str, str]:
+    """Try each provider in order; return (text, model) from the first that succeeds.
+
+    Raises RuntimeError naming each provider's error type if all of them fail (keys are never included).
+    """
+    errors = []
+    for p in providers:
+        try:
+            text = call_llm(prompt, system_prompt, p["base_url"], p["api_key"], p["model"])
+            if text.strip():
+                return text, p["model"]
+            errors.append(f"{p['label']}: empty response")
+        except Exception as e:  # try the next provider
+            errors.append(f"{p['label']}: {type(e).__name__}: {str(e)[:120]}")
+            print(f"[WARN] {p['label']} provider failed ({type(e).__name__}); trying next")
+    raise RuntimeError("all providers failed -> " + " | ".join(errors))
+
+
 def strip_fences(text: str) -> str:
     """Remove a wrapping ```markdown fence that some models add."""
     t = text.strip()
@@ -141,7 +177,7 @@ def strip_fences(text: str) -> str:
     return t.strip()
 
 
-def next_serial_chapter(book_dir: Path, api_key: str, base_url: str, model: str, dry_run: bool = False) -> Path | None:
+def next_serial_chapter(book_dir: Path, providers: list[dict], dry_run: bool = False) -> Path | None:
     ch_dir = book_dir / "chapters"
     existing = sorted(ch_dir.glob("*.md"))
     next_num = len(existing) + 1
@@ -171,18 +207,20 @@ def next_serial_chapter(book_dir: Path, api_key: str, base_url: str, model: str,
     )
 
     if dry_run:
-        print(f"[DRY-RUN] Would generate {next_file.name} using model={model} via {base_url} "
-              f"(chars {min_chars}-{max_chars})")
+        chain = " -> ".join(f"{p['label']}:{p['model']}@{p['base_url']}" for p in providers) or "(no provider configured)"
+        print(f"[DRY-RUN] Would generate {next_file.name} via {chain} (chars {min_chars}-{max_chars})")
         return None
 
-    draft = strip_fences(call_llm(user_prompt, system_prompt, base_url, api_key, model))
+    raw, model = generate(user_prompt, system_prompt, providers)
+    draft = strip_fences(raw)
     scan = cli.scan_text(draft)
     if scan["tells_per_1k"] > REWRITE_AI_TELLS:
         fix_prompt = (
             f"以下初稿被检测出 AI 腔 ({scan['tells_per_1k']}/千字)，命中：{json.dumps(scan['hits'], ensure_ascii=False)}。\n"
             f"请在不改变人物与情节的前提下，彻底重写去掉这些 AI 腔和说教感，直接输出修改后的完整 Markdown：\n\n{draft}"
         )
-        draft = strip_fences(call_llm(fix_prompt, system_prompt, base_url, api_key, model))
+        raw, model = generate(fix_prompt, system_prompt, providers)
+        draft = strip_fences(raw)
 
     ok, reason, scan = validate_draft(draft, min_chars, max_chars, load_sensitive_words())
     entry = {"date": today_bjt(), "time": dt.datetime.now(BJT).strftime("%H:%M"), "work": book_dir.name,
@@ -205,17 +243,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    api_key = os.environ.get("LLM_API_KEY", "").strip()
-    base_url = os.environ.get("LLM_BASE_URL", "").strip() or "https://api.openai.com/v1"
-    model = os.environ.get("LLM_MODEL", "").strip() or "gpt-4o"
-
-    if not api_key and not args.dry_run:
-        print("LLM_API_KEY not set; skipping cloud draft (existing works remain untouched).")
+    providers = build_providers()
+    if not providers and not args.dry_run:
+        print("LLM_API_KEY / LLM_FALLBACK_API_KEY not set; skipping cloud draft (existing works remain untouched).")
         return 0
 
     limit = env_int("LLM_DAILY_LIMIT", 1)
     done = published_today(load_log(), today_bjt())
-    if done >= limit:
+    if done >= limit and not args.dry_run:
         print(f"Daily limit reached ({done}/{limit}); skipping.")
         return 0
 
@@ -224,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Book dir missing: {book_dir.name}; skipping.")
         return 0
     try:
-        next_serial_chapter(book_dir, api_key, base_url, model, dry_run=args.dry_run)
+        next_serial_chapter(book_dir, providers, dry_run=args.dry_run)
     except Exception as e:  # network / API / parse errors must not break the build
         print(f"[ERROR] cloud draft failed: {type(e).__name__}: {str(e)[:200]}")
     return 0
