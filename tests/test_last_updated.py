@@ -53,7 +53,7 @@ class PromptRuleTest(unittest.TestCase):
         system, user = cw.build_prompts(work, 7, "上一章结尾")
         self.assertIn("# 第七章", user)
         self.assertIn("母亲健在", user)
-        self.assertIn("不提近一年内的具体时事", system)
+        self.assertIn("2024、2025、2026 这三年太近，一概不碰", system)
 
 
 if __name__ == "__main__":
