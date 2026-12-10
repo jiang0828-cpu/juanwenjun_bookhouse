@@ -227,6 +227,12 @@
     .prose-body h2 { font-size: 19px; margin: 1.6em 0 0.7em; color: var(--brand); }
     .chapter-pager { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
+    .fb-summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+    .fb-summary::-webkit-details-marker { display: none; }
+    .fb-arrow { font-size: 13px; color: var(--muted); }
+    .fb-arrow::after { content: "展开 ▾"; }
+    .fb-box[open] .fb-arrow::after { content: "收起 ▴"; }
+    .fb-box[open] .fb-summary { margin-bottom: 4px; }
     .fb-box { background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--amber); border-radius: 8px; padding: 22px; margin-top: 26px; max-width: 760px; }
     .score-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
     .score-btn { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 5px; cursor: pointer; }
@@ -549,9 +555,9 @@
             </div>
           </div>
 
-          <div class="fb-box">
-            <h3 style="margin:0 0 6px;font-size:17px;">读后手记</h3>
-            <p style="margin:0;font-size:13px;color:var(--muted);">读罢此篇，欢迎在此留下一两句感想，与同好书友共品。</p>
+          <details class="fb-box" id="fbBox">
+            <summary class="fb-summary"><span style="font-size:17px;font-weight:700;">读后手记</span><span class="fb-arrow"></span></summary>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">读罢此篇，欢迎在此留下一两句感想，与同好书友共品。</p>
             <div class="score-row" id="rScoreRow"><span style="font-size:13px;color:var(--muted);margin-right:4px;">评分：</span></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="rTags"></div>
             <div style="margin-bottom:10px;">
@@ -563,7 +569,7 @@
               <button class="btn primary" id="btnSubmitFb">留下手记</button>
             </div>
             <div id="fbList" style="margin-top:18px;display:flex;flex-direction:column;gap:10px;"></div>
-          </div>
+          </details>
         </div>
       </div>
     </section>
@@ -1541,6 +1547,7 @@
       `).join("");
       document.getElementById("tocLabel").textContent = `卷目索引 · 第 ${currentChIdx + 1} / ${w.chapters.length} 节`;
       document.getElementById("tocBox").classList.remove("open");
+      document.getElementById("fbBox").open = false;  // 读后手记默认折叠，每次换章重新收起
       document.querySelector("#tocToggle .toc-arrow").textContent = "展开 ▾";
 
       document.getElementById("rKicker").textContent = `《${w.title}》 · ${w.genre}`;
