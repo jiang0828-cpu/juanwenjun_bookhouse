@@ -1,6 +1,106 @@
 [
   {
     "date": "2026-12-10",
+    "time": "11:14",
+    "work": "W-001_beipo-lights",
+    "chapter": 6,
+    "attempt": 1,
+    "model": "deepseek-v4-pro",
+    "chars": 4709,
+    "ai_tells": 0.0,
+    "result": "published"
+  },
+  {
+    "date": "2026-12-10",
+    "time": "11:12",
+    "work": "W-008_waiting-for-the-bus",
+    "chapter": 2,
+    "attempt": 1,
+    "model": "deepseek-v4-pro",
+    "chars": 2782,
+    "ai_tells": 0.0,
+    "result": "published"
+  },
+  {
+    "date": "2026-12-10",
+    "time": "11:08",
+    "work": "W-007_desk-nine-fifteen-minutes",
+    "chapter": 2,
+    "attempt": 1,
+    "model": "deepseek-v4-pro",
+    "chars": 1017,
+    "ai_tells": 0.0,
+    "result": "published"
+  },
+  {
+    "date": "2026-12-10",
+    "time": "11:06",
+    "work": "W-006_frost-night-poems",
+    "chapter": 2,
+    "attempt": 1,
+    "model": "deepseek-v4-pro",
+    "chars": 384,
+    "ai_tells": 0.0,
+    "result": "published"
+  },
+  {
+    "date": "2026-12-10",
+    "time": "11:04",
+    "work": "W-005_county-ev-chargers",
+    "chapter": 2,
+    "attempt": 1,
+    "model": "deepseek-v4-pro",
+    "chars": 1455,
+    "ai_tells": 0.0,
+    "result": "published"
+  },
+  {
+    "date": "2026-12-10",
+    "time": "11:02",
+    "work": "W-004_ming-granary-ledger",
+    "chapter": 2,
+    "attempt": 1,
+    "model": "deepseek-v4-pro",
+    "chars": 1715,
+    "ai_tells": 0.0,
+    "result": "published"
+  },
+  {
+    "date": "2026-12-10",
+    "time": "10:59",
+    "work": "W-003_cough-syrup",
+    "chapter": 2,
+    "attempt": 1,
+    "model": "deepseek-v4-pro",
+    "chars": 1633,
+    "ai_tells": 0.0,
+    "result": "published"
+  },
+  {
+    "date": "2026-12-10",
+    "time": "10:58",
+    "work": "W-002_night-boat-ticket",
+    "chapter": 2,
+    "attempt": 2,
+    "model": "deepseek-v4-pro",
+    "chars": 2551,
+    "ai_tells": 0.0,
+    "result": "published"
+  },
+  {
+    "date": "2026-12-10",
+    "time": "10:55",
+    "work": "W-002_night-boat-ticket",
+    "chapter": 2,
+    "attempt": 1,
+    "model": "deepseek-v4-pro",
+    "chars": 1932,
+    "ai_tells": 0.0,
+    "result": "blocked",
+    "reason": "字数 1932 不在 2000–5000 范围内"
+  },
+  {
+    "date": "2026-12-10",
     "time": "10:04",
     "work": "W-001_beipo-lights",
     "chapter": 5,
