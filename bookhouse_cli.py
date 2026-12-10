@@ -287,9 +287,12 @@ def load_all_data() -> dict:
     curation = load_curation()
     works = apply_curation(works, curation)
     try:
-        write_log = json.loads(WRITE_LOG_FILE.read_text(encoding="utf-8"))[-300:]
+        full_log = json.loads(WRITE_LOG_FILE.read_text(encoding="utf-8"))
+        full_log = full_log if isinstance(full_log, list) else []
     except (OSError, ValueError):
-        write_log = []
+        full_log = []
+    write_log = full_log[-300:]
+    set_last_updated(works, full_log)
 
     return {
         "platform_name": "文隽书屋",
@@ -461,6 +464,29 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
     html_tmp.replace(DIST_DIR / "index.html")
     print(f"Built static platform: {DIST_DIR / 'index.html'} ({len(data['works'])} works, {len(data['issues'])} issues)")
     return 0
+
+
+def set_last_updated(works: list, write_log: list) -> list:
+    """Set each work's ``last_updated`` ("YYYY-MM-DD HH:MM", Beijing time).
+
+    Uses the latest *published* cloud-write log entry for the work; falls back to
+    ``meta.updated_at`` (manual edits) or ``published_at``. File mtimes are not used
+    because CI checkouts reset them.
+    """
+    latest: dict = {}
+    for e in write_log or []:
+        if not isinstance(e, dict) or e.get("result") != "published":
+            continue
+        stamp = f"{e.get('date', '')} {e.get('time', '00:00')}".strip()
+        wid = str(e.get("work", "")).split("_", 1)[0]
+        if stamp and stamp > latest.get(wid, ""):
+            latest[wid] = stamp
+    for w in works:
+        manual = str(w.get("updated_at") or "")
+        base = str(w.get("published_at") or "")
+        base = f"{base} 00:00" if len(base) == 10 else base
+        w["last_updated"] = max(latest.get(w.get("id"), ""), manual, base)
+    return works
 
 
 CHANGELOG_HEAD = re.compile(r"^### \[(v[\d.]+)\s*·\s*([\d-]+)\]\s*(.+)$", re.M)

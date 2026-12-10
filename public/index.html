@@ -138,9 +138,7 @@
     .wooden-notice h1 { margin: 6px 0 8px; font-size: 24px; line-height: 1.3; }
     .wooden-notice p { margin: 0 0 14px; font-size: 14px; color: var(--muted); line-height: 1.7; }
 
-    /* 分架概览与下方书架筛选重复，电脑和手机都不再显示（数据仍保留，需要时删掉 display:none 即可恢复） */
     .shelf-overview-box {
-      display: none;
       padding: 16px 18px;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -312,13 +310,14 @@
       #roleBadge { display: none; }
       main.container { padding: 14px 12px calc(56px + env(safe-area-inset-bottom)); }
 
-      /* 首页：门面缩成一行（分架概览已全局隐藏） */
+      /* 首页：门面缩成一行，分架概览与下方书架筛选重复，手机上省去 */
       .storefront-hero { gap: 12px; margin-bottom: 14px; padding: 14px; }
       .storefront-frame { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
       .storefront-circle { width: 76px; height: 76px; flex-shrink: 0; border-width: 3px; }
       .storefront-quote { font-size: 12px; margin: 0; text-align: left; }
       .wooden-notice { padding: 16px; }
       .wooden-notice h1 { font-size: 21px; }
+      .shelf-overview-box { display: none; }
       .hall-bars { grid-template-columns: 1fr; }
 
       /* 书架筛选：一行横滑，不再挤成三行 */
@@ -458,6 +457,7 @@
           <div class="filter-pills" id="genreFilters"></div>
           <div class="shelf-tools">
             <select id="sortSelect" class="sort-select">
+              <option value="updated">按最近更新</option>
               <option value="shelf">按书屋陈列</option>
               <option value="weight">按先生口碑排序</option>
               <option value="score">按编委会评分</option>
@@ -652,7 +652,7 @@
     let DATA = window.__BOOKHOUSE_DATA__ || null;
     let activeGenre = "全部";
     let activeCollection = "全部合集";
-    let sortBy = "shelf";
+    let sortBy = "updated";  // 默认按最近更新排序
     let searchQuery = "";
     let currentWork = null;
     let currentChIdx = 0;
@@ -802,6 +802,8 @@
 
       const weights = (DATA.weights && DATA.weights.masters) || {};
       const q = searchQuery.trim().toLowerCase();
+      // 作品最近更新时间：构建时由云端续写记录算出（"YYYY-MM-DD HH:MM"，可直接按字符串比较）
+      const workUpdated = w => String(w.last_updated || w.published_at || "");
       const list = DATA.works.filter(w => {
         const matchGenre = activeGenre === "全部" || w.genre === activeGenre;
         const matchCol = activeCollection === "全部合集" || w.collection === activeCollection;
@@ -809,6 +811,7 @@
         return matchGenre && matchCol && matchQ;
       });
       list.sort((a, b) => {
+        if (sortBy === "updated") return workUpdated(b).localeCompare(workUpdated(a)) || DATA.works.indexOf(a) - DATA.works.indexOf(b);
         if (sortBy === "shelf") return DATA.works.indexOf(a) - DATA.works.indexOf(b);
         if (sortBy === "score") return (b.gate_score || 0) - (a.gate_score || 0);
         if (sortBy === "words") return (b.total_words || 0) - (a.total_words || 0);
@@ -823,7 +826,7 @@
       grid.innerHTML = list.map(w => {
         const st = GENRE_STYLE[w.genre] || { color: "#8F4324", code: "藏书" };
         const colBadge = w.collection ? `<span class="badge teal">${esc(w.collection)}</span>` : "";
-        const scoreTag = currentRole === "admin" ? `<span class="code-tag">编委会 ${w.gate_score != null ? esc(w.gate_score) + " 分" : "待评"}</span>` : `<span class="code-tag">${esc(w.published_at || "2026-12-09")}</span>`;
+        const scoreTag = currentRole === "admin" ? `<span class="code-tag">编委会 ${w.gate_score != null ? esc(w.gate_score) + " 分" : "待评"}</span>` : `<span class="code-tag" title="最近更新">${esc((workUpdated(w) || w.published_at || "").slice(0, 10))}</span>`;
         return `
           <div class="book-card" data-open-work="${esc(w.id)}" data-ch-idx="0">
             <div class="book-spine" style="background:${st.color};"></div>

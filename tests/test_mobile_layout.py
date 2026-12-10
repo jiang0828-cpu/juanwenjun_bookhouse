@@ -14,9 +14,7 @@ class MobileLayoutTest(unittest.TestCase):
 
     def test_mobile_rules_present(self):
         css = self.mobile_css()
-        desktop = HTML.split("@media (max-width: 600px)")[0]
-        self.assertRegex(desktop, r"\.shelf-overview-box \{\s*display: none;")  # 分架概览全局隐藏
-        for rule in (".brand-motto { display: none; }",
+        for rule in (".brand-motto { display: none; }", ".shelf-overview-box { display: none; }",
                      ".side-box:not(.open) #rToc { display: none; }", ".chapter-pager { position: sticky;",
                      "font-size: 16px;"):
             self.assertIn(rule, css)
