@@ -37,3 +37,5 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
+          # 自定义域名：在仓库 Settings → Secrets and variables → Actions → Variables 中设置 PAGES_CNAME（如 book.example.com）；未设置时不写 CNAME
+          cname: ${{ vars.PAGES_CNAME }}
