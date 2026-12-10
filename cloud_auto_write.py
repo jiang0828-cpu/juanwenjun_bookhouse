@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Headless 24/7 Cloud Auto-Writer for Wenjun Bookhouse (standard library only).
+"""Headless Cloud Auto-Writer for Wenjun Bookhouse (standard library only).
 
-Runs in GitHub Actions or any Linux cron when LLM_API_KEY is configured.
+Runs in GitHub Actions (scheduled / manual) or any Linux cron when LLM_API_KEY is set.
 If LLM_API_KEY is missing, exits 0 cleanly without modifying any files.
+Any API / network error is logged and the script still exits 0, so the build continues.
 
 Environment variables:
-  LLM_API_KEY   Required for generation (OpenAI-compatible Bearer token)
-  LLM_BASE_URL  Optional (default: https://api.openai.com/v1)
-  LLM_MODEL     Optional (default: gpt-4o)
+  LLM_API_KEY       Required for generation (OpenAI-compatible Bearer token). Never logged.
+  LLM_BASE_URL      Optional (default: https://api.openai.com/v1)
+  LLM_MODEL         Optional (default: gpt-4o)
+  LLM_DAILY_LIMIT   Optional, max chapters published per Beijing-time day (default: 1)
+  LLM_MIN_CHARS     Optional, min CJK chars of a chapter (default: 2500)
+  LLM_MAX_CHARS     Optional, max CJK chars of a chapter (default: 5000)
+  SENSITIVE_WORDS   Optional, extra blocked words separated by commas / newlines
+                    (also read from sensitive_words.txt next to this script if present)
 """
 from __future__ import annotations
 
@@ -15,13 +21,90 @@ import argparse
 import datetime as dt
 import json
 import os
-import re
 import urllib.request
 from pathlib import Path
 
 import bookhouse_cli as cli
 
 ROOT = Path(__file__).resolve().parent
+BJT = dt.timezone(dt.timedelta(hours=8))
+MAX_AI_TELLS = 2.5  # per 1k chars, hard block
+REWRITE_AI_TELLS = 1.5  # per 1k chars, triggers one rewrite
+
+
+def env_int(name: str, default: int) -> int:
+    """Read a positive int from the environment, falling back to default on bad input."""
+    try:
+        val = int(os.environ.get(name, "").strip() or default)
+        return val if val > 0 else default
+    except ValueError:
+        return default
+
+
+def log_path() -> Path:
+    """Path of the generation log (committed with the repo, used for the daily limit)."""
+    return ROOT / "cloud_write_log.json"
+
+
+def load_log() -> list[dict]:
+    """Load generation log entries; a missing or corrupt file counts as empty."""
+    p = log_path()
+    if not p.exists():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError):
+        return []
+
+
+def today_bjt() -> str:
+    return dt.datetime.now(BJT).strftime("%Y-%m-%d")
+
+
+def published_today(entries: list[dict], day: str) -> int:
+    """Count chapters already published on the given Beijing-time day."""
+    return sum(1 for e in entries if e.get("date") == day and e.get("result") == "published")
+
+
+def append_log(entry: dict) -> None:
+    entries = load_log()
+    entries.insert(0, entry)
+    log_path().write_text(json.dumps(entries[:200], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def load_sensitive_words() -> list[str]:
+    """Collect blocked words from SENSITIVE_WORDS env and optional sensitive_words.txt."""
+    raw = os.environ.get("SENSITIVE_WORDS", "")
+    f = ROOT / "sensitive_words.txt"
+    if f.exists():
+        raw += "\n" + f.read_text(encoding="utf-8")
+    words = []
+    for part in raw.replace(",", "\n").replace("，", "\n").splitlines():
+        w = part.strip()
+        if w and not w.startswith("#"):
+            words.append(w)
+    return words
+
+
+def validate_draft(text: str, min_chars: int, max_chars: int, sensitive: list[str]) -> tuple[bool, str, dict]:
+    """Check a draft before publishing.
+
+    Returns (ok, reason, scan). Blocks on: missing chapter heading, length outside
+    [min_chars, max_chars], AI tells above MAX_AI_TELLS, or any sensitive word hit.
+    """
+    scan = cli.scan_text(text)
+    if not text.lstrip().startswith("#"):
+        return False, "缺少章节标题（应以 # 开头）", scan
+    n = scan["cjk_chars"]
+    if n < min_chars or n > max_chars:
+        return False, f"字数 {n} 不在 {min_chars}–{max_chars} 范围内", scan
+    if scan["tells_per_1k"] > MAX_AI_TELLS:
+        return False, f"AI腔 {scan['tells_per_1k']}/千字 超标", scan
+    hits = [w for w in sensitive if w in text]
+    if hits:
+        return False, f"命中敏感词 {len(hits)} 个", scan
+    return True, "ok", scan
 
 
 def call_llm(prompt: str, system_prompt: str, base_url: str, api_key: str, model: str) -> str:
@@ -48,11 +131,23 @@ def call_llm(prompt: str, system_prompt: str, base_url: str, api_key: str, model
     return data["choices"][0]["message"]["content"].strip()
 
 
+def strip_fences(text: str) -> str:
+    """Remove a wrapping ```markdown fence that some models add."""
+    t = text.strip()
+    if t.startswith("```"):
+        t = t.split("\n", 1)[1] if "\n" in t else ""
+        if t.rstrip().endswith("```"):
+            t = t.rstrip()[:-3]
+    return t.strip()
+
+
 def next_serial_chapter(book_dir: Path, api_key: str, base_url: str, model: str, dry_run: bool = False) -> Path | None:
     ch_dir = book_dir / "chapters"
     existing = sorted(ch_dir.glob("*.md"))
     next_num = len(existing) + 1
     next_file = ch_dir / f"{next_num:02d}.md"
+    min_chars = env_int("LLM_MIN_CHARS", 2500)
+    max_chars = env_int("LLM_MAX_CHARS", 5000)
 
     master_dir = ROOT / "masters" / "luyao-fiction"
     soul = (master_dir / "MASTER_SOUL.md").read_text(encoding="utf-8")
@@ -67,7 +162,8 @@ def next_serial_chapter(book_dir: Path, api_key: str, base_url: str, model: str,
     )
     user_prompt = (
         f"请继续创作长篇连载《北坡的灯》第 {next_num} 章。\n"
-        f"字数要求：3000–3800 汉字，以 `# 第X章 章节名` 开头，正文分段清晰，包含具体时间、金额、物象细节与自然对话。\n\n"
+        f"字数要求：3000–3800 汉字，以 `# 第X章 章节名` 开头，正文分段清晰，包含具体时间、金额、物象细节与自然对话。\n"
+        f"只输出章节正文 Markdown，不要任何解释。\n\n"
         f"【作家灵魂与铁律】\n{soul}\n\n"
         f"【耻辱录（绝不可重犯）】\n{shame[-800:]}\n\n"
         f"【读者痛点与爽点】\n{pain[-600:]}\n{pleasure[-600:]}\n\n"
@@ -75,47 +171,62 @@ def next_serial_chapter(book_dir: Path, api_key: str, base_url: str, model: str,
     )
 
     if dry_run:
-        print(f"[DRY-RUN] Would generate {next_file} using model={model} via {base_url}")
+        print(f"[DRY-RUN] Would generate {next_file.name} using model={model} via {base_url} "
+              f"(chars {min_chars}-{max_chars})")
         return None
 
-    draft = call_llm(user_prompt, system_prompt, base_url, api_key, model)
+    draft = strip_fences(call_llm(user_prompt, system_prompt, base_url, api_key, model))
     scan = cli.scan_text(draft)
-    if scan["tells_per_1k"] > 1.5:
+    if scan["tells_per_1k"] > REWRITE_AI_TELLS:
         fix_prompt = (
             f"以下初稿被检测出 AI 腔 ({scan['tells_per_1k']}/千字)，命中：{json.dumps(scan['hits'], ensure_ascii=False)}。\n"
             f"请在不改变人物与情节的前提下，彻底重写去掉这些 AI 腔和说教感，直接输出修改后的完整 Markdown：\n\n{draft}"
         )
-        draft = call_llm(fix_prompt, system_prompt, base_url, api_key, model)
-        scan = cli.scan_text(draft)
+        draft = strip_fences(call_llm(fix_prompt, system_prompt, base_url, api_key, model))
 
-    if scan["tells_per_1k"] > 2.5:
-        today = dt.datetime.now().strftime("%Y-%m-%d")
+    ok, reason, scan = validate_draft(draft, min_chars, max_chars, load_sensitive_words())
+    entry = {"date": today_bjt(), "time": dt.datetime.now(BJT).strftime("%H:%M"), "work": book_dir.name,
+             "chapter": next_num, "model": model, "chars": scan["cjk_chars"], "ai_tells": scan["tells_per_1k"]}
+    if not ok:
         with (master_dir / "SHAME_LOG.md").open("a", encoding="utf-8") as f:
-            f.write(f"| {today} | 《北坡的灯》第{next_num}章草稿 | 云端生成 AI腔={scan['tells_per_1k']}/千字 超标拦截 | 已拦截未发布，需强化具体细节重写 |\n")
-        print(f"[BLOCKED] Draft rejected due to AI tells={scan['tells_per_1k']}/1k")
+            f.write(f"| {entry['date']} | 《北坡的灯》第{next_num}章草稿 | 云端生成被拦截：{reason} | 已拦截未发布，需强化具体细节重写 |\n")
+        append_log({**entry, "result": "blocked", "reason": reason})
+        print(f"[BLOCKED] {reason}")
         return None
 
     next_file.write_text(draft + "\n", encoding="utf-8")
-    print(f"Generated & passed scan ({scan['cjk_chars']} chars, AI tells={scan['tells_per_1k']}/1k): {next_file}")
+    append_log({**entry, "result": "published"})
+    print(f"Generated & passed checks ({scan['cjk_chars']} chars, AI tells={scan['tells_per_1k']}/1k): {next_file.name}")
     return next_file
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     api_key = os.environ.get("LLM_API_KEY", "").strip()
-    base_url = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1").strip()
-    model = os.environ.get("LLM_MODEL", "gpt-4o").strip()
+    base_url = os.environ.get("LLM_BASE_URL", "").strip() or "https://api.openai.com/v1"
+    model = os.environ.get("LLM_MODEL", "").strip() or "gpt-4o"
 
     if not api_key and not args.dry_run:
         print("LLM_API_KEY not set; skipping cloud draft (existing works remain untouched).")
         return 0
 
+    limit = env_int("LLM_DAILY_LIMIT", 1)
+    done = published_today(load_log(), today_bjt())
+    if done >= limit:
+        print(f"Daily limit reached ({done}/{limit}); skipping.")
+        return 0
+
     book_dir = ROOT / "works" / "W-001_beipo-lights"
-    if book_dir.is_dir():
+    if not book_dir.is_dir():
+        print(f"Book dir missing: {book_dir.name}; skipping.")
+        return 0
+    try:
         next_serial_chapter(book_dir, api_key, base_url, model, dry_run=args.dry_run)
+    except Exception as e:  # network / API / parse errors must not break the build
+        print(f"[ERROR] cloud draft failed: {type(e).__name__}: {str(e)[:200]}")
     return 0
 
 

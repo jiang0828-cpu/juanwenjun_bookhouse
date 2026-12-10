@@ -112,7 +112,18 @@ wenjun_bookhouse/
 
 ### 3. 每日定时更新
 - **云端（已生效）**：GitHub Actions 每日北京时间 05:00 / 20:00 运行 `auto-cycle`（进化结算 → 全量 scan → 同步本手册 → 构建）并发布。
-- **云端续写（未开启）**：在仓库 Settings → Secrets and variables → Actions 中配置 `LLM_API_KEY`（可选 `LLM_BASE_URL`、`LLM_MODEL`）后，`cloud_auto_write.py` 会续写《北坡的灯》新章，AI 腔 > 2.5/千字的草稿自动拦截并记入耻辱录。
+- **云端续写（代码就绪，待配置密钥）**：只在定时运行和手动触发（Actions → Run workflow）时续写《北坡的灯》新章，普通推送不会续写。配置位置：仓库 Settings → Secrets and variables → Actions：
+
+  | 类型 | 名称 | 说明 |
+  | :--- | :--- | :--- |
+  | Secret | `LLM_API_KEY` | 大模型密钥（必填，绝不写进仓库） |
+  | Secret | `SENSITIVE_WORDS` | 可选，额外屏蔽词，逗号或换行分隔 |
+  | Variable | `LLM_BASE_URL` | OpenAI 兼容接口地址，如 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+  | Variable | `LLM_MODEL` | 模型名，如 `qwen-plus` |
+  | Variable | `LLM_DAILY_LIMIT` | 每天最多发布章数，默认 1 |
+  | Variable | `LLM_MIN_CHARS` / `LLM_MAX_CHARS` | 章节字数范围，默认 2500 / 5000 |
+
+  发布前校验：章节标题、字数范围、AI 腔（> 1.5/千字自动重写一次，> 2.5/千字拦截）、敏感词。被拦截的草稿不发布并记入耻辱录；每次结果记录在 `cloud_write_log.json`；接口出错只记日志，不影响当次构建与发布。
 - **人工 / 对话驱动**：调用 `wenjun-bookhouse` 技能写新章，`scan` 过关后 `auto-cycle --note "..."`，再 `git push`。
 
 ### 4. 读者端 & 馆长端操作速查
@@ -135,6 +146,7 @@ wenjun_bookhouse/
 | **v3.5** | 2026-12-09 | 面向宣传与稳定性升级：大众免密直读 + 连点两下木匾静默唤醒 `super` 馆长入口；新增 Open Graph 分享卡片、URL 直达章节、续读记忆、Canvas 金句书签图 (PNG) 生成及 `build-static` JS 语法熔断与原子替换。 |
 | **v3.6** | 2026-12-09 | 将全量手册、运维指南与迭代日志合并为本全景系统手册，新增 Mermaid 架构图与书屋内置 Markdown 富排版渲染。 |
 | **v3.7** | 2026-12-10 | 正式上线：推送 GitHub、启用 GitHub Pages 备用站、主站部署到自有服务器 `book.trialmatch.xin`（HTTPS + 每 10 分钟同步）；新增 `build-static --safe` 与单元测试；文档移除明文口令；删除 Vercel 项目与 `vercel.json`。 |
+| **v3.8** | 2026-12-10 | 云端续写加固：只在定时/手动运行时续写，每日发布上限、字数与标题校验、敏感词拦截、接口出错不中断发布、生成记录 `cloud_write_log.json`；接口地址与模型名改为仓库变量；新增 9 个测试。 |
 
 <!-- AUTO_LOG_START -->
 - **[2026-12-10 01:46]** GitHub Actions 定时自动更新（当前馆藏 8 部 / 17,293 字）
@@ -152,7 +164,8 @@ wenjun_bookhouse/
 | 类别 | 优化建议 | 优先级 | 状态 |
 | :--- | :--- | :---: | :--- |
 | **内容连载** | 续写《北坡的灯》第 5 章（揭晓北坡县人民医院急诊科来电悬念，推进父子与冷库双线危机） | P0 | 待下轮连载 |
-| **云端续写** | 接入大模型 API Key，开启 `cloud_auto_write.py` 无人值守续写，并补充费用上限与人工抽检 | P0 | 方案已出，待配置密钥 |
+| **云端续写** | 接入大模型 API Key，开启 `cloud_auto_write.py` 无人值守续写，并补充费用上限与人工抽检 | P0 | 代码就绪（v3.8），待配置密钥 |
+| **云端续写** | 由只续写《北坡的灯》扩展为五位作家按权重轮转供稿 | P1 | 规划中 |
 | **云端闭环** | 在自有服务器上为 `POST /api/feedback` 增加轻量接口（SQLite 存储 + 防刷 + 内容过滤），实现公网读者反馈入库 | P1 | 待决策 |
 | **运维** | Actions 每次运行都会向本手册追加一条“定时自动更新”日志，可改为仅在有新内容时记录 | P2 | 待处理 |
 | **性能优化** | 馆藏突破 20 部时，将 `data.json` 拆分为轻量目录索引 + 按需加载单篇章节 JSON，并将门面图压缩为 WebP | P2 | 预留扩展 |

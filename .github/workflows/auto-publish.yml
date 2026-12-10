@@ -18,11 +18,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run cloud auto-writer (when LLM_API_KEY secret is configured)
+      - name: Run cloud auto-writer (scheduled / manual only, when LLM_API_KEY secret is configured)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
-          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
+          LLM_DAILY_LIMIT: ${{ vars.LLM_DAILY_LIMIT }}
+          LLM_MIN_CHARS: ${{ vars.LLM_MIN_CHARS }}
+          LLM_MAX_CHARS: ${{ vars.LLM_MAX_CHARS }}
+          SENSITIVE_WORDS: ${{ secrets.SENSITIVE_WORDS }}
         run: python3 cloud_auto_write.py
       - name: Run daily evolution, scan & build static site
         run: python3 bookhouse_cli.py auto-cycle --note "GitHub Actions 定时自动更新"
