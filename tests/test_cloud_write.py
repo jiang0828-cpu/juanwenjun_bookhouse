@@ -214,7 +214,7 @@ class MagazineTest(unittest.TestCase):
         with mock.patch.object(cw, "call_llm", side_effect=llm):
             cw.main([])
         self.assertIn("「街角故事」栏目", seen["prompt"])
-        self.assertIn("温小满", seen["system"])
+        self.assertIn("苏市隐", seen["system"])
         self.assertTrue((self.dir / "chapters" / "10.md").exists())
         self.assertEqual(cw.load_log()[0]["result"], "published")
 

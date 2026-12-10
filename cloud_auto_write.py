@@ -279,10 +279,12 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
     meta = work["meta"]
     master_dir = ROOT / "masters" / meta.get("master_id", "")
     read = lambda n, k: (master_dir / n).read_text(encoding="utf-8")[-k:] if (master_dir / n).exists() else ""
+    soul_file = master_dir / "MASTER_SOUL.md"
+    soul = soul_file.read_text(encoding="utf-8")[:3500] if soul_file.exists() else ""  # 完整风格档案
     pen = meta.get("author_display") or "驻馆作家"
     genre, title, coll = meta.get("genre", ""), meta.get("title", ""), meta.get("collection", "")
     system_prompt = (
-        f"你是文隽书屋驻馆作家「{pen}」，以笔名创作。{read('MASTER_SOUL.md', 1200)}\n"
+        f"你是文隽书屋驻馆作家「{pen}」，以笔名创作。以下是你的风格档案，按它写：\n{soul}\n"
         "严禁说教升华尾句、严禁‘不是…而是…’高频排比、严禁‘眸中闪过/五味杂陈’等AI腔；用具体时间、金额、物象与动作说话。"
         "正文里不写“纯属虚构”“如有雷同”之类的声明，不提及 AI、模型或写作过程。"
     )
