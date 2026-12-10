@@ -39,21 +39,44 @@ jobs:
           LLM_MAX_ATTEMPTS: ${{ vars.LLM_MAX_ATTEMPTS }}
           SENSITIVE_WORDS: ${{ secrets.SENSITIVE_WORDS }}
         run: python3 cloud_auto_write.py
-      - name: Run daily evolution, scan & build static site
-        run: python3 bookhouse_cli.py auto-cycle --note "GitHub Actions 定时自动更新"
-      - name: Commit newly generated chapters back to main
+      - name: Run daily evolution, scan, build & push safely
         run: |
+          set -euo pipefail
           git config user.name "wenjun-bookhouse-bot"
           git config user.email "bot@wenjun-bookhouse.local"
-          git add -A
-          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "auto: scheduled chapter & evolution update"
-          # main 在运行期间若有新提交，先变基再推送，避免新章节丢失
-          for i in 1 2 3; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+
+          # 先暂存云端续写产出的源文件（新章节 / 日志 / 耻辱录），再拉取最新 main 重建，杜绝覆盖并发人工修改
+          has_stash=0
+          if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            git stash push --include-untracked -m "cloud-write-output"
+            has_stash=1
+          fi
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            note=""
+            if [ "$has_stash" -eq 1 ]; then
+              git stash apply
+              note="GitHub Actions 定时自动更新"
+            fi
+            python3 bookhouse_cli.py auto-cycle --note "$note"
+            git add -A
+            if git diff --cached --quiet; then
+              echo "nothing to commit"
+              if [ "$has_stash" -eq 1 ]; then git stash drop || true; fi
+              exit 0
+            fi
+            git commit -m "auto: scheduled chapter & evolution update"
+            if git push origin HEAD:main; then
+              if [ "$has_stash" -eq 1 ]; then git stash drop || true; fi
+              exit 0
+            fi
+            echo "push rejected (attempt $attempt/3), retrying on latest origin/main..."
             sleep 5
           done
-          echo "::error::push failed after 3 attempts"; exit 1
+          echo "::error::push failed after 3 attempts"
+          exit 1
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:

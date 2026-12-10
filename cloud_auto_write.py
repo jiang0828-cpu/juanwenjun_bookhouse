@@ -27,6 +27,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import urllib.request
 from pathlib import Path
 
@@ -368,8 +369,9 @@ def write_next_chapter(work: dict, providers: list[dict], dry_run: bool = False)
     book_dir = work["dir"]
     ch_dir = book_dir / "chapters"
     ch_dir.mkdir(exist_ok=True)
-    existing = sorted(ch_dir.glob("*.md"))
-    next_num = len(existing) + 1
+    existing = sorted(ch_dir.glob("*.md"), key=cli.chapter_sort_key)
+    max_num = max((int(m.group(1)) for f in existing if (m := re.match(r"^(\d+)", f.stem))), default=0)
+    next_num = max(max_num, len(existing)) + 1
     next_file = ch_dir / f"{next_num:02d}.md"
     min_chars, max_chars = work["min_chars"], work["max_chars"]
     master_dir = ROOT / "masters" / work["meta"].get("master_id", "")

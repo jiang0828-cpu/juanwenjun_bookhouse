@@ -1,0 +1,196 @@
+"""Regression tests for v3.31 hardening fixes (P0/P1/P2)."""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import bookhouse_cli as cli  # noqa: E402
+import cloud_auto_write as cw  # noqa: E402
+
+
+class HardeningTest(unittest.TestCase):
+    def test_write_log_keeps_newest_300_entries(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            entries = [{"date": "2026-12-10", "time": f"{i:04d}", "work": "W-001", "chapter": i, "result": "published"}
+                       for i in range(350)]
+            log_file = tmp / "cloud_write_log.json"
+            log_file.write_text(json.dumps(entries), encoding="utf-8")
+            with mock.patch.object(cli, "WRITE_LOG_FILE", log_file):
+                data = cli.load_all_data()
+            self.assertEqual(len(data["write_log"]), 300)
+            self.assertEqual(data["write_log"][0]["chapter"], 0)     # newest preserved
+            self.assertEqual(data["write_log"][-1]["chapter"], 299)  # oldest dropped
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_pain_tags_cover_frontend_negative_tags(self) -> None:
+        html = (ROOT / "public" / "index.html").read_text(encoding="utf-8")
+        for tag in ("节奏略缓", "细节稍悬", "说教感重"):
+            self.assertIn(tag, html)
+            self.assertIn(tag, cli.PAIN_TAGS)
+
+    def test_evolve_records_frontend_pain_tag(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            mdir = tmp / "masters" / "luyao-fiction"
+            mdir.mkdir(parents=True)
+            for fn in ("MASTER_SOUL.md", "pain_map.md", "pleasure_map.md", "SHAME_LOG.md"):
+                (mdir / fn).write_text("", encoding="utf-8")
+            wdir = tmp / "works" / "W-001_test"
+            (wdir / "chapters").mkdir(parents=True)
+            (wdir / "meta.json").write_text(json.dumps({
+                "id": "W-001", "title": "测试书", "master_id": "luyao-fiction", "genre": "小说连载", "published_at": "2026-12-01"
+            }), encoding="utf-8")
+            (wdir / "chapters" / "01.md").write_text("# 第一章\n正文测试。", encoding="utf-8")
+            fb_file = tmp / "feedback.json"
+            fb_file.write_text(json.dumps([{
+                "work_id": "W-001", "reader": "读者甲", "rating": 7, "tags": ["节奏略缓"], "comment": "中段稍拖", "processed": False
+            }], ensure_ascii=False), encoding="utf-8")
+            weights_file = tmp / "platform_weights.json"
+            with mock.patch.multiple(
+                cli,
+                ROOT=tmp,
+                MASTERS_DIR=tmp / "masters",
+                WORKS_DIR=tmp / "works",
+                ISSUES_DIR=tmp / "issues",
+                FEEDBACK_FILE=fb_file,
+                WEIGHTS_FILE=weights_file,
+                CURATION_FILE=tmp / "curation.json",
+                WRITE_LOG_FILE=tmp / "cloud_write_log.json",
+            ):
+                res = cli.evolve_from_feedback()
+            self.assertEqual(res["processed_feedback"], 1)
+            self.assertIn("节奏略缓", (mdir / "pain_map.md").read_text(encoding="utf-8"))
+            self.assertIn("中段稍拖", (mdir / "SHAME_LOG.md").read_text(encoding="utf-8"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_build_static_separates_assets_and_single_file_embeds_once(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(ROOT / "public", tmp / "public")
+            with mock.patch.multiple(cli, DIST_DIR=tmp / "dist", PUBLIC_DIR=tmp / "public"):
+                cli.cmd_build_static(argparse.Namespace(safe=False, single_file=False))
+                web_html = (tmp / "dist" / "index.html").read_text(encoding="utf-8")
+                self.assertTrue((tmp / "dist" / "assets" / "wenjun_storefront.jpg").is_file())
+                self.assertIn(f'<meta property="og:image" content="{cli.SITE_URL}/assets/wenjun_storefront.jpg" />', web_html)
+                self.assertNotIn("data:image/jpeg;base64,", web_html)
+
+                cli.cmd_build_static(argparse.Namespace(safe=False, single_file=True))
+                sf_html = (tmp / "dist" / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(sf_html.count("data:image/jpeg;base64,"), 1)
+                self.assertIn(f'<meta property="og:image" content="{cli.SITE_URL}/assets/wenjun_storefront.jpg" />', sf_html)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_auto_cycle_is_idempotent_when_nothing_changed(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for item in ("masters", "works", "issues", "public"):
+                shutil.copytree(ROOT / item, tmp / item)
+            for fn in ("curation.json", "feedback.json", "platform_weights.json",
+                       "cloud_write_log.json", "PROJECT_HANDBOOK.md", "CHANGELOG.md"):
+                shutil.copy2(ROOT / fn, tmp / fn)
+
+            with mock.patch.multiple(
+                cli,
+                ROOT=tmp,
+                MASTERS_DIR=tmp / "masters",
+                WORKS_DIR=tmp / "works",
+                ISSUES_DIR=tmp / "issues",
+                PUBLIC_DIR=tmp / "public",
+                DIST_DIR=tmp / "dist",
+                FEEDBACK_FILE=tmp / "feedback.json",
+                WEIGHTS_FILE=tmp / "platform_weights.json",
+                CURATION_FILE=tmp / "curation.json",
+                WRITE_LOG_FILE=tmp / "cloud_write_log.json",
+            ):
+                with mock.patch.object(cli, "now_str", return_value="2026-12-10 15:00"):
+                    cli.cmd_auto_cycle(argparse.Namespace(note="GitHub Actions 定时自动更新", safe=False, single_file=False))
+                snap1 = {
+                    p: (tmp / p).read_bytes()
+                    for p in ("platform_weights.json", "PROJECT_HANDBOOK.md", "dist/data.json", "dist/index.html")
+                }
+                # Advance clock by 2 hours with zero content changes -> every output must stay identical
+                with mock.patch.object(cli, "now_str", return_value="2026-12-10 17:00"):
+                    cli.cmd_auto_cycle(argparse.Namespace(note="GitHub Actions 定时自动更新", safe=False, single_file=False))
+                snap2 = {
+                    p: (tmp / p).read_bytes()
+                    for p in ("platform_weights.json", "PROJECT_HANDBOOK.md", "dist/data.json", "dist/index.html")
+                }
+            self.assertEqual(snap1, snap2)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_numeric_chapter_sort_and_next_num_handles_gaps_and_100(self) -> None:
+        names = [Path("100.md"), Path("02.md"), Path("10.md"), Path("01.md"), Path("99.md")]
+        ordered = [p.name for p in sorted(names, key=cli.chapter_sort_key)]
+        self.assertEqual(ordered, ["01.md", "02.md", "10.md", "99.md", "100.md"])
+
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            wdir = tmp / "works" / "W-099_long"
+            ch_dir = wdir / "chapters"
+            ch_dir.mkdir(parents=True)
+            for n in (1, 2, 4, 99, 100):
+                (ch_dir / f"{n:02d}.md").write_text(f"# 第{n}章\n内容{n}", encoding="utf-8")
+            work = {
+                "dir": wdir, "name": wdir.name,
+                "meta": {"id": "W-099", "title": "长卷", "genre": "小说连载", "master_id": "luyao-fiction"},
+                "min_chars": 10, "max_chars": 5000, "target": "100-500",
+            }
+            captured = {}
+
+            def fake_generate(user_prompt, system_prompt, providers):
+                captured["user_prompt"] = user_prompt
+                return "# 第101章 新篇\n" + "石阶上的露水把鞋帮打湿了。" * 5, "mock-model"
+
+            with mock.patch.object(cw, "ROOT", tmp), mock.patch.object(cw, "generate", side_effect=fake_generate):
+                out = cw.write_next_chapter(work, [{"label": "primary", "model": "mock"}], dry_run=False)
+            self.assertIsNotNone(out)
+            self.assertEqual(out.name, "101.md")
+            self.assertIn("内容100", captured["user_prompt"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_dynamic_new_master_is_auto_loaded(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            with mock.patch.object(cli, "MASTERS_DIR", tmp / "masters"):
+                cli.cmd_new_master(argparse.Namespace(
+                    id="sci-essay", pen_name="观星客", school="博物随笔",
+                    genre="博物", tagline="仰观星斗俯察草木", craft="实测记录，不编造数据", force=False
+                ))
+                specs = cli.load_masters_spec()
+            self.assertIn("sci-essay", specs)
+            self.assertEqual(specs["sci-essay"]["pen_name"], "观星客")
+            self.assertEqual(specs["sci-essay"]["genre"], "博物")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_frontend_and_workflow_hygiene(self) -> None:
+        html = (ROOT / "public" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("guestPass", html)
+        self.assertIn("log.slice(0, 30)", html)
+        self.assertNotIn("log.slice(-30)", html)
+        self.assertIn("${esc(mgNotice)}", html)
+        self.assertIn("const isDynamicHost = !DATA;", html)
+        self.assertIn("clearInterval(pollTimer)", html)
+        self.assertIn("w.last_updated ||", html)
+
+        wf = (ROOT / ".github" / "workflows" / "auto-publish.yml").read_text(encoding="utf-8")
+        self.assertNotIn("-X theirs", wf)
+        self.assertIn("git stash push --include-untracked", wf)
+
+
+if __name__ == "__main__":
+    unittest.main()

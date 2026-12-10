@@ -6,6 +6,13 @@
 
 ## 一、版本迭代日志
 
+### [v3.31 · 2026-12-10] 深度体检与核心缺陷修复（体积降 77% · 消除空转提交 · 全链路加固）
+- **续写日志排序修复**：`cloud_write_log.json` 为最新在前，`bookhouse_cli.py` 由 `full_log[-300:]` 改为 `full_log[:300]`，书屋管理前台由 `log.slice(-30).reverse()` 改为 `log.slice(0, 30)`，避免超过 30 条后最新记录消失。
+- **痛点标签前后端对齐**：`bookhouse_cli.py` 抽取 `PAIN_TAGS`，完整覆盖前台 `FB_TAGS` 负面标签（`节奏略缓`、`细节稍悬`、`说教感重`）与旧版词库，反馈进化不再漏记痛点与耻辱录。
+- **首屏减重 77% 与分享卡片修复**：`build-static` 默认将门面图独立输出至 `dist/assets/wenjun_storefront.jpg`，不再重复 3 次内嵌 base64（`dist/index.html` 从 1.75 MB 降至 ~400 KB）；`<meta property="og:image">` 指向绝对 HTTPS 地址以修复微信/飞书分享封面；新增 `--single-file` 选项支持单次 JS 内嵌离线传阅。
+- **并发发布防覆盖 & 消除空转提交**：`auto-publish.yml` 改为先暂存云端新章节并基于最新 `origin/main` 重建推送（去掉 `-X theirs` 覆盖风险）；`evolve`、`sync-docs`、`build-static` 均实现内容幂等（章节时间改用发布日志而非 CI checkout `mtime`），无实质改动时不再产生时间戳空提交。
+- **时区、轮询与扩展性加固**：统一 `bookhouse_cli.py` 与 `server.py` 使用北京时间（UTC+8）；书屋管理「最近更新」改用 `last_updated`；静态站停止 30 秒 `/api/bookhouse` 404 轮询；章节改按整数排序防百章错位，并支持自动加载 `new-master` 新建大师；修复 `mgNotice` 转义、`server.py` 并发写锁，清理未使用的 `guestPass` 哈希，同步刷新 `HANDOFF.md` 与 `PROJECT_HANDBOOK.md`。
+
 ### [v3.30 · 2026-12-10] 早晚续写优先《北坡的灯》《等车的人》
 - 馆长要求：没有新增作品时，早晚两次续写先写《北坡的灯》和《等车的人》。
 - 新增 `write_priority.json`：列出优先作品编号（目前 W-001、W-008），改编号即可调整，留空恢复轮流。书屋管理页面保存时不会覆盖这个文件。

@@ -579,7 +579,6 @@
   <script>
     /* __EMBEDDED_DATA__ */
     const AUTH_HASHES = {
-      guestPass: "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
       adminUser: "73d1b1b1bc1dabfb97f216d897b7968e44b06457920f00f2dc6c1ed3be25ad4c",
       adminPass: "6df8f5efcd20b43db013d7f8945e9c03f11b245177a021b90012010dbe80b6e6",
     };
@@ -1254,7 +1253,7 @@
               <select class="sort-select mg-mini" data-mg="genre" data-id="${esc(id)}" title="书架分类">${genreOpts}</select><br>
               <select class="sort-select mg-mini" style="margin-top:4px;" data-mg="collection" data-id="${esc(id)}" title="合集流派">${colOpts}</select>
             </td>
-            <td class="mg-sub" style="white-space:nowrap;">${w.chapters.length} 章 / ${(w.total_words || 0).toLocaleString()} 字<br>最近 ${esc(last ? last.updated : "-")}</td>
+            <td class="mg-sub" style="white-space:nowrap;">${w.chapters.length} 章 / ${(w.total_words || 0).toLocaleString()} 字<br>最近 ${esc(w.last_updated || (last ? last.updated : "-"))}</td>
             <td style="text-align:center;">${todayOf(w)}</td>
             <td class="mg-keep">${(() => {
               const on = mgCur.featured.includes(id);
@@ -1270,7 +1269,7 @@
           </tr>`;
       }).join("");
 
-      const logRows = log.slice(-30).reverse().map(e => {
+      const logRows = log.slice(0, 30).map(e => {
         const w = all.find(x => dirName(x) === e.work || x.id === e.work);
         const ok = e.result === "published";
         return `<div><span style="color:${ok ? "var(--good)" : "#B8442B"};font-weight:700;">${ok ? "已发布" : "被拦截"}</span>
@@ -1341,7 +1340,7 @@
         </div>
 
         <div class="mg-bar">
-          <span>${dirty ? `<span class="mg-dirty">● 有未发布的改动</span>（目前只在你这台设备上预览，读者看不到）` : `<span class="mg-sub">与线上一致</span>`}${mgNotice ? `<br><span style="color:var(--brand);">${mgNotice}</span>` : ""}</span>
+          <span>${dirty ? `<span class="mg-dirty">● 有未发布的改动</span>（目前只在你这台设备上预览，读者看不到）` : `<span class="mg-sub">与线上一致</span>`}${mgNotice ? `<br><span style="color:var(--brand);">${esc(mgNotice)}</span>` : ""}</span>
           <span style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn" data-mg="discard" ${dirty ? "" : "disabled"}>放弃改动</button>
             <button class="btn" data-mg="download">下载配置文件</button>
@@ -1429,7 +1428,7 @@
         }
         const byId = Object.fromEntries(DATA.allWorks.map(w => [w.id, w]));
         const weights = (DATA.weights && DATA.weights.masters) || {};
-        const lastUpd = w => (w.chapters.length ? w.chapters[w.chapters.length - 1].updated : "");
+        const lastUpd = w => w.last_updated || (w.chapters.length ? w.chapters[w.chapters.length - 1].updated : "");
         mgNotice = "";
         if (act === "up") moveTo(id, mgCur.order.indexOf(id) - 1);
         else if (act === "down") moveTo(id, mgCur.order.indexOf(id) + 1);
@@ -1875,6 +1874,12 @@
     }
 
     async function boot() {
+      if (window.__STOREFRONT_DATA_URI__) {
+        document.querySelectorAll('img[src="assets/wenjun_storefront.jpg"]').forEach(img => {
+          img.src = window.__STOREFRONT_DATA_URI__;
+        });
+      }
+      const isDynamicHost = !DATA;
       if (!DATA) {
         const res = await fetch("/api/bookhouse");
         DATA = await res.json();
@@ -1889,11 +1894,12 @@
       renderDocs("handbook");
       openFromHash();
 
-      // Live auto-refresh when running on server.py / dynamic host
-      if (location.protocol.startsWith("http")) {
-        setInterval(async () => {
+      // Live auto-refresh only when running on server.py / dynamic host (avoids 404 polling on static sites)
+      if (isDynamicHost && location.protocol.startsWith("http")) {
+        const pollTimer = setInterval(async () => {
           try {
             const res = await fetch("/api/bookhouse");
+            if (res.status === 404 || res.status === 405) { clearInterval(pollTimer); return; }
             if (!res.ok) return;
             const fresh = await res.json();
             if (fresh && fresh.updated_at && fresh.updated_at !== DATA.updated_at) {

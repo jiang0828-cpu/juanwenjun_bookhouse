@@ -151,12 +151,56 @@ MASTERS_SPEC = {
 }
 
 
+BJT = dt.timezone(dt.timedelta(hours=8))
+SITE_URL = "https://book.trialmatch.xin"
+PAIN_TAGS = frozenset({
+    "节奏略缓", "细节稍悬", "说教感重",
+    "节奏偏慢", "某处悬浮", "人物扁平", "说教感偏重", "缺乏共鸣",
+})
+
+
+def chapter_sort_key(path: Path) -> tuple[int, int, str]:
+    """Sort chapter files numerically (01.md < 10.md < 100.md), non-numeric stems after."""
+    m = re.match(r"^(\d+)", path.stem)
+    return (0, int(m.group(1)), path.stem) if m else (1, 0, path.stem)
+
+
 def now_str() -> str:
-    return dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    return dt.datetime.now(BJT).strftime("%Y-%m-%d %H:%M")
 
 
 def today_str() -> str:
-    return dt.datetime.now().strftime("%Y-%m-%d")
+    return dt.datetime.now(BJT).strftime("%Y-%m-%d")
+
+
+def load_masters_spec() -> dict[str, dict]:
+    """Return built-in masters plus any dynamically registered masters under masters/."""
+    specs: dict[str, dict] = {mid: dict(spec) for mid, spec in MASTERS_SPEC.items()}
+    if not MASTERS_DIR.exists():
+        return specs
+    for mdir in sorted(p for p in MASTERS_DIR.iterdir() if p.is_dir()):
+        mid = mdir.name
+        if mid in specs:
+            continue
+        soul_p = mdir / "MASTER_SOUL.md"
+        if not soul_p.exists():
+            continue
+        soul = soul_p.read_text(encoding="utf-8", errors="replace")
+        m_name = re.search(r"(?m)^#\s+(.+)$", soul)
+        m_pen = re.search(r"(?m)^-\s*\*\*笔名\*\*[:：]\s*(.+)$", soul)
+        m_genre = re.search(r"(?m)^-\s*\*\*主攻体裁\*\*[:：]\s*(.+)$", soul)
+        m_tag = re.search(r"(?m)^-\s*\*\*美学宣言\*\*[:：]\s*(.+)$", soul)
+        m_craft = re.search(r"(?ms)^##\s*我怎么写\s*\n+(.+?)(?:\n+##\s|\Z)", soul)
+        name = m_name.group(1).strip() if m_name else mid
+        pen_name = m_pen.group(1).strip() if m_pen else name.split("（", 1)[0].strip()
+        specs[mid] = {
+            "pen_name": pen_name,
+            "name": name,
+            "genre": m_genre.group(1).strip() if m_genre else "综合",
+            "tagline": m_tag.group(1).strip() if m_tag else "",
+            "craft": m_craft.group(1).strip() if m_craft else "",
+        }
+    return specs
 
 
 def count_cjk(text: str) -> int:
@@ -233,8 +277,9 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
 
 def load_all_data() -> dict:
+    specs = load_masters_spec()
     masters = []
-    for mid, spec in MASTERS_SPEC.items():
+    for mid, spec in specs.items():
         mdir = MASTERS_DIR / mid
         masters.append({
             "id": mid,
@@ -249,6 +294,25 @@ def load_all_data() -> dict:
             "pleasure_map": (mdir / "pleasure_map.md").read_text(encoding="utf-8") if (mdir / "pleasure_map.md").exists() else "",
         })
 
+    try:
+        full_log = json.loads(WRITE_LOG_FILE.read_text(encoding="utf-8"))
+        full_log = full_log if isinstance(full_log, list) else []
+    except (OSError, ValueError):
+        full_log = []
+    # 建一份 (work_id, chapter_num) -> 北京时间发布戳 索引，避免章节时间随 CI checkout mtime 漂移
+    ch_stamps: dict[tuple[str, int], str] = {}
+    for e in full_log:
+        if not isinstance(e, dict) or e.get("result") != "published":
+            continue
+        wid = str(e.get("work", "")).split("_", 1)[0]
+        try:
+            ch_no = int(e.get("chapter"))
+        except (TypeError, ValueError):
+            continue
+        stamp = f"{e.get('date', '')} {e.get('time', '00:00')}".strip()
+        if stamp and stamp > ch_stamps.get((wid, ch_no), ""):
+            ch_stamps[(wid, ch_no)] = stamp
+
     works = []
     if WORKS_DIR.exists():
         for wdir in sorted(p for p in WORKS_DIR.iterdir() if p.is_dir()):
@@ -256,19 +320,23 @@ def load_all_data() -> dict:
             if not meta_p.exists():
                 continue
             meta = json.loads(meta_p.read_text(encoding="utf-8"))
+            wid = str(meta.get("id", ""))
+            fallback_upd = str(meta.get("updated_at") or meta.get("published_at") or "")
             chapters = []
             ch_dir = wdir / "chapters"
             if ch_dir.exists():
-                for cf in sorted(ch_dir.glob("*.md")):
+                for cf in sorted(ch_dir.glob("*.md"), key=chapter_sort_key):
                     raw = cf.read_text(encoding="utf-8", errors="replace")
                     m_title = re.search(r"(?m)^#\s+(.+)$", raw)
                     ch_title = m_title.group(1).strip() if m_title else cf.stem
                     body = re.sub(r"(?m)^#\s+.+\n*", "", raw, count=1).strip()
+                    m_num = re.match(r"^(\d+)", cf.stem)
+                    ch_upd = ch_stamps.get((wid, int(m_num.group(1))), "") if m_num else ""
                     chapters.append({
                         "id": cf.stem,
                         "title": ch_title,
                         "words": count_cjk(body),
-                        "updated": dt.datetime.fromtimestamp(cf.stat().st_mtime).strftime("%Y-%m-%d %H:%M"),
+                        "updated": ch_upd or fallback_upd,
                         "content": body,
                     })
             meta["chapters"] = chapters
@@ -286,12 +354,7 @@ def load_all_data() -> dict:
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
     curation = load_curation()
     works = apply_curation(works, curation)
-    try:
-        full_log = json.loads(WRITE_LOG_FILE.read_text(encoding="utf-8"))
-        full_log = full_log if isinstance(full_log, list) else []
-    except (OSError, ValueError):
-        full_log = []
-    write_log = full_log[-300:]
+    write_log = full_log[:300]
     set_last_updated(works, full_log)
 
     return {
@@ -314,9 +377,10 @@ def evolve_from_feedback() -> dict:
     data = load_all_data()
     feedback = data["feedback"]
     works_by_id = {w["id"]: w for w in data["works"]}
+    specs = load_masters_spec()
 
     # Track per-master ratings
-    ratings_by_master: dict[str, list[int]] = {mid: [] for mid in MASTERS_SPEC}
+    ratings_by_master: dict[str, list[int]] = {mid: [] for mid in specs}
     evolved_count = 0
 
     for item in feedback:
@@ -336,10 +400,9 @@ def evolve_from_feedback() -> dict:
         comment = (item.get("comment") or "").strip()
         reader = item.get("reader") or "读者"
         mdir = MASTERS_DIR / mid
-        pain_tags = {"节奏偏慢", "某处悬浮", "人物扁平", "说教感偏重", "缺乏共鸣"}
 
         if mdir.is_dir():
-            if rating <= 6 or any(t in pain_tags for t in tags):
+            if rating <= 6 or any(t in PAIN_TAGS for t in tags):
                 with (mdir / "pain_map.md").open("a", encoding="utf-8") as f:
                     f.write(f"- [{today_str()} · 《{w['title']}》 · {reader} {rating}/10] {'、'.join(tags)}｜{comment}\n")
                 with (mdir / "SHAME_LOG.md").open("a", encoding="utf-8") as f:
@@ -351,23 +414,31 @@ def evolve_from_feedback() -> dict:
         item["processed"] = True
         evolved_count += 1
 
-    FEEDBACK_FILE.write_text(json.dumps(feedback, ensure_ascii=False, indent=2), encoding="utf-8")
+    if evolved_count > 0 or not FEEDBACK_FILE.exists():
+        FEEDBACK_FILE.write_text(json.dumps(feedback, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Update platform recommendation weights
-    weights = data["weights"] or {"masters": {}}
-    weights["updated_at"] = now_str()
-    for mid in MASTERS_SPEC:
+    # Update platform recommendation weights (only touch file when weights or feedback actually change)
+    prev_weights = data["weights"] if isinstance(data["weights"], dict) else {}
+    prev_masters = prev_weights.get("masters") if isinstance(prev_weights.get("masters"), dict) else {}
+    new_masters = {}
+    for mid in specs:
         rs = ratings_by_master[mid]
-        avg = round(sum(rs) / len(rs), 2) if rs else weights["masters"].get(mid, {}).get("avg_rating", 8.8)
+        avg = round(sum(rs) / len(rs), 2) if rs else prev_masters.get(mid, {}).get("avg_rating", 8.8)
         # Weight rises when avg >= 8.5, drops when avg < 7.5
         w_val = round(max(0.5, min(2.0, 1.0 + (avg - 8.0) * 0.2)), 2)
-        weights["masters"][mid] = {
+        new_masters[mid] = {
             "weight": w_val,
             "avg_rating": avg,
             "feedback_count": len(rs),
             "status": "boosted" if w_val >= 1.2 else ("watch" if w_val < 0.85 else "active"),
         }
-    WEIGHTS_FILE.write_text(json.dumps(weights, ensure_ascii=False, indent=2), encoding="utf-8")
+    weights = dict(prev_weights)
+    weights["masters"] = new_masters
+    if evolved_count > 0 or not WEIGHTS_FILE.exists() or new_masters != prev_masters:
+        weights["updated_at"] = now_str()
+        WEIGHTS_FILE.write_text(json.dumps(weights, ensure_ascii=False, indent=2), encoding="utf-8")
+    else:
+        weights.setdefault("updated_at", now_str())
     return {"processed_feedback": evolved_count, "weights": weights}
 
 
@@ -409,6 +480,25 @@ def strip_auth_hashes(html: str) -> str:
     return re.sub(r"const AUTH_HASHES = \{[\s\S]*?\};", _blank, html, count=1)
 
 
+def _sync_assets(src_dir: Path, dst_dir: Path) -> None:
+    """Copy static assets (e.g. storefront cover) into dist/assets/ without rewriting unchanged files."""
+    if not src_dir.is_dir():
+        return
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    for src in sorted(src_dir.rglob("*")):
+        if not src.is_file():
+            continue
+        dst = dst_dir / src.relative_to(src_dir)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        raw = src.read_bytes()
+        if not dst.exists() or dst.read_bytes() != raw:
+            dst.write_bytes(raw)
+
+
+def _strip_updated_at(d: dict) -> dict:
+    return {k: v for k, v in d.items() if k != "updated_at"}
+
+
 def cmd_build_static(_args: argparse.Namespace) -> int:
     import base64
     import shutil
@@ -417,6 +507,7 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     safe = bool(getattr(_args, "safe", False))
+    single_file = bool(getattr(_args, "single_file", False))
     # 每次构建都把迭代日志的版本时间线同步进手册，保证「书屋手记」与改动一致
     hb_path, cl_path = ROOT / "PROJECT_HANDBOOK.md", ROOT / "CHANGELOG.md"
     if hb_path.exists() and cl_path.exists():
@@ -427,9 +518,24 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
     data = load_all_data()
     if safe:
         data = public_data(data)
-    data_tmp = DIST_DIR / ".data.json.tmp"
-    data_tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    data_tmp.replace(DIST_DIR / "data.json")
+
+    # 若内容数据未变化，复用旧 updated_at，避免空转重建污染 Git 历史
+    data_file = DIST_DIR / "data.json"
+    if data_file.exists():
+        try:
+            prev_data = json.loads(data_file.read_text(encoding="utf-8"))
+            if isinstance(prev_data, dict) and _strip_updated_at(prev_data) == _strip_updated_at(data) and prev_data.get("updated_at"):
+                data["updated_at"] = prev_data["updated_at"]
+        except (OSError, ValueError):
+            pass
+
+    data_text = json.dumps(data, ensure_ascii=False, indent=2)
+    if not data_file.exists() or data_file.read_text(encoding="utf-8") != data_text:
+        data_tmp = DIST_DIR / ".data.json.tmp"
+        data_tmp.write_text(data_text, encoding="utf-8")
+        data_tmp.replace(data_file)
+
+    _sync_assets(PUBLIC_DIR / "assets", DIST_DIR / "assets")
 
     tpl_path = PUBLIC_DIR / "index.html"
     if not tpl_path.exists():
@@ -437,14 +543,21 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
     html = tpl_path.read_text(encoding="utf-8")
     if safe:
         html = strip_auth_hashes(html)
+    # 社交分享 og:image 必须为绝对 HTTPS 地址（微信/飞书不支持 data: base64）
+    html = html.replace(
+        '<meta property="og:image" content="assets/wenjun_storefront.jpg" />',
+        f'<meta property="og:image" content="{SITE_URL}/assets/wenjun_storefront.jpg" />',
+    )
+    embedded_js = f"window.__BOOKHOUSE_DATA__ = {json.dumps(data, ensure_ascii=False)};"
+    if single_file:
+        img_path = PUBLIC_DIR / "assets" / "wenjun_storefront.jpg"
+        if img_path.exists():
+            # 单文件离线分享模式：仅在 JS 中内嵌一次 base64，供页面所有门面图复用，绝不重复嵌入 3 次
+            b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+            embedded_js += f'\n    window.__STOREFRONT_DATA_URI__ = "data:image/jpeg;base64,{b64}";'
     marker = "/* __EMBEDDED_DATA__ */"
     if marker in html:
-        html = html.replace(marker, f"window.__BOOKHOUSE_DATA__ = {json.dumps(data, ensure_ascii=False)};")
-
-    img_path = PUBLIC_DIR / "assets" / "wenjun_storefront.jpg"
-    if img_path.exists():
-        b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
-        html = html.replace("assets/wenjun_storefront.jpg", f"data:image/jpeg;base64,{b64}")
+        html = html.replace(marker, embedded_js)
 
     # Safety gate: check JS syntax before atomic replace
     m = re.search(r"<script>([\s\S]*?)</script>", html)
@@ -459,10 +572,12 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
         finally:
             js_tmp.unlink(missing_ok=True)
 
-    html_tmp = DIST_DIR / ".index.html.tmp"
-    html_tmp.write_text(html, encoding="utf-8")
-    html_tmp.replace(DIST_DIR / "index.html")
-    print(f"Built static platform: {DIST_DIR / 'index.html'} ({len(data['works'])} works, {len(data['issues'])} issues)")
+    html_file = DIST_DIR / "index.html"
+    if not html_file.exists() or html_file.read_text(encoding="utf-8") != html:
+        html_tmp = DIST_DIR / ".index.html.tmp"
+        html_tmp.write_text(html, encoding="utf-8")
+        html_tmp.replace(html_file)
+    print(f"Built static platform: {html_file} ({len(data['works'])} works, {len(data['issues'])} issues)")
     return 0
 
 
@@ -537,13 +652,16 @@ def cmd_sync_docs(args: argparse.Namespace) -> int:
     lines.append("<!-- AUTO_SYNC_END -->")
     block = "\n".join(lines)
 
-    text = hb_path.read_text(encoding="utf-8")
+    orig_text = hb_path.read_text(encoding="utf-8")
+    text = orig_text
     if "<!-- AUTO_SYNC_START -->" in text and "<!-- AUTO_SYNC_END -->" in text:
-        text = re.sub(r"<!-- AUTO_SYNC_START -->[\s\S]*?<!-- AUTO_SYNC_END -->", block, text, count=1)
+        existing_m = re.search(r"<!-- AUTO_SYNC_START -->[\s\S]*?<!-- AUTO_SYNC_END -->", text)
+        norm = lambda s: re.sub(r"自动同步于 `[^`]+`", "自动同步于 `TS`", s)
+        if not existing_m or norm(existing_m.group(0)) != norm(block):
+            text = re.sub(r"<!-- AUTO_SYNC_START -->[\s\S]*?<!-- AUTO_SYNC_END -->", lambda _: block, text, count=1)
     else:
         text = text.rstrip() + "\n\n" + block + "\n"
     text = sync_timeline(text, data.get("changelog", ""))
-    hb_path.write_text(text, encoding="utf-8")
 
     if getattr(args, "note", None):
         stats = f"（当前馆藏 {len(data['works'])} 部 / {total_words:,} 字）"
@@ -558,7 +676,9 @@ def cmd_sync_docs(args: argparse.Namespace) -> int:
                 text,
                 count=1,
             )
-            hb_path.write_text(text, encoding="utf-8")
+
+    if text != orig_text:
+        hb_path.write_text(text, encoding="utf-8")
 
     print(f"Synchronized PROJECT_HANDBOOK.md ({len(data['works'])} works, {total_words:,} words).")
     return 0
@@ -571,7 +691,7 @@ def cmd_auto_cycle(args: argparse.Namespace) -> int:
     for w in data["works"]:
         wdir = next((p for p in WORKS_DIR.iterdir() if p.is_dir() and (p / "meta.json").exists() and json.loads((p / "meta.json").read_text(encoding="utf-8")).get("id") == w["id"]), None)
         if wdir and (wdir / "chapters").exists():
-            for cf in sorted((wdir / "chapters").glob("*.md")):
+            for cf in sorted((wdir / "chapters").glob("*.md"), key=chapter_sort_key):
                 res = scan_text(cf.read_text(encoding="utf-8", errors="replace"))
                 if res["tells_per_1k"] > 2.5:
                     print(f"[WARN] {w['title']} {cf.name} AI腔偏高: {res['tells_per_1k']}/千字")
@@ -632,6 +752,7 @@ def main() -> int:
     sub.add_parser("evolve").set_defaults(func=cmd_evolve)
     p_build = sub.add_parser("build-static")
     p_build.add_argument("--safe", action="store_true", help="Strip internal data and admin login hashes from the public build")
+    p_build.add_argument("--single-file", action="store_true", help="Inline storefront image once in JS for standalone offline sharing")
     p_build.set_defaults(func=cmd_build_static)
     p_nm = sub.add_parser("new-master", help="Register a new master/writer with a mandatory pen name")
     p_nm.add_argument("--id", required=True)

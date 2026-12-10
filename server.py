@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import mimetypes
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -13,6 +13,7 @@ import bookhouse_cli as cli
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC_DIR = ROOT / "public"
+WRITE_LOCK = threading.Lock()
 
 
 class BookhouseHandler(BaseHTTPRequestHandler):
@@ -49,16 +50,24 @@ class BookhouseHandler(BaseHTTPRequestHandler):
         if not self.path.startswith("/api/feedback"):
             self.send_json({"error": "Not found"}, status=404)
             return
-        length = int(self.headers.get("Content-Length", "0"))
-        payload = json.loads(self.rfile.read(min(length, 65536)).decode("utf-8"))
-        fb = json.loads(cli.FEEDBACK_FILE.read_text(encoding="utf-8")) if cli.FEEDBACK_FILE.exists() else []
-        payload["processed"] = False
-        payload.setdefault("time", dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
-        fb.insert(0, payload)
-        cli.FEEDBACK_FILE.write_text(json.dumps(fb, ensure_ascii=False, indent=2), encoding="utf-8")
-        evo = cli.evolve_from_feedback()
-        cli.cmd_sync_docs(argparse.Namespace(note=""))
-        cli.cmd_build_static(argparse.Namespace())
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            payload = json.loads(self.rfile.read(min(max(length, 0), 65536)).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            self.send_json({"error": "Invalid JSON"}, status=400)
+            return
+        if not isinstance(payload, dict):
+            self.send_json({"error": "Expected JSON object"}, status=400)
+            return
+        with WRITE_LOCK:
+            fb = json.loads(cli.FEEDBACK_FILE.read_text(encoding="utf-8")) if cli.FEEDBACK_FILE.exists() else []
+            payload["processed"] = False
+            payload.setdefault("time", cli.now_str())
+            fb.insert(0, payload)
+            cli.FEEDBACK_FILE.write_text(json.dumps(fb, ensure_ascii=False, indent=2), encoding="utf-8")
+            evo = cli.evolve_from_feedback()
+            cli.cmd_sync_docs(argparse.Namespace(note=""))
+            cli.cmd_build_static(argparse.Namespace())
         self.send_json({"ok": True, "evolution": evo})
 
 
