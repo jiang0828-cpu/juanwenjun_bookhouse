@@ -1,0 +1,82 @@
+name: Mirror to Gitee
+
+# 自动将本仓库所有分支（main / gh-pages）与标签镜像备份到 Gitee。
+# 触发时机：
+#   1. 人工推送 main 分支后立即同步；
+#   2. "Wenjun Bookhouse Auto Publish"（含每日 05:00/20:00 云端续写与 gh-pages 发布）完成后自动同步；
+#   3. 手动点击 Run workflow 随时触发（不消耗大模型额度）。
+#
+# 配置方法（GitHub 仓库 Settings -> Secrets and variables -> Actions）：
+#   - Secret (必填): GITEE_TOKEN（Gitee 私人令牌，勾选 projects 权限）
+#   - Variable (可选): GITEE_USER（默认 xinghancanlan2026）
+#   - Variable (可选): GITEE_REPO（默认 juanwenjun_bookhouse）
+
+on:
+  push:
+    branches: [ main ]
+  workflow_run:
+    workflows: ["Wenjun Bookhouse Auto Publish"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-gitee
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Mirror all branches and tags to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_USER: ${{ vars.GITEE_USER || 'xinghancanlan2026' }}
+          GITEE_REPO: ${{ vars.GITEE_REPO || 'juanwenjun_bookhouse' }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPO_URL: https://github.com/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+
+          if [ -z "${GITEE_TOKEN}" ]; then
+            echo "::notice::GITEE_TOKEN secret is not configured; skipping Gitee mirror sync."
+            exit 0
+          fi
+
+          MIRROR_DIR="$(mktemp -d)"
+          ASKPASS="$(mktemp)"
+          trap 'rm -rf "$MIRROR_DIR" "$ASKPASS"' EXIT
+
+          chmod 700 "$ASKPASS"
+          cat > "$ASKPASS" <<'EOF'
+          #!/usr/bin/env sh
+          case "$1" in
+            *Username*) printf '%s\n' "$GITEE_USER" ;;
+            *) printf '%s\n' "$GITEE_TOKEN" ;;
+          esac
+          EOF
+
+          echo "Cloning bare mirror from ${GITHUB_REPO_URL}..."
+          AUTH_B64="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 | tr -d '\n')"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+            clone --bare "${GITHUB_REPO_URL}" "${MIRROR_DIR}/repo.git"
+
+          TARGET_URL="https://gitee.com/${GITEE_USER}/${GITEE_REPO}.git"
+          echo "Syncing branches & tags to ${TARGET_URL}..."
+
+          for attempt in 1 2 3; do
+            if GIT_ASKPASS="$ASKPASS" GIT_TERMINAL_PROMPT=0 timeout 120 \
+              git -C "${MIRROR_DIR}/repo.git" push --force --prune "${TARGET_URL}" \
+              'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'; then
+              echo "Gitee mirror sync succeeded (attempt ${attempt}/3)."
+              exit 0
+            fi
+            echo "::warning::Gitee push failed (attempt ${attempt}/3); retrying in 10s..."
+            sleep 10
+          done
+
+          echo "::error::Gitee mirror sync failed after 3 attempts."
+          exit 1
