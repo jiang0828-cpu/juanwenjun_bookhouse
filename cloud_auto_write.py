@@ -11,10 +11,13 @@ Environment variables:
   LLM_MODEL         Optional (default: gpt-4o)
   LLM_FALLBACK_API_KEY / LLM_FALLBACK_BASE_URL / LLM_FALLBACK_MODEL
                     Optional backup provider, used only when the primary call fails
-  LLM_DAILY_LIMIT   Optional, max chapters published per Beijing-time day (default: 5)
-  LLM_MAX_ATTEMPTS  Optional, drafts tried per run when a draft is blocked (default: 2)
-  LLM_MIN_CHARS     Optional, min CJK chars of a chapter (default: 2500)
-  LLM_MAX_CHARS     Optional, max CJK chars of a chapter (default: 5000)
+  LLM_DAILY_LIMIT   Optional, max chapters published site-wide per Beijing-time day (default: 10)
+  LLM_WORK_DAILY_MAX Optional, max chapters per work per day (default: 2)
+  LLM_MAX_ATTEMPTS  Optional, drafts tried per work per run when a draft is blocked (default: 2)
+
+Each run updates every eligible work by one chapter: works with no chapter today first
+(so each work gets >= 1 per day), then by master weight, until the site-wide cap.
+Length limits come from GENRE_RULES (overridable per work via meta.json "auto_write").
   SENSITIVE_WORDS   Optional, extra blocked words separated by commas / newlines
                     (also read from sensitive_words.txt next to this script if present)
 """
@@ -178,38 +181,106 @@ def strip_fences(text: str) -> str:
     return t.strip()
 
 
-def next_serial_chapter(book_dir: Path, providers: list[dict], dry_run: bool = False) -> Path | None:
+# Default length (CJK chars) and prompt target per genre; a work's meta.json may override with
+# "auto_write": {"enabled": false} or {"min_chars": .., "max_chars": ..}.
+GENRE_RULES = {
+    "小说连载": (2500, 5000, "3000–3800"),
+    "短篇小说": (2000, 5000, "2500–3800"),
+    "散文随笔": (1000, 4000, "1500–2500"),
+    "历史特稿": (1000, 4000, "1500–2800"),
+    "社会学": (1000, 4000, "1500–2800"),
+    "诗词戏剧": (100, 4000, "诗词 3–5 首共 200–600 字；或独幕剧 1500–3000 字"),
+}
+DEFAULT_RULE = (1000, 5000, "1500–3500")
+
+
+def load_works() -> list[dict]:
+    """Load every work under works/ with its meta, chapter count and length rule."""
+    works = []
+    for meta_file in sorted((ROOT / "works").glob("*/meta.json")):
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        auto = meta.get("auto_write") or {}
+        if auto.get("enabled") is False:
+            continue
+        lo, hi, target = GENRE_RULES.get(meta.get("genre", ""), DEFAULT_RULE)
+        works.append({
+            "dir": meta_file.parent,
+            "name": meta_file.parent.name,
+            "meta": meta,
+            "min_chars": int(auto.get("min_chars", lo)),
+            "max_chars": int(auto.get("max_chars", hi)),
+            "target": target,
+        })
+    return works
+
+
+def master_weight(master_id: str) -> float:
+    try:
+        w = json.loads((ROOT / "platform_weights.json").read_text(encoding="utf-8"))
+        return float(w["masters"][master_id]["weight"])
+    except (OSError, KeyError, ValueError, TypeError):
+        return 1.0
+
+
+def plan_run(works: list[dict], log: list[dict], day: str, site_cap: int, work_max: int) -> list[dict]:
+    """Pick the works to update in this run: at most one chapter each.
+
+    Works with 0 chapters today come first (so every work gets >= 1 per day), then works
+    with 1; within a tier higher master weight first. Stops at the site-wide daily cap.
+    """
+    published = [e for e in log if e.get("date") == day and e.get("result") == "published"]
+    room = site_cap - len(published)
+    if room <= 0:
+        return []
+    count = {w["name"]: sum(1 for e in published if e.get("work") == w["name"]) for w in works}
+    eligible = [w for w in works if count[w["name"]] < work_max]
+    eligible.sort(key=lambda w: (count[w["name"]], -master_weight(w["meta"].get("master_id", "")), w["name"]))
+    return eligible[:room]
+
+
+def build_prompts(work: dict, next_num: int, last_tail: str) -> tuple[str, str]:
+    """System + user prompt for the next chapter / piece of a work, using its master's brain files."""
+    meta = work["meta"]
+    master_dir = ROOT / "masters" / meta.get("master_id", "")
+    read = lambda n, k: (master_dir / n).read_text(encoding="utf-8")[-k:] if (master_dir / n).exists() else ""
+    pen = meta.get("author_display") or "驻馆作家"
+    genre, title, coll = meta.get("genre", ""), meta.get("title", ""), meta.get("collection", "")
+    system_prompt = (
+        f"你是文隽书屋驻馆作家「{pen}」，以笔名创作。{read('MASTER_SOUL.md', 1200)}\n"
+        "严禁说教升华尾句、严禁‘不是…而是…’高频排比、严禁‘眸中闪过/五味杂陈’等AI腔；用具体时间、金额、物象与动作说话。"
+    )
+    if meta.get("status") == "serializing" or genre == "小说连载":
+        task = f"请继续创作长篇连载《{title}》第 {next_num} 章，紧接上一章情节推进。以 `# 第X章 章节名` 开头。"
+    else:
+        task = (f"请为《{title}》（{genre}·{coll}）写第 {next_num} 篇续作：沿用同一题材、气质与人物/主题脉络，"
+                f"可独立成篇、不重复前文。以 `# 第{next_num}篇 标题` 开头。")
+    user_prompt = (
+        f"{task}\n篇幅：{work['target']}（汉字）。只输出正文 Markdown，不要任何解释。\n\n"
+        f"【作品简介】\n{meta.get('summary', '')}\n\n"
+        f"【耻辱录（绝不可重犯）】\n{read('SHAME_LOG.md', 800)}\n\n"
+        f"【读者痛点与爽点】\n{read('pain_map.md', 600)}\n{read('pleasure_map.md', 600)}\n\n"
+        f"【上一篇/章结尾】\n{last_tail}\n"
+    )
+    return system_prompt, user_prompt
+
+
+def write_next_chapter(work: dict, providers: list[dict], dry_run: bool = False) -> Path | None:
+    """Generate, validate and save the next chapter of one work; returns the file or None if blocked."""
+    book_dir = work["dir"]
     ch_dir = book_dir / "chapters"
+    ch_dir.mkdir(exist_ok=True)
     existing = sorted(ch_dir.glob("*.md"))
     next_num = len(existing) + 1
     next_file = ch_dir / f"{next_num:02d}.md"
-    min_chars = env_int("LLM_MIN_CHARS", 2500)
-    max_chars = env_int("LLM_MAX_CHARS", 5000)
-
-    master_dir = ROOT / "masters" / "luyao-fiction"
-    soul = (master_dir / "MASTER_SOUL.md").read_text(encoding="utf-8")
-    shame = (master_dir / "SHAME_LOG.md").read_text(encoding="utf-8")
-    pain = (master_dir / "pain_map.md").read_text(encoding="utf-8")
-    pleasure = (master_dir / "pleasure_map.md").read_text(encoding="utf-8")
+    min_chars, max_chars = work["min_chars"], work["max_chars"]
+    master_dir = ROOT / "masters" / work["meta"].get("master_id", "")
+    title = work["meta"].get("title", book_dir.name)
     last_tail = existing[-1].read_text(encoding="utf-8")[-1600:] if existing else ""
-
-    system_prompt = (
-        "你是驻馆作家「原上石」，继承路遥现实主义内核（大时代与小人物命运咬合、金钱与劳动肌理、尊严与悲悯），"
-        "同时具备2026年当代读者的强节奏可读性。严禁说教升华尾句、严禁‘不是…而是…’高频排比、严禁‘眸中闪过/五味杂陈’等AI腔。"
-    )
-    user_prompt = (
-        f"请继续创作长篇连载《北坡的灯》第 {next_num} 章。\n"
-        f"字数要求：3000–3800 汉字，以 `# 第X章 章节名` 开头，正文分段清晰，包含具体时间、金额、物象细节与自然对话。\n"
-        f"只输出章节正文 Markdown，不要任何解释。\n\n"
-        f"【作家灵魂与铁律】\n{soul}\n\n"
-        f"【耻辱录（绝不可重犯）】\n{shame[-800:]}\n\n"
-        f"【读者痛点与爽点】\n{pain[-600:]}\n{pleasure[-600:]}\n\n"
-        f"【上一章结尾衔接】\n{last_tail}\n"
-    )
+    system_prompt, user_prompt = build_prompts(work, next_num, last_tail)
 
     if dry_run:
         chain = " -> ".join(f"{p['label']}:{p['model']}" for p in providers) or "(no provider configured)"
-        print(f"[DRY-RUN] Would generate {next_file.name} via {chain} (chars {min_chars}-{max_chars})")
+        print(f"[DRY-RUN] {book_dir.name}: would generate {next_file.name} via {chain} (chars {min_chars}-{max_chars})")
         return None
 
     attempts = env_int("LLM_MAX_ATTEMPTS", 2)
@@ -233,13 +304,14 @@ def next_serial_chapter(book_dir: Path, providers: list[dict], dry_run: bool = F
         if ok:
             next_file.write_text(draft + "\n", encoding="utf-8")
             append_log({**entry, "result": "published"})
-            print(f"Generated & passed checks ({scan['cjk_chars']} chars, AI tells={scan['tells_per_1k']}/1k, "
-                  f"attempt {attempt}/{attempts}): {next_file.name}")
+            print(f"{book_dir.name}: published {next_file.name} ({scan['cjk_chars']} chars, "
+                  f"AI tells={scan['tells_per_1k']}/1k, attempt {attempt}/{attempts})")
             return next_file
-        with (master_dir / "SHAME_LOG.md").open("a", encoding="utf-8") as f:
-            f.write(f"| {entry['date']} | 《北坡的灯》第{next_num}章草稿 | 云端生成被拦截：{reason} | 已拦截未发布，需强化具体细节重写 |\n")
+        if master_dir.is_dir():
+            with (master_dir / "SHAME_LOG.md").open("a", encoding="utf-8") as f:
+                f.write(f"| {entry['date']} | 《{title}》第{next_num}篇/章草稿 | 云端生成被拦截：{reason} | 已拦截未发布，需强化具体细节重写 |\n")
         append_log({**entry, "result": "blocked", "reason": reason})
-        print(f"[BLOCKED] attempt {attempt}/{attempts}: {reason}")
+        print(f"[BLOCKED] {book_dir.name} attempt {attempt}/{attempts}: {reason}")
     return None
 
 
@@ -280,20 +352,18 @@ def main(argv: list[str] | None = None) -> int:
         print("LLM_API_KEY / LLM_FALLBACK_API_KEY not set; skipping cloud draft (existing works remain untouched).")
         return 0
 
-    limit = env_int("LLM_DAILY_LIMIT", 5)
-    done = published_today(load_log(), today_bjt())
-    if done >= limit and not args.dry_run:
-        print(f"Daily limit reached ({done}/{limit}); skipping.")
-        return 0
-
-    book_dir = ROOT / "works" / "W-001_beipo-lights"
-    if not book_dir.is_dir():
-        print(f"Book dir missing: {book_dir.name}; skipping.")
-        return 0
-    try:
-        next_serial_chapter(book_dir, providers, dry_run=args.dry_run)
-    except Exception as e:  # network / API / parse errors must not break the build
-        print(f"[ERROR] cloud draft failed: {type(e).__name__}: {str(e)[:200]}")
+    site_cap = env_int("LLM_DAILY_LIMIT", 10)
+    work_max = env_int("LLM_WORK_DAILY_MAX", 2)
+    day = today_bjt()
+    log = load_log()
+    plan = plan_run(load_works(), log, day, site_cap, work_max)
+    print(f"Today {day}: {published_today(log, day)}/{site_cap} published site-wide; "
+          f"this run will update {len(plan)} work(s): {', '.join(w['name'] for w in plan) or '-'}")
+    for work in plan:
+        try:
+            write_next_chapter(work, providers, dry_run=args.dry_run)
+        except Exception as e:  # network / API / parse errors must not stop other works or the build
+            print(f"[ERROR] {work['name']}: cloud draft failed: {type(e).__name__}: {str(e)[:200]}")
     return 0
 
 

@@ -3,16 +3,22 @@ name: Wenjun Bookhouse Auto Publish
 on:
   schedule:
     - cron: "0 12,21 * * *"  # 每天北京时间 05:00 与 20:00 自动创作、进化并发布上线
-  workflow_dispatch:  # 手动运行可加更一章，计入每日 5 章上限
+  workflow_dispatch:  # 手动运行：按同样规则补写（每部作品每天最多 2 章，全站每天最多 10 章）
   push:
     branches: [ main ]
 
 permissions:
   contents: write
 
+# 同一时间只跑一个发布任务，避免两次运行互相覆盖提交
+concurrency:
+  group: auto-publish
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,9 +34,9 @@ jobs:
           LLM_FALLBACK_API_KEY: ${{ secrets.LLM_FALLBACK_API_KEY }}
           LLM_FALLBACK_BASE_URL: ${{ vars.LLM_FALLBACK_BASE_URL || secrets.LLM_FALLBACK_BASE_URL }}
           LLM_FALLBACK_MODEL: ${{ vars.LLM_FALLBACK_MODEL || secrets.LLM_FALLBACK_MODEL }}
-          LLM_DAILY_LIMIT: ${{ vars.LLM_DAILY_LIMIT || '5' }}  # 每天最多 5 章（定时早晚各 1 章，手动加更计入）
-          LLM_MIN_CHARS: ${{ vars.LLM_MIN_CHARS }}
-          LLM_MAX_CHARS: ${{ vars.LLM_MAX_CHARS }}
+          LLM_DAILY_LIMIT: ${{ vars.LLM_DAILY_LIMIT || '10' }}  # 全站每天最多 10 章
+          LLM_WORK_DAILY_MAX: ${{ vars.LLM_WORK_DAILY_MAX || '2' }}  # 每部作品每天最多 2 章
+          LLM_MAX_ATTEMPTS: ${{ vars.LLM_MAX_ATTEMPTS }}
           SENSITIVE_WORDS: ${{ secrets.SENSITIVE_WORDS }}
         run: python3 cloud_auto_write.py
       - name: Run daily evolution, scan & build static site
@@ -40,7 +46,14 @@ jobs:
           git config user.name "wenjun-bookhouse-bot"
           git config user.email "bot@wenjun-bookhouse.local"
           git add -A
-          git diff --cached --quiet || git commit -m "auto: scheduled chapter & evolution update" && git push || true
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "auto: scheduled chapter & evolution update"
+          # main 在运行期间若有新提交，先变基再推送，避免新章节丢失
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            sleep 5
+          done
+          echo "::error::push failed after 3 attempts"; exit 1
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:

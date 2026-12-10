@@ -1,4 +1,5 @@
-"""Tests for cloud_auto_write.py: validation, daily limit, error handling (no real API calls)."""
+"""Tests for cloud_auto_write.py: scheduling, validation, fallback, error handling (no real API calls)."""
+import json
 import os
 import shutil
 import sys
@@ -11,32 +12,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import cloud_auto_write as cw  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-GOOD = "# 第五章 冷库的账\n\n" + "周明远把三百块钱塞进信封，骑车去了冷库。\n" * 160
+GOOD = "# 第五章 冷库的账\n\n" + "周明远把三百块钱塞进信封，骑车去了冷库。\n" * 160  # ~2900 CJK chars
+SHORT = "# 第五章\n\n太短。"
 CLEAN_ENV = {k: "" for k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_FALLBACK_API_KEY", "LLM_FALLBACK_BASE_URL",
-                              "LLM_FALLBACK_MODEL", "LLM_DAILY_LIMIT", "LLM_MIN_CHARS", "LLM_MAX_CHARS", "SENSITIVE_WORDS")}
+                              "LLM_FALLBACK_MODEL", "LLM_DAILY_LIMIT", "LLM_WORK_DAILY_MAX", "LLM_MAX_ATTEMPTS",
+                              "SENSITIVE_WORDS")}
+KEY = {"LLM_API_KEY": "test-key"}
 
 
 class SandboxCase(unittest.TestCase):
-    """Run against a temp copy of the master + book so the real repo is never touched."""
+    """Run against a temp copy of works/masters/weights so the real repo is never touched."""
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())
-        shutil.copytree(REPO / "masters" / "luyao-fiction", self.tmp / "masters" / "luyao-fiction")
-        self.book = self.tmp / "works" / "W-001_beipo-lights"
-        shutil.copytree(REPO / "works" / "W-001_beipo-lights", self.book)
+        shutil.copytree(REPO / "masters", self.tmp / "masters")
+        shutil.copytree(REPO / "works", self.tmp / "works")
+        shutil.copy(REPO / "platform_weights.json", self.tmp / "platform_weights.json")
         self.p_root = mock.patch.object(cw, "ROOT", self.tmp)
         self.p_root.start()
         self.p_env = mock.patch.dict(os.environ, CLEAN_ENV)
         self.p_env.start()
-        self.base = self.chapters()
+        self.n_works = len(cw.load_works())
+        self.base = self.total()
 
     def tearDown(self) -> None:
         self.p_env.stop()
         self.p_root.stop()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def chapters(self) -> int:
-        return len(list((self.book / "chapters").glob("*.md")))
+    def total(self) -> int:
+        return len(list((self.tmp / "works").glob("*/chapters/*.md")))
+
+    def published(self) -> list[dict]:
+        return [e for e in cw.load_log() if e["result"] == "published"]
 
 
 class ValidateTest(unittest.TestCase):
@@ -45,7 +53,7 @@ class ValidateTest(unittest.TestCase):
         self.assertTrue(ok, reason)
 
     def test_too_short_blocked(self) -> None:
-        ok, reason, _ = cw.validate_draft("# 第五章\n\n太短了。", 2500, 5000, [])
+        ok, reason, _ = cw.validate_draft(SHORT, 2500, 5000, [])
         self.assertFalse(ok)
         self.assertIn("字数", reason)
 
@@ -63,63 +71,98 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(cw.strip_fences("```markdown\n# 标题\n正文\n```"), "# 标题\n正文")
 
 
+class ScheduleTest(SandboxCase):
+    def test_works_loaded_with_genre_rules(self) -> None:
+        works = {w["name"]: w for w in cw.load_works()}
+        self.assertGreaterEqual(len(works), 8)
+        self.assertEqual(works["W-001_beipo-lights"]["min_chars"], 2500)
+        self.assertLess(works["W-006_frost-night-poems"]["min_chars"], 500)  # poems may be short
+
+    def test_auto_write_disabled_excluded(self) -> None:
+        meta_file = self.tmp / "works" / "W-002_night-boat-ticket" / "meta.json"
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        meta["auto_write"] = {"enabled": False}
+        meta_file.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+        self.assertNotIn("W-002_night-boat-ticket", [w["name"] for w in cw.load_works()])
+
+    def test_plan_prioritises_works_without_chapter_today(self) -> None:
+        works = cw.load_works()
+        log = [{"date": "D", "result": "published", "work": "W-001_beipo-lights"}]
+        plan = cw.plan_run(works, log, "D", 10, 2)
+        self.assertEqual(len(plan), len(works))
+        self.assertEqual(plan[-1]["name"], "W-001_beipo-lights")  # already has one today -> last
+
+    def test_plan_respects_caps(self) -> None:
+        works = cw.load_works()
+        full = [{"date": "D", "result": "published", "work": w["name"]} for w in works for _ in range(2)]
+        self.assertEqual(cw.plan_run(works, full, "D", 99, 2), [])          # every work at 2
+        self.assertEqual(cw.plan_run(works, full[:10], "D", 10, 2), [])     # site cap reached
+        self.assertEqual(len(cw.plan_run(works, [], "D", 3, 2)), 3)          # cap limits one run
+
+
 class FlowTest(SandboxCase):
     def test_no_key_skips(self) -> None:
         self.assertEqual(cw.main([]), 0)
-        self.assertEqual(self.chapters(), self.base)
+        self.assertEqual(self.total(), self.base)
 
-    def test_publish_then_daily_limit(self) -> None:
-        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key", "LLM_DAILY_LIMIT": "1"}), \
-             mock.patch.object(cw, "call_llm", return_value=GOOD) as llm:
-            self.assertEqual(cw.main([]), 0)
-            self.assertEqual(self.chapters(), self.base + 1)
-            self.assertEqual(cw.load_log()[0]["result"], "published")
-            cw.main([])  # second run same day: limit 1 reached
-            self.assertEqual(self.chapters(), self.base + 1)
-            self.assertEqual(llm.call_count, 1)
+    def test_morning_evening_then_cap(self) -> None:
+        with mock.patch.dict(os.environ, KEY), mock.patch.object(cw, "call_llm", return_value=GOOD):
+            cw.main([])  # morning: one chapter for every work
+            self.assertEqual(self.total(), self.base + self.n_works)
+            cw.main([])  # evening: fill up to the site cap of 10
+            self.assertEqual(len(self.published()), 10)
+            cw.main([])  # cap reached: nothing more
+            self.assertEqual(len(self.published()), 10)
+        per_work = {}
+        for e in self.published():
+            per_work[e["work"]] = per_work.get(e["work"], 0) + 1
+        self.assertTrue(all(1 <= n <= 2 for n in per_work.values()))
+        self.assertEqual(len(per_work), self.n_works)
 
-    def test_default_daily_cap_is_five(self) -> None:
-        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
-             mock.patch.object(cw, "call_llm", return_value=GOOD) as llm:
-            for _ in range(7):
-                cw.main([])
-        self.assertEqual(self.chapters(), self.base + 5)
-        self.assertEqual(llm.call_count, 5)
-
-    def test_one_chapter_per_run(self) -> None:
-        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
+    def test_per_work_max_two(self) -> None:
+        with mock.patch.dict(os.environ, {**KEY, "LLM_DAILY_LIMIT": "99"}), \
              mock.patch.object(cw, "call_llm", return_value=GOOD):
-            cw.main([])
-        self.assertEqual(self.chapters(), self.base + 1)
+            for _ in range(4):
+                cw.main([])
+        self.assertEqual(len(self.published()), self.n_works * 2)
 
     def test_blocked_then_retry_publishes(self) -> None:
-        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
-             mock.patch.object(cw, "call_llm", side_effect=["# 第五章\n\n太短。", GOOD]):
+        with mock.patch.dict(os.environ, {**KEY, "LLM_DAILY_LIMIT": "1"}), \
+             mock.patch.object(cw, "call_llm", side_effect=[SHORT, GOOD]):
             cw.main([])
-        self.assertEqual(self.chapters(), self.base + 1)
         log = cw.load_log()
         self.assertEqual([e["result"] for e in log], ["published", "blocked"])
         self.assertEqual(log[0]["attempt"], 2)
 
     def test_blocked_draft_not_written(self) -> None:
-        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
-             mock.patch.object(cw, "call_llm", return_value="# 第五章\n\n太短。") as llm:
+        with mock.patch.dict(os.environ, {**KEY, "LLM_DAILY_LIMIT": "1"}), \
+             mock.patch.object(cw, "call_llm", return_value=SHORT) as llm:
             cw.main([])
-        self.assertEqual(self.chapters(), self.base)
+        self.assertEqual(self.total(), self.base)
         self.assertEqual(llm.call_count, 2)  # default 2 attempts
-        self.assertEqual(cw.load_log()[0]["result"], "blocked")
-        self.assertIn("云端生成被拦截", (self.tmp / "masters" / "luyao-fiction" / "SHAME_LOG.md").read_text(encoding="utf-8"))
+        work = cw.load_log()[0]["work"]
+        master = json.loads((self.tmp / "works" / work / "meta.json").read_text(encoding="utf-8"))["master_id"]
+        self.assertIn("云端生成被拦截", (self.tmp / "masters" / master / "SHAME_LOG.md").read_text(encoding="utf-8"))
 
-    def test_api_error_does_not_raise(self) -> None:
-        with mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key"}), \
-             mock.patch.object(cw, "call_llm", side_effect=OSError("network down")):
+    def test_one_work_error_does_not_stop_others(self) -> None:
+        def llm(prompt, *a, **k):
+            if "半瓶止咳糖浆" in prompt:
+                raise OSError("boom")
+            return GOOD
+        with mock.patch.dict(os.environ, KEY), mock.patch.object(cw, "call_llm", side_effect=llm):
             self.assertEqual(cw.main([]), 0)
-        self.assertEqual(self.chapters(), self.base)
+        self.assertEqual(self.total(), self.base + self.n_works - 1)
+
+    def test_dry_run_writes_nothing(self) -> None:
+        with mock.patch.dict(os.environ, KEY), mock.patch.object(cw, "call_llm") as llm:
+            cw.main(["--dry-run"])
+        self.assertEqual(self.total(), self.base)
+        llm.assert_not_called()
 
 
 FALLBACK_ENV = {"LLM_API_KEY": "primary-key", "LLM_BASE_URL": "https://primary.example", "LLM_MODEL": "m-primary",
                 "LLM_FALLBACK_API_KEY": "backup-key", "LLM_FALLBACK_BASE_URL": "https://backup.example",
-                "LLM_FALLBACK_MODEL": "m-backup"}
+                "LLM_FALLBACK_MODEL": "m-backup", "LLM_DAILY_LIMIT": "1"}
 
 
 def fake_llm(primary_ok: bool, backup_ok: bool):
@@ -136,7 +179,7 @@ class FallbackTest(SandboxCase):
         with mock.patch.dict(os.environ, FALLBACK_ENV), \
              mock.patch.object(cw, "call_llm", side_effect=fake_llm(False, True)):
             cw.main([])
-        self.assertEqual(self.chapters(), self.base + 1)
+        self.assertEqual(self.total(), self.base + 1)
         self.assertEqual(cw.load_log()[0]["model"], "m-backup")
 
     def test_primary_preferred(self) -> None:
@@ -150,7 +193,7 @@ class FallbackTest(SandboxCase):
         with mock.patch.dict(os.environ, FALLBACK_ENV), \
              mock.patch.object(cw, "call_llm", side_effect=fake_llm(False, False)):
             self.assertEqual(cw.main([]), 0)
-        self.assertEqual(self.chapters(), self.base)
+        self.assertEqual(self.total(), self.base)
 
     def test_fallback_only(self) -> None:
         env = {k: v for k, v in FALLBACK_ENV.items() if k.startswith("LLM_FALLBACK")}
@@ -174,7 +217,7 @@ class CheckTest(SandboxCase):
              mock.patch.object(cw, "call_llm", side_effect=fake_llm(True, False)):
             self.assertEqual(cw.main(["--check", "primary"]), 0)
             self.assertEqual(cw.main(["--check", "fallback"]), 1)
-        self.assertEqual(self.chapters(), self.base)
+        self.assertEqual(self.total(), self.base)
         self.assertEqual(cw.load_log(), [])
 
     def test_check_not_configured(self) -> None:

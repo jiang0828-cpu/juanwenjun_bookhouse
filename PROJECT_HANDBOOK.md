@@ -112,7 +112,7 @@ wenjun_bookhouse/
 
 ### 3. 每日定时更新
 - **云端（已生效）**：GitHub Actions 每日北京时间 05:00 / 20:00 运行 `auto-cycle`（进化结算 → 全量 scan → 同步本手册 → 构建）并发布。
-- **云端续写（已开启，每天至少 2 章、最多 5 章）**：只在定时运行和手动触发（Actions → Run workflow）时续写《北坡的灯》新章，普通推送不会续写。配置位置：仓库 Settings → Secrets and variables → Actions：
+- **云端续写（已开启：全部作品早晚更新，每部每天 1–2 章，全站每天最多 10 章）**：只在定时运行（北京时间 05:00 / 20:00）和手动触发（Actions → Run workflow）时续写，普通推送不会续写。每次运行给每部可更新的作品各写 1 章/篇：当天还没更新的作品优先（保证每部至少 1 章），其次按作家权重，直到全站上限。连载按「第 X 章」续写；短篇、散文、特稿、诗词戏剧按「第 X 篇」写同一系列的续作。篇幅按体裁：小说连载 2500–5000 字、短篇 2000–5000、散文/历史/社会学 1000–4000、诗词戏剧 100–4000；单部作品可在 `meta.json` 中用 `"auto_write": {"enabled": false}` 停更，或用 `min_chars` / `max_chars` 自定义。配置位置：仓库 Settings → Secrets and variables → Actions：
 
   | 类型 | 名称 | 说明 |
   | :--- | :--- | :--- |
@@ -122,8 +122,9 @@ wenjun_bookhouse/
   | Variable | `LLM_MODEL` | 模型名，如 `qwen-plus` |
   | Secret | `LLM_FALLBACK_API_KEY` | 可选，备用接口密钥（须能被 GitHub 海外服务器公网访问）；主接口调用失败时自动切换。接口地址如不宜公开，`LLM_FALLBACK_BASE_URL` 也可放 Secrets |
   | Variable | `LLM_FALLBACK_BASE_URL` / `LLM_FALLBACK_MODEL` | 备用接口地址与模型名 |
-  | Variable | `LLM_DAILY_LIMIT` | 每天最多发布章数，默认 5。定时早晚各 1 章 = 每天至少 2 章；手动 Run workflow 每次加更 1 章，计入上限 |
-  | Variable | `LLM_MAX_ATTEMPTS` | 草稿被拦截时本次最多重写几次，默认 2 |
+  | Variable | `LLM_DAILY_LIMIT` | 全站每天最多发布章数，默认 10 |
+  | Variable | `LLM_WORK_DAILY_MAX` | 每部作品每天最多章数，默认 2 |
+  | Variable | `LLM_MAX_ATTEMPTS` | 单部作品草稿被拦截时本次最多重写几次，默认 2 |
   | Variable | `LLM_MIN_CHARS` / `LLM_MAX_CHARS` | 章节字数范围，默认 2500 / 5000 |
 
   发布前校验：章节标题、字数范围、AI 腔（> 1.5/千字自动重写一次，> 2.5/千字拦截）、敏感词。被拦截的草稿不发布并记入耻辱录；每次结果记录在 `cloud_write_log.json`；接口出错只记日志，不影响当次构建与发布。
