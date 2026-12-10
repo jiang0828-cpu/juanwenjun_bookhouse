@@ -44,7 +44,7 @@ server {
     location / { try_files \$uri \$uri/ /index.html; }
     location = /index.html { add_header Cache-Control "no-cache"; }
     location /api/ { return 404; }
-    gzip on; gzip_types text/html application/json;
+    gzip on; gzip_types application/json;  # text/html 默认已压缩
 }
 EOF
 if ! nginx -t; then
