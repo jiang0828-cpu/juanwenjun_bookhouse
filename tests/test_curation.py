@@ -44,10 +44,39 @@ class ApplyCurationTest(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         try:
             (tmp / "c.json").write_text("{not json", encoding="utf-8")
-            self.assertEqual(cli.load_curation(tmp / "c.json"), {"featured": "", "order": [], "works": {}})
+            self.assertEqual(cli.load_curation(tmp / "c.json"), {"featured": "", "order": [], "works": {}, "shelves": []})
             self.assertEqual(cli.load_curation(tmp / "missing.json")["works"], {})
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_genre_collection_override(self) -> None:
+        ws = [{"id": "A", "genre": "社会学", "collection": "田野切片"}, {"id": "B", "genre": "散文随笔", "collection": "灯下随笔"}]
+        cur = {"works": {"A": {"genre": "科普", "collection": "生活科学"}, "B": {"genre": "  ", "collection": ""}}}
+        out = {w["id"]: w for w in cli.apply_curation(ws, cur)}
+        self.assertEqual((out["A"]["genre"], out["A"]["collection"]), ("科普", "生活科学"))
+        self.assertEqual((out["B"]["genre"], out["B"]["collection"]), ("散文随笔", ""))  # blank genre ignored
+
+    def test_shelves_cleaned(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "c.json").write_text(json.dumps({"shelves": [
+                {"name": " 科普 ", "collections": ["生活科学", "", 3]}, {"name": ""}, "bad"]}, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(cli.load_curation(tmp / "c.json")["shelves"], [{"name": "科普", "collections": ["生活科学"]}])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_bom_file_accepted(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "c.json").write_text('{"featured": "A"}', encoding="utf-8-sig")
+            self.assertEqual(cli.load_curation(tmp / "c.json")["featured"], "A")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_repo_curation_valid(self) -> None:
+        cur = cli.load_curation(REPO / "curation.json")
+        self.assertGreaterEqual(len(cur["shelves"]), 6)
+        self.assertTrue(cur["featured"])
 
     def test_public_data_drops_unlisted_and_logs(self) -> None:
         data = {"masters": [], "works": [{"id": "A", "listed": True}, {"id": "B", "listed": False}],

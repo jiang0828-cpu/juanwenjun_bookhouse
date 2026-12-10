@@ -571,8 +571,9 @@
     let authMode = "guest";
     let currentRole = null;
 
-    const GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "历史特稿", "社会学", "诗词戏剧"];
-    const GENRE_COLLECTIONS = {
+    // 默认书架分类与合集；书屋管理（curation.json 的 shelves）可增删改，加载时覆盖
+    let GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "历史特稿", "社会学", "诗词戏剧"];
+    let GENRE_COLLECTIONS = {
       "小说连载": ["现实主义", "浪漫主义", "乡土纪实"],
       "短篇小说": ["折痕集", "春水集", "器物志"],
       "散文随笔": ["灯下随笔", "山河手记"],
@@ -588,6 +589,8 @@
       "社会学":   { color: "#354B54", bg: "linear-gradient(135deg, #212E34 0%, #334A54 100%)", code: "田野" },
       "诗词戏剧": { color: "#6B3A45", bg: "linear-gradient(135deg, #311D22 0%, #542E38 100%)", code: "诗剧" },
     };
+    const DEFAULT_SHELVES = GENRES.slice(1).map(name => ({ name, collections: (GENRE_COLLECTIONS[name] || []).slice() }));
+    const SHELF_PALETTE = ["#8F4324", "#A85D2C", "#3C544E", "#8C6239", "#354B54", "#6B3A45", "#5E6B3A", "#7A4A6B", "#3F5A7A"];
     const FB_TAGS = ["开篇入戏", "烟火气足", "人物立住了", "耐人寻味", "节奏略缓", "细节稍悬", "说教感重", "意犹未尽"];
 
     let DATA = window.__BOOKHOUSE_DATA__ || null;
@@ -1032,13 +1035,40 @@
       const c = cur && typeof cur === "object" ? cur : {};
       const order = (Array.isArray(c.order) ? c.order : []).filter(id => all.some(w => w.id === id));
       all.forEach(w => { if (!order.includes(w.id)) order.push(w.id); });
+      const byId = Object.fromEntries(all.map(w => [w.id, w]));
       const works = {};
       order.forEach(id => {
         const f = (c.works && c.works[id]) || {};
-        works[id] = { listed: f.listed !== false, auto_write: f.auto_write !== false, badge: CUR_BADGES.includes(f.badge) ? f.badge : "" };
+        const w0 = byId[id];
+        const genre = (typeof f.genre === "string" && f.genre.trim()) || w0._g0 || w0.genre || "";
+        const collection = typeof f.collection === "string" ? f.collection.trim() : (w0._c0 ?? w0.collection ?? "");
+        works[id] = { listed: f.listed !== false, auto_write: f.auto_write !== false, badge: CUR_BADGES.includes(f.badge) ? f.badge : "", genre, collection };
+      });
+      // 书架分类：配置里的在前，作品用到但没登记的分类/合集自动补上，保证不丢书
+      const src = Array.isArray(c.shelves) && c.shelves.length ? c.shelves : DEFAULT_SHELVES;
+      const shelves = [];
+      src.forEach(s => {
+        const name = s && typeof s.name === "string" ? s.name.trim() : "";
+        if (!name || shelves.some(x => x.name === name)) return;
+        const cols = Array.from(new Set((s.collections || []).filter(x => typeof x === "string" && x.trim()).map(x => x.trim())));
+        shelves.push(s.color ? { name, collections: cols, color: s.color } : { name, collections: cols });
+      });
+      order.forEach(id => {
+        const { genre, collection } = works[id];
+        let s = shelves.find(x => x.name === genre);
+        if (!s) { s = { name: genre, collections: [] }; shelves.push(s); }
+        if (collection && !s.collections.includes(collection)) s.collections.push(collection);
       });
       const featured = order.includes(c.featured) && works[c.featured].listed ? c.featured : (order.find(id => works[id].listed) || "");
-      return { featured, order, works };
+      return { featured, order, works, shelves };
+    }
+
+    function shelfColor(name, shelves) {
+      const s = (shelves || []).find(x => x.name === name);
+      if (s && s.color) return s.color;
+      if (GENRE_STYLE[name] && GENRE_STYLE[name].color) return GENRE_STYLE[name].color;
+      const i = Math.max(0, (shelves || []).findIndex(x => x.name === name));
+      return SHELF_PALETTE[i % SHELF_PALETTE.length];
     }
 
     function applyCuration(cur) {
@@ -1048,20 +1078,32 @@
       all.forEach(w => {
         const f = c.works[w.id];
         w.listed = f.listed; w.auto_write = f.auto_write; w.badge = f.badge; w.featured = w.id === c.featured;
+        w.genre = f.genre; w.collection = f.collection;
       });
+      GENRES = ["全部", ...c.shelves.map(s => s.name)];
+      GENRE_COLLECTIONS = Object.fromEntries(c.shelves.map(s => [s.name, s.collections.slice()]));
+      c.shelves.forEach(s => {
+        if (!GENRE_STYLE[s.name] || s.color) {
+          GENRE_STYLE[s.name] = { color: shelfColor(s.name, c.shelves), bg: "linear-gradient(135deg, #3A2519 0%, #5B3522 100%)", code: s.name.slice(0, 2) };
+        }
+      });
+      if (!GENRES.includes(activeGenre)) { activeGenre = "全部"; activeCollection = "全部合集"; }
       DATA.works = all.filter(w => w.listed);
     }
 
     function prepareData() {
-      if (!DATA.allWorks) DATA.allWorks = DATA.works.slice();
+      if (!DATA.allWorks) {
+        DATA.allWorks = DATA.works.slice();
+        DATA.allWorks.forEach(w => { w._g0 = w.genre; w._c0 = w.collection || ""; });
+      }
       const draft = currentRole === "admin" ? safeGetJson(CUR_DRAFT_KEY, null) : null;
       applyCuration(draft || DATA.curation);
     }
 
     function publishedCuration() { return normCuration(DATA.curation); }
-    function curJson(c) { return JSON.stringify({ updated_at: c.updated_at || "", featured: c.featured, order: c.order, works: c.works }, null, 2); }
+    function curJson(c) { return JSON.stringify({ updated_at: c.updated_at || "", featured: c.featured, order: c.order, shelves: c.shelves, works: c.works }, null, 2); }
     function curDirty() {
-      const strip = c => JSON.stringify({ f: c.featured, o: c.order, w: c.works });
+      const strip = c => JSON.stringify({ f: c.featured, o: c.order, w: c.works, s: c.shelves });
       return strip(mgCur) !== strip(publishedCuration());
     }
 
@@ -1097,6 +1139,10 @@
         const w = byId[id]; const f = mgCur.works[id];
         const last = w.chapters.length ? w.chapters[w.chapters.length - 1] : null;
         const badgeOpts = CUR_BADGES.map(b => `<option value="${b}" ${b === f.badge ? "selected" : ""}>${b || "无"}</option>`).join("");
+        const shelf = mgCur.shelves.find(s => s.name === f.genre) || { collections: [] };
+        const genreOpts = mgCur.shelves.map(s => `<option value="${esc(s.name)}" ${s.name === f.genre ? "selected" : ""}>${esc(s.name)}</option>`).join("");
+        const colOpts = [`<option value="" ${f.collection ? "" : "selected"}>（不归合集）</option>`]
+          .concat(shelf.collections.map(x => `<option value="${esc(x)}" ${x === f.collection ? "selected" : ""}>${esc(x)}</option>`)).join("");
         return `
           <tr class="${f.listed ? "" : "off"}">
             <td class="mg-keep" style="white-space:nowrap;">
@@ -1107,7 +1153,11 @@
             </td>
             <td>
               <div class="mg-title">《${esc(w.title)}》${f.badge ? ` <span class="badge hot">${esc(f.badge)}</span>` : ""}</div>
-              <div class="mg-sub">${esc(w.genre)} · ${esc(w.collection || "-")} · ${esc((w.author_display || "").split("·")[0].trim())}</div>
+              <div class="mg-sub">${esc((w.author_display || "").split("·")[0].trim())}${w._g0 && w._g0 !== f.genre ? ` · 原分类 ${esc(w._g0)}` : ""}</div>
+            </td>
+            <td class="mg-keep" style="white-space:nowrap;">
+              <select class="sort-select mg-mini" data-mg="genre" data-id="${esc(id)}" title="书架分类">${genreOpts}</select><br>
+              <select class="sort-select mg-mini" style="margin-top:4px;" data-mg="collection" data-id="${esc(id)}" title="合集流派">${colOpts}</select>
             </td>
             <td class="mg-sub" style="white-space:nowrap;">${w.chapters.length} 章 / ${(w.total_words || 0).toLocaleString()} 字<br>最近 ${esc(last ? last.updated : "-")}</td>
             <td style="text-align:center;">${todayOf(w)}</td>
@@ -1138,6 +1188,36 @@
         </div>
 
         <div class="mg-card">
+          <h3>书架分类与合集流派</h3>
+          <div class="mg-toolbar">
+            <button class="btn mg-mini" data-mg="shelf-add">＋ 新建书架分类</button>
+            <span class="mg-sub">分类 = 读者首页「书架分类」；合集 = 选中分类后的「合集流派」。点名称可改名，改名会带着作品一起走；分类下还有作品时不能删除，请先把作品挪到别的分类。这里只改展示归类，云端续写的体裁和篇幅仍按作品原体裁。</span>
+          </div>
+          ${mgCur.shelves.map((s, i) => {
+            const n = mgCur.order.filter(id => mgCur.works[id].genre === s.name).length;
+            const chips = s.collections.map(x => {
+              const cn = mgCur.order.filter(id => mgCur.works[id].genre === s.name && mgCur.works[id].collection === x).length;
+              return `<span class="badge teal" style="display:inline-flex;gap:4px;align-items:center;margin:2px 4px 2px 0;">
+                <a href="javascript:void 0" data-mg="col-rename" data-shelf="${esc(s.name)}" data-col="${esc(x)}" title="改名" style="color:inherit;text-decoration:none;">${esc(x)} (${cn})</a>
+                <a href="javascript:void 0" data-mg="col-up" data-shelf="${esc(s.name)}" data-col="${esc(x)}" title="前移" style="color:inherit;text-decoration:none;">‹</a>
+                <a href="javascript:void 0" data-mg="col-del" data-shelf="${esc(s.name)}" data-col="${esc(x)}" title="删除合集" style="color:#B8442B;text-decoration:none;">✕</a></span>`;
+            }).join("");
+            return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--border);">
+              <span style="white-space:nowrap;">
+                <button class="btn mg-mini" data-mg="shelf-up" data-shelf="${esc(s.name)}" ${i === 0 ? "disabled" : ""} title="上移">↑</button>
+                <button class="btn mg-mini" data-mg="shelf-down" data-shelf="${esc(s.name)}" ${i === mgCur.shelves.length - 1 ? "disabled" : ""} title="下移">↓</button>
+              </span>
+              <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${shelfColor(s.name, mgCur.shelves)};"></span>
+              <a href="javascript:void 0" class="mg-title" data-mg="shelf-rename" data-shelf="${esc(s.name)}" title="改名" style="text-decoration:none;min-width:84px;">${esc(s.name)}</a>
+              <span class="mg-sub" style="min-width:44px;">${n} 部</span>
+              <span style="flex:1;min-width:200px;">${chips || `<span class="mg-sub">暂无合集</span>`}</span>
+              <button class="btn mg-mini" data-mg="col-add" data-shelf="${esc(s.name)}">＋ 合集</button>
+              <button class="btn mg-mini" data-mg="shelf-del" data-shelf="${esc(s.name)}" ${n ? "disabled title=\"先把作品挪走\"" : ""}>删除分类</button>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="mg-card">
           <h3>陈列与上下架</h3>
           <div class="mg-toolbar">
             <button class="btn mg-mini" data-mg="sort-weight">按先生口碑重排</button>
@@ -1148,7 +1228,7 @@
           </div>
           <div class="mg-table-wrap">
             <table class="mg-table">
-              <thead><tr><th>陈列顺序</th><th>作品</th><th>篇幅</th><th>今日更新</th><th>主推</th><th>上下架</th><th>云端续写</th><th>角标</th><th></th></tr></thead>
+              <thead><tr><th>陈列顺序</th><th>作品</th><th>书架 / 合集</th><th>篇幅</th><th>今日更新</th><th>主推</th><th>上下架</th><th>云端续写</th><th>角标</th><th></th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
@@ -1170,13 +1250,82 @@
       `;
     }
 
+    /** 书架分类 / 合集的增删改排；返回 true 表示有改动。名称不合法时写入 mgNotice 并返回 false。 */
+    function editShelves(act, shelfName, col) {
+      const shelves = mgCur.shelves;
+      const s = shelves.find(x => x.name === shelfName);
+      const ws = Object.values(mgCur.works);
+      const askName = (title, init, taken) => {
+        const v = (window.prompt(title, init || "") || "").trim();
+        if (!v || v === init) return "";
+        if (v === "全部" || v === "全部合集") { mgNotice = `「${v}」是保留字，请换个名称。`; return ""; }
+        if (v.length > 12) { mgNotice = "名称请控制在 12 个字以内。"; return ""; }
+        if (taken.includes(v)) { mgNotice = `「${v}」已存在。`; return ""; }
+        return v;
+      };
+      const move = (arr, item, d) => { const i = arr.indexOf(item), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return false; arr.splice(i, 1); arr.splice(j, 0, item); return true; };
+      if (act === "shelf-add") {
+        const v = askName("新书架分类名称（如：科普、童话、游记）", "", shelves.map(x => x.name));
+        if (!v) return false;
+        shelves.push({ name: v, collections: [] });
+        mgNotice = `已新建分类「${v}」，可在下方作品表里把作品挪进来。`;
+        return true;
+      }
+      if (!s) return false;
+      if (act === "shelf-up") return move(shelves, s, -1);
+      if (act === "shelf-down") return move(shelves, s, 1);
+      if (act === "shelf-rename") {
+        const v = askName(`把分类「${s.name}」改名为：`, s.name, shelves.map(x => x.name));
+        if (!v) return false;
+        if (!s.color) s.color = shelfColor(s.name, shelves);
+        ws.forEach(f => { if (f.genre === s.name) f.genre = v; });
+        s.name = v;
+        return true;
+      }
+      if (act === "shelf-del") {
+        if (ws.some(f => f.genre === s.name)) { mgNotice = `「${s.name}」下还有作品，请先挪走。`; return false; }
+        if (!window.confirm(`删除书架分类「${s.name}」及其 ${s.collections.length} 个合集？`)) return false;
+        shelves.splice(shelves.indexOf(s), 1);
+        return true;
+      }
+      if (act === "col-add") {
+        const v = askName(`在「${s.name}」下新建合集流派：`, "", s.collections);
+        if (!v) return false;
+        s.collections.push(v);
+        return true;
+      }
+      if (!s.collections.includes(col)) return false;
+      if (act === "col-up") return move(s.collections, col, -1);
+      if (act === "col-rename") {
+        const v = askName(`把合集「${col}」改名为：`, col, s.collections);
+        if (!v) return false;
+        s.collections[s.collections.indexOf(col)] = v;
+        ws.forEach(f => { if (f.genre === s.name && f.collection === col) f.collection = v; });
+        return true;
+      }
+      if (act === "col-del") {
+        const n = ws.filter(f => f.genre === s.name && f.collection === col).length;
+        if (!window.confirm(`删除合集「${col}」？${n ? `其中 ${n} 部作品会变成「不归合集」，仍留在「${s.name}」分类。` : ""}`)) return false;
+        s.collections.splice(s.collections.indexOf(col), 1);
+        ws.forEach(f => { if (f.genre === s.name && f.collection === col) f.collection = ""; });
+        return true;
+      }
+      return false;
+    }
+
     function setupManage() {
       const wrap = document.getElementById("manageWrap");
       const moveTo = (id, to) => { const o = mgCur.order; const i = o.indexOf(id); o.splice(i, 1); o.splice(Math.max(0, Math.min(to, o.length)), 0, id); };
       wrap.addEventListener("click", async e => {
-        const btn = e.target.closest("button[data-mg]");
+        const btn = e.target.closest("button[data-mg], a[data-mg]");
         if (!btn) return;
+        e.preventDefault();
         const act = btn.dataset.mg, id = btn.dataset.id;
+        if (act.startsWith("shelf-") || act.startsWith("col-")) {
+          mgNotice = "";
+          if (editShelves(act, btn.dataset.shelf, btn.dataset.col)) mgCommit(); else renderManage();
+          return;
+        }
         const byId = Object.fromEntries(DATA.allWorks.map(w => [w.id, w]));
         const weights = (DATA.weights && DATA.weights.masters) || {};
         const lastUpd = w => (w.chapters.length ? w.chapters[w.chapters.length - 1].updated : "");
@@ -1216,6 +1365,12 @@
         if (el.dataset.mg === "listed") f.listed = el.checked;
         else if (el.dataset.mg === "auto_write") f.auto_write = el.checked;
         else if (el.dataset.mg === "badge") f.badge = el.value;
+        else if (el.dataset.mg === "genre") {
+          f.genre = el.value;
+          const s = mgCur.shelves.find(x => x.name === f.genre);
+          if (!s || !s.collections.includes(f.collection)) f.collection = "";
+        }
+        else if (el.dataset.mg === "collection") f.collection = el.value;
         else if (el.dataset.mg === "featured") mgCur.featured = id;
         mgCommit();
       });

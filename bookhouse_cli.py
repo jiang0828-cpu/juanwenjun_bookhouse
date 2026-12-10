@@ -36,14 +36,20 @@ def load_curation(path: Path | None = None) -> dict:
     """
     p = path or CURATION_FILE
     try:
-        cur = json.loads(p.read_text(encoding="utf-8"))
+        cur = json.loads(p.read_text(encoding="utf-8-sig"))  # 兼容记事本保存带 BOM 的文件
     except (OSError, ValueError):
-        return {"featured": "", "order": [], "works": {}}
+        return {"featured": "", "order": [], "works": {}, "shelves": []}
     if not isinstance(cur, dict):
-        return {"featured": "", "order": [], "works": {}}
+        return {"featured": "", "order": [], "works": {}, "shelves": []}
     cur.setdefault("featured", "")
     cur["order"] = [x for x in cur.get("order") or [] if isinstance(x, str)]
     cur["works"] = cur.get("works") if isinstance(cur.get("works"), dict) else {}
+    shelves = []
+    for s in cur.get("shelves") or []:
+        if isinstance(s, dict) and isinstance(s.get("name"), str) and s["name"].strip():
+            cols = [c.strip() for c in s.get("collections") or [] if isinstance(c, str) and c.strip()]
+            shelves.append({**s, "name": s["name"].strip(), "collections": cols})
+    cur["shelves"] = shelves
     return cur
 
 
@@ -58,6 +64,11 @@ def apply_curation(works: list[dict], cur: dict) -> list[dict]:
     out = sorted(works, key=lambda w: (rank.get(w.get("id"), len(rank)), works.index(w)))
     for w in out:
         f = flags.get(w.get("id")) or {}
+        # 书屋管理可把作品挪到其他书架分类 / 合集（只影响展示；续写体裁仍按 meta.json 原值）
+        if isinstance(f.get("genre"), str) and f["genre"].strip():
+            w["genre"] = f["genre"].strip()
+        if isinstance(f.get("collection"), str):
+            w["collection"] = f["collection"].strip()
         w["listed"] = f.get("listed", True) is not False
         w["auto_write"] = f.get("auto_write", True) is not False
         badge = f.get("badge", "")
