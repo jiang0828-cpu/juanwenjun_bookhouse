@@ -271,6 +271,17 @@ def plan_run(works: list[dict], log: list[dict], day: str, site_cap: int, work_m
     return eligible[:room]
 
 
+def cn_num(n: int) -> str:
+    """Chinese numeral for chapter numbers 1–99 (e.g. 7 -> 七, 12 -> 十二, 20 -> 二十); falls back to str(n)."""
+    d = "零一二三四五六七八九"
+    if not 0 < n < 100:
+        return str(n)
+    if n < 10:
+        return d[n]
+    tens, ones = divmod(n, 10)
+    return ("" if tens == 1 else d[tens]) + "十" + (d[ones] if ones else "")
+
+
 def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None = None) -> tuple[str, str]:
     """System + user prompt for the next chapter / piece of a work, using its master's brain files.
 
@@ -301,13 +312,17 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
                 "时代感只从人物的处境和手里的东西里来，不评论时事，不写近一年内的具体新闻、政策或涨价降价。")
         target = column.get("length", target)
     elif meta.get("status") == "serializing" or genre == "小说连载":
-        task = f"请继续创作长篇连载《{title}》第 {next_num} 章，紧接上一章情节推进。以 `# 第X章 章节名` 开头。"
+        cn = cn_num(next_num)
+        task = (f"请继续创作长篇连载《{title}》第{cn}章，紧接上一章情节推进。以 `# 第{cn}章 章节名` 开头（章号用中文数字）。"
+                "人物身份、家庭状况、地点与前文保持一致，不得改写已交代的设定。")
     else:
         task = (f"请为《{title}》（{genre}·{coll}）写第 {next_num} 篇续作：沿用同一题材、气质与人物/主题脉络，"
                 f"可独立成篇、不重复前文。以 `# 第{next_num}篇 标题` 开头。")
     user_prompt = (
         f"{task}\n篇幅：{target}（汉字）。只输出正文 Markdown，不要任何解释。\n\n"
         f"【作品简介】\n{meta.get('summary', '')}\n\n"
+        + (f"【人物与设定（必须遵守，不得改写）】\n{meta['story_bible']}\n\n" if meta.get("story_bible") else "")
+        + f""
         f"【耻辱录（绝不可重犯）】\n{read('SHAME_LOG.md', 800)}\n\n"
         f"【读者痛点与爽点】\n{read('pain_map.md', 600)}\n{read('pleasure_map.md', 600)}\n\n"
         f"【上一篇/章结尾】\n{last_tail}\n"

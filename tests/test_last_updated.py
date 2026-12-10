@@ -40,5 +40,21 @@ class LastUpdatedTest(unittest.TestCase):
         self.assertIn('<option value="updated">按最近更新</option>', html)
 
 
+class PromptRuleTest(unittest.TestCase):
+    def test_cn_num(self):
+        import cloud_auto_write as cw
+        self.assertEqual([cw.cn_num(n) for n in (1, 7, 10, 12, 20, 25)], ["一", "七", "十", "十二", "二十", "二十五"])
+        self.assertEqual(cw.cn_num(100), "100")
+
+    def test_serial_prompt_uses_story_bible_and_cn_heading(self):
+        import cloud_auto_write as cw
+        work = {"meta": {"title": "测试", "genre": "小说连载", "master_id": "luyao-fiction",
+                         "story_bible": "母亲健在"}, "target": "2500-5000", "dir": ROOT}
+        system, user = cw.build_prompts(work, 7, "上一章结尾")
+        self.assertIn("# 第七章", user)
+        self.assertIn("母亲健在", user)
+        self.assertIn("不提近一年内的具体时事", system)
+
+
 if __name__ == "__main__":
     unittest.main()
