@@ -26,7 +26,8 @@ class SandboxCase(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())
         shutil.copytree(REPO / "masters", self.tmp / "masters")
-        shutil.copytree(REPO / "works", self.tmp / "works")
+        # 杂志（有 magazine.json）按栏目篇幅校验，通用草稿 GOOD 不适用，另见 MagazineTest
+        shutil.copytree(REPO / "works", self.tmp / "works", ignore=shutil.ignore_patterns("W-009_jiejiao"))
         shutil.copy(REPO / "platform_weights.json", self.tmp / "platform_weights.json")
         self.p_root = mock.patch.object(cw, "ROOT", self.tmp)
         self.p_root.start()
@@ -158,6 +159,70 @@ class FlowTest(SandboxCase):
             cw.main(["--dry-run"])
         self.assertEqual(self.total(), self.base)
         llm.assert_not_called()
+
+
+MAG = "W-009_jiejiao"
+MAG_GOOD = "# 街角故事｜第七个路口\n\n" + "王师傅把三块钱的豆浆放在车筐里，等第七个路口的红灯。\n" * 45  # ~1100 CJK chars
+
+
+class MagazineTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(REPO / "masters", self.tmp / "masters")
+        (self.tmp / "works").mkdir()
+        shutil.copytree(REPO / "works" / MAG, self.tmp / "works" / MAG)
+        self.p_root = mock.patch.object(cw, "ROOT", self.tmp)
+        self.p_root.start()
+        self.p_env = mock.patch.dict(os.environ, {**CLEAN_ENV, **KEY})
+        self.p_env.start()
+        self.dir = self.tmp / "works" / MAG
+
+    def tearDown(self) -> None:
+        self.p_env.stop()
+        self.p_root.stop()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def chapters(self) -> list:
+        return sorted((self.dir / "chapters").glob("*.md"))
+
+    def test_first_issue_present_and_master_registered(self) -> None:
+        self.assertGreaterEqual(len(self.chapters()), 9)
+        self.assertIn("digest-editor", __import__("bookhouse_cli").MASTERS_SPEC)
+        self.assertEqual(json.loads((self.dir / "meta.json").read_text(encoding="utf-8"))["master_id"], "digest-editor")
+
+    def test_rotation_restarts_after_editorial_note(self) -> None:
+        col = cw.magazine_column(self.dir, self.chapters())  # last piece is 编后记 -> first column
+        self.assertEqual(col["name"], "街角故事")
+        self.assertLess(col["min"], 1100)
+        self.assertGreater(col["max"], 2000)
+
+    def test_rotation_follows_last_column(self) -> None:
+        (self.dir / "chapters" / "10.md").write_text("# 烟火人间｜x\n\n正文", encoding="utf-8")
+        self.assertEqual(cw.magazine_column(self.dir, self.chapters())["name"], "小满语")
+        (self.dir / "chapters" / "11.md").write_text("# 巷口奇谈｜x\n\n正文", encoding="utf-8")
+        self.assertEqual(cw.magazine_column(self.dir, self.chapters())["name"], "街角故事")  # wraps around
+
+    def test_not_a_magazine(self) -> None:
+        self.assertIsNone(cw.magazine_column(REPO / "works" / "W-001_beipo-lights", []))
+
+    def test_magazine_prompt_and_publish(self) -> None:
+        seen = {}
+
+        def llm(prompt, system_prompt, *a, **k):
+            seen["prompt"], seen["system"] = prompt, system_prompt
+            return MAG_GOOD
+        with mock.patch.object(cw, "call_llm", side_effect=llm):
+            cw.main([])
+        self.assertIn("「街角故事」栏目", seen["prompt"])
+        self.assertIn("温小满", seen["system"])
+        self.assertTrue((self.dir / "chapters" / "10.md").exists())
+        self.assertEqual(cw.load_log()[0]["result"], "published")
+
+    def test_magazine_too_long_blocked(self) -> None:
+        with mock.patch.object(cw, "call_llm", return_value=GOOD):  # ~2900 chars > 街角故事 cap
+            cw.main([])
+        self.assertFalse((self.dir / "chapters" / "10.md").exists())
+        self.assertIn("字数", cw.load_log()[0]["reason"])
 
 
 FALLBACK_ENV = {"LLM_API_KEY": "primary-key", "LLM_BASE_URL": "https://primary.example", "LLM_MODEL": "m-primary",

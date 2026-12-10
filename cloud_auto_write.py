@@ -190,8 +190,39 @@ GENRE_RULES = {
     "历史特稿": (1000, 4000, "1500–2800"),
     "社会学": (1000, 4000, "1500–2800"),
     "诗词戏剧": (100, 4000, "诗词 3–5 首共 200–600 字；或独幕剧 1500–3000 字"),
+    "文摘杂志": (250, 2500, "按栏目篇幅"),  # 具体篇幅由 magazine.json 的栏目决定
 }
 DEFAULT_RULE = (1000, 5000, "1500–3500")
+
+
+def magazine_column(book_dir: Path, existing: list[Path]) -> dict | None:
+    """For a magazine work (has magazine.json), pick the next column in rotation.
+
+    Rotation follows magazine.json "columns": the column after the one used by the latest
+    piece (headings look like "# 栏目｜标题"); pieces outside the rotation (卷首/编后记) restart it.
+    Returns the column dict with int "min"/"max" (CJK chars, with slack) or None if not a magazine.
+    """
+    cfg_file = book_dir / "magazine.json"
+    if not cfg_file.exists():
+        return None
+    cols = (json.loads(cfg_file.read_text(encoding="utf-8")).get("columns") or [])
+    if not cols:
+        return None
+    names = [c["name"] for c in cols]
+    nxt = 0
+    for f in reversed(existing):
+        head = f.read_text(encoding="utf-8").lstrip().split("\n", 1)[0].lstrip("# ").strip()
+        col = head.split("｜", 1)[0].strip()
+        if col in names:
+            nxt = (names.index(col) + 1) % len(cols)
+            break
+    c = dict(cols[nxt])
+    try:
+        lo, hi = (int(x) for x in str(c.get("length", "")).replace("-", "–").split("–"))
+    except ValueError:
+        lo, hi = 300, 2000
+    c["min"], c["max"] = max(150, int(lo * 0.8)), int(hi * 1.3)
+    return c
 
 
 def load_works() -> list[dict]:
@@ -240,8 +271,11 @@ def plan_run(works: list[dict], log: list[dict], day: str, site_cap: int, work_m
     return eligible[:room]
 
 
-def build_prompts(work: dict, next_num: int, last_tail: str) -> tuple[str, str]:
-    """System + user prompt for the next chapter / piece of a work, using its master's brain files."""
+def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None = None) -> tuple[str, str]:
+    """System + user prompt for the next chapter / piece of a work, using its master's brain files.
+
+    column: for magazine works, the magazine.json column to write (see magazine_column).
+    """
     meta = work["meta"]
     master_dir = ROOT / "masters" / meta.get("master_id", "")
     read = lambda n, k: (master_dir / n).read_text(encoding="utf-8")[-k:] if (master_dir / n).exists() else ""
@@ -251,13 +285,19 @@ def build_prompts(work: dict, next_num: int, last_tail: str) -> tuple[str, str]:
         f"你是文隽书屋驻馆作家「{pen}」，以笔名创作。{read('MASTER_SOUL.md', 1200)}\n"
         "严禁说教升华尾句、严禁‘不是…而是…’高频排比、严禁‘眸中闪过/五味杂陈’等AI腔；用具体时间、金额、物象与动作说话。"
     )
-    if meta.get("status") == "serializing" or genre == "小说连载":
+    target = work["target"]
+    if column:
+        task = (f"你是《{title}》杂志主编，请为「{column['name']}」栏目写一篇全新的原创稿件。栏目要求：{column.get('brief', '')}\n"
+                f"以 `# {column['name']}｜标题` 开头（标题要具体，不要煽情）。题材不要与上一篇重复；"
+                "人物与情节均为虚构，不冒充真人真事，不碰时政，不喊口号，不搬运任何报刊作品。")
+        target = column.get("length", target)
+    elif meta.get("status") == "serializing" or genre == "小说连载":
         task = f"请继续创作长篇连载《{title}》第 {next_num} 章，紧接上一章情节推进。以 `# 第X章 章节名` 开头。"
     else:
         task = (f"请为《{title}》（{genre}·{coll}）写第 {next_num} 篇续作：沿用同一题材、气质与人物/主题脉络，"
                 f"可独立成篇、不重复前文。以 `# 第{next_num}篇 标题` 开头。")
     user_prompt = (
-        f"{task}\n篇幅：{work['target']}（汉字）。只输出正文 Markdown，不要任何解释。\n\n"
+        f"{task}\n篇幅：{target}（汉字）。只输出正文 Markdown，不要任何解释。\n\n"
         f"【作品简介】\n{meta.get('summary', '')}\n\n"
         f"【耻辱录（绝不可重犯）】\n{read('SHAME_LOG.md', 800)}\n\n"
         f"【读者痛点与爽点】\n{read('pain_map.md', 600)}\n{read('pleasure_map.md', 600)}\n\n"
@@ -278,7 +318,10 @@ def write_next_chapter(work: dict, providers: list[dict], dry_run: bool = False)
     master_dir = ROOT / "masters" / work["meta"].get("master_id", "")
     title = work["meta"].get("title", book_dir.name)
     last_tail = existing[-1].read_text(encoding="utf-8")[-1600:] if existing else ""
-    system_prompt, user_prompt = build_prompts(work, next_num, last_tail)
+    column = magazine_column(book_dir, existing)
+    if column:  # 杂志：按栏目篇幅校验
+        min_chars, max_chars = column["min"], column["max"]
+    system_prompt, user_prompt = build_prompts(work, next_num, last_tail, column)
 
     if dry_run:
         chain = " -> ".join(f"{p['label']}:{p['model']}" for p in providers) or "(no provider configured)"

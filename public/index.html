@@ -572,7 +572,7 @@
     let currentRole = null;
 
     // 默认书架分类与合集；书屋管理（curation.json 的 shelves）可增删改，加载时覆盖
-    let GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "历史特稿", "社会学", "诗词戏剧"];
+    let GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "历史特稿", "社会学", "诗词戏剧", "文摘杂志"];
     let GENRE_COLLECTIONS = {
       "小说连载": ["现实主义", "浪漫主义", "乡土纪实"],
       "短篇小说": ["折痕集", "春水集", "器物志"],
@@ -580,6 +580,7 @@
       "历史特稿": ["微观史考", "朝野账册"],
       "社会学":   ["田野切片", "县域观察"],
       "诗词戏剧": ["行旅诗抄", "独幕世相"],
+      "文摘杂志": ["街角"],
     };
     const GENRE_STYLE = {
       "小说连载": { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519 0%, #5B3522 100%)", code: "长篇连载" },
@@ -588,6 +589,7 @@
       "历史特稿": { color: "#8C6239", bg: "linear-gradient(135deg, #35291C 0%, #58432D 100%)", code: "史笔" },
       "社会学":   { color: "#354B54", bg: "linear-gradient(135deg, #212E34 0%, #334A54 100%)", code: "田野" },
       "诗词戏剧": { color: "#6B3A45", bg: "linear-gradient(135deg, #311D22 0%, #542E38 100%)", code: "诗剧" },
+      "文摘杂志": { color: "#B0703A", bg: "linear-gradient(135deg, #3B2A1A 0%, #6E4A2A 100%)", code: "文摘" },
     };
     const DEFAULT_SHELVES = GENRES.slice(1).map(name => ({ name, collections: (GENRE_COLLECTIONS[name] || []).slice() }));
     const SHELF_PALETTE = ["#8F4324", "#A85D2C", "#3C544E", "#8C6239", "#354B54", "#6B3A45", "#5E6B3A", "#7A4A6B", "#3F5A7A"];
@@ -767,7 +769,7 @@
       grid.innerHTML = list.map(w => {
         const st = GENRE_STYLE[w.genre] || { color: "#8F4324", code: "藏书" };
         const colBadge = w.collection ? `<span class="badge teal">${esc(w.collection)}</span>` : "";
-        const scoreTag = currentRole === "admin" ? `<span class="code-tag">编委会 ${esc(w.gate_score)} 分</span>` : `<span class="code-tag">${esc(w.published_at || "2026-12-09")}</span>`;
+        const scoreTag = currentRole === "admin" ? `<span class="code-tag">编委会 ${w.gate_score != null ? esc(w.gate_score) + " 分" : "待评"}</span>` : `<span class="code-tag">${esc(w.published_at || "2026-12-09")}</span>`;
         return `
           <div class="book-card" data-open-work="${esc(w.id)}" data-ch-idx="0">
             <div class="book-spine" style="background:${st.color};"></div>
@@ -962,6 +964,10 @@
                 <div class="weight-track"><div class="weight-fill" style="width:${pct}%;"></div></div>
                 <p style="margin-top:10px;font-size:12px;"><strong>案头铁律：</strong>${esc(m.craft)}</p>
               </div>
+              ${m.soul ? `<details style="font-size:12.5px;color:var(--ink);margin-top:6px;">
+                <summary style="cursor:pointer;font-weight:600;color:var(--ink);">先生档案（定位 · 人格 · 风格 · 功能模块）</summary>
+                <div class="doc-card" style="margin-top:8px;padding:12px;max-height:420px;overflow-y:auto;">${mdToHtml(m.soul)}</div>
+              </details>` : ""}
               <details style="font-size:12px;color:var(--muted);margin-top:6px;">
                 <summary style="cursor:pointer;font-weight:600;color:var(--ink);">翻看先生自省录与读者手记</summary>
                 <pre class="log-pre">${esc(m.shame_log + "\n" + m.pain_map)}</pre>
@@ -1469,10 +1475,21 @@
       bodyEl.style.fontSize = fontSize + "px";
 
       const blocks = ch.content.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+      const inl = s => esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
       bodyEl.innerHTML = blocks.map(b => {
         if (b.startsWith("## ")) return `<h2>${esc(b.slice(3))}</h2>`;
         if (b === "---") return `<hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">`;
-        return `<p>${esc(b).replace(/\n/g, "<br>")}</p>`;
+        if (b.startsWith("|")) return mdToHtml(b);  // 表格（如杂志栏目说明）
+        const lines = b.split("\n");
+        if (lines.some(l => /^\s*[-*] /.test(l))) {  // 列表，可带 > 导语行（杂志目录）
+          return lines.map(l => {
+            if (/^\s*[-*] /.test(l)) return `<p style="margin:10px 0 2px;">· ${inl(l.replace(/^\s*[-*] /, ""))}</p>`;
+            if (/^\s*> /.test(l)) return `<p style="margin:0 0 6px 1.2em;font-size:.88em;color:var(--muted);">${inl(l.replace(/^\s*> /, ""))}</p>`;
+            return `<p style="margin:14px 0 4px;">${inl(l)}</p>`;
+          }).join("");
+        }
+        if (lines.every(l => /^\s*> /.test(l))) return `<p style="color:var(--muted);border-left:3px solid var(--border);padding-left:12px;">${lines.map(l => inl(l.replace(/^\s*> /, ""))).join("<br>")}</p>`;
+        return `<p>${inl(b).replace(/\n/g, "<br>")}</p>`;
       }).join("");
 
       const prev = document.getElementById("btnPrevCh");

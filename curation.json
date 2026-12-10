@@ -11,7 +11,8 @@
     "W-005",
     "W-006",
     "W-007",
-    "W-008"
+    "W-008",
+    "W-009"
   ],
   "shelves": [
     {
@@ -57,6 +58,12 @@
         "行旅诗抄",
         "独幕世相"
       ]
+    },
+    {
+      "name": "文摘杂志",
+      "collections": [
+        "街角"
+      ]
     }
   ],
   "works": {
@@ -99,6 +106,13 @@
       "listed": true,
       "auto_write": true,
       "badge": ""
+    },
+    "W-009": {
+      "listed": true,
+      "auto_write": true,
+      "badge": "新书",
+      "genre": "文摘杂志",
+      "collection": "街角"
     }
   }
 }

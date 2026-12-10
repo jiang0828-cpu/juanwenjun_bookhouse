@@ -141,6 +141,13 @@ MASTERS_SPEC = {
         "tagline": "诗以极简意象刺穿日常，剧以潜台词与行动碰撞撕开人性",
         "craft": "诗词注重声韵与意象留白；戏剧全靠动作提示与高张力对白推进，零旁白解说。",
     },
+    "digest-editor": {
+        "pen_name": "温小满",
+        "name": "温小满（文摘杂志 · 《街角》主编）",
+        "genre": "文摘杂志",
+        "tagline": "不碰宏大，不喊口号，只从日子里提炼一点光；负责选题、选材、编排、改写与原创短章",
+        "craft": "一篇只讲一件小事；三句内有人有事有物；至少一个硬细节；人物自己说话；结尾落在动作或家常话上，不升华；不碰政治口号，不搬运他刊，虚构不冒充真人真事。",
+    },
 }
 
 
@@ -240,6 +247,7 @@ def load_all_data() -> dict:
             "genre": spec["genre"],
             "tagline": spec["tagline"],
             "craft": spec["craft"],
+            "soul": (mdir / "MASTER_SOUL.md").read_text(encoding="utf-8") if (mdir / "MASTER_SOUL.md").exists() else "",
             "shame_log": (mdir / "SHAME_LOG.md").read_text(encoding="utf-8") if (mdir / "SHAME_LOG.md").exists() else "",
             "pain_map": (mdir / "pain_map.md").read_text(encoding="utf-8") if (mdir / "pain_map.md").exists() else "",
             "pleasure_map": (mdir / "pleasure_map.md").read_text(encoding="utf-8") if (mdir / "pleasure_map.md").exists() else "",
