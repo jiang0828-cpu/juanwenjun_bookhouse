@@ -8,6 +8,7 @@ import mimetypes
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import bookhouse_cli as cli
 
@@ -31,6 +32,14 @@ class BookhouseHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path.startswith("/api/bookhouse"):
             self.send_json(cli.load_all_data())
+            return
+        if self.path.startswith("/api/feedback"):
+            qs = parse_qs(urlparse(self.path).query)
+            wid = (qs.get("work_id") or [""])[0].strip()
+            fb = json.loads(cli.FEEDBACK_FILE.read_text(encoding="utf-8")) if cli.FEEDBACK_FILE.exists() else []
+            if wid and wid != "ALL":
+                fb = [x for x in fb if x.get("work_id") == wid]
+            self.send_json({"ok": True, "items": fb[:100]})
             return
         rel = self.path.split("?")[0].lstrip("/") or "index.html"
         target = (PUBLIC_DIR / rel).resolve()

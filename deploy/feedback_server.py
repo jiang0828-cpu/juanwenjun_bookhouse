@@ -121,15 +121,18 @@ def make_handler(conn: sqlite3.Connection, admin_token: str = ""):
                 return
             if parsed.path == "/api/feedback":
                 work_id = clean_text((qs.get("work_id") or [""])[0], 32)
-                if not work_id:
-                    self.send_json({"error": "Missing work_id"}, 400)
-                    return
                 with _DB_LOCK:
-                    rows = conn.execute(
-                        "SELECT id, work_id, chapter_idx, chapter_title, issue_type, reader, rating, tags, comment, created_at "
-                        "FROM feedback WHERE work_id = ? ORDER BY id DESC LIMIT 30",
-                        (work_id,),
-                    ).fetchall()
+                    if not work_id or work_id == "ALL":
+                        rows = conn.execute(
+                            "SELECT id, work_id, chapter_idx, chapter_title, issue_type, reader, rating, tags, comment, created_at, processed "
+                            "FROM feedback ORDER BY id DESC LIMIT 100"
+                        ).fetchall()
+                    else:
+                        rows = conn.execute(
+                            "SELECT id, work_id, chapter_idx, chapter_title, issue_type, reader, rating, tags, comment, created_at, processed "
+                            "FROM feedback WHERE work_id = ? ORDER BY id DESC LIMIT 30",
+                            (work_id,),
+                        ).fetchall()
                 items = [
                     {
                         "id": r["id"],
@@ -142,6 +145,7 @@ def make_handler(conn: sqlite3.Connection, admin_token: str = ""):
                         "tags": json.loads(r["tags"] or "[]"),
                         "comment": r["comment"],
                         "time": r["created_at"],
+                        "processed": bool(r["processed"]),
                     }
                     for r in rows
                 ]

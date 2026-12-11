@@ -193,6 +193,9 @@ class MagazineTest(unittest.TestCase):
         shutil.copytree(REPO / "masters", self.tmp / "masters")
         (self.tmp / "works").mkdir()
         shutil.copytree(REPO / "works" / MAG, self.tmp / "works" / MAG)
+        for p in (self.tmp / "works" / MAG / "chapters").glob("*.md"):
+            if p.stem.isdigit() and int(p.stem) > 18:
+                p.unlink()  # 固定以第2期编后记(18.md)为基准测试轮换，不受线上后续自动日更影响
         self.p_root = mock.patch.object(cw, "ROOT", self.tmp)
         self.p_root.start()
         self.p_env = mock.patch.dict(os.environ, {**CLEAN_ENV, **KEY})

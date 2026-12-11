@@ -68,6 +68,11 @@ class FeedbackServerTest(unittest.TestCase):
         self.assertEqual(st2, 200)
         self.assertEqual(len(pub["items"]), 1)
         self.assertEqual(pub["items"][0]["issue_type"], "细节硬伤")
+        self.assertFalse(pub["items"][0]["processed"])
+
+        st_all, pub_all = self.req("/api/feedback?work_id=ALL")
+        self.assertEqual(st_all, 200)
+        self.assertEqual(len(pub_all["items"]), 1)
 
         st3, _ = self.req("/api/feedback/export")
         self.assertEqual(st3, 401)
@@ -206,6 +211,14 @@ class ScheduleHardeningTest(unittest.TestCase):
             r2 = tap.check_and_trigger(token="ghp_test", now_utc=now)
         self.assertTrue(r2["triggered"])
         self.assertEqual(m_api2.call_count, 2)
+
+    def test_admin_feedback_inbox_ui_present(self) -> None:
+        html = (REPO / "public" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("renderAdminFeedbackCard", html)
+        self.assertIn("读者反馈信箱", html)
+        self.assertIn('data-mg="fb-filter-work"', html)
+        self.assertIn('data-mg="fb-filter-status"', html)
+        self.assertIn('data-mg="fb-csv"', html)
 
 
 if __name__ == "__main__":
