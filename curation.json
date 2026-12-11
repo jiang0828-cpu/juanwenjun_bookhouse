@@ -1,18 +1,21 @@
 {
-  "updated_at": "2026-12-10 16:00",
+  "updated_at": "2026-12-11 10:48",
   "featured": [
-    "W-001"
+    "W-001",
+    "W-011"
   ],
   "order": [
+    "W-011",
     "W-001",
+    "W-009",
+    "W-010",
+    "W-008",
     "W-002",
     "W-003",
     "W-004",
     "W-005",
     "W-006",
-    "W-007",
-    "W-008",
-    "W-009"
+    "W-007"
   ],
   "shelves": [
     {
@@ -36,6 +39,13 @@
       "collections": [
         "灯下随笔",
         "山河手记"
+      ]
+    },
+    {
+      "name": "心性哲思",
+      "collections": [
+        "佛学与觉察",
+        "生命省思"
       ]
     },
     {
@@ -92,6 +102,20 @@
       "badge": "新书",
       "genre": "文摘杂志",
       "collection": "街角"
+    },
+    "W-010": {
+      "listed": true,
+      "auto_write": true,
+      "badge": "新书",
+      "genre": "短篇小说",
+      "collection": "春水集"
+    },
+    "W-011": {
+      "listed": true,
+      "auto_write": false,
+      "badge": "新书",
+      "genre": "心性哲思",
+      "collection": "佛学与觉察"
     }
   }
 }

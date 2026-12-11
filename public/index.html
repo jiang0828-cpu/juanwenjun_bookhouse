@@ -636,11 +636,12 @@
     let currentRole = null;
 
     // 默认书架分类与合集；书屋管理（curation.json 的 shelves）可增删改，加载时覆盖
-    let GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "历史特稿", "社会学", "诗词戏剧", "文摘杂志"];
+    let GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "心性哲思", "历史特稿", "社会学", "诗词戏剧", "文摘杂志"];
     let GENRE_COLLECTIONS = {
       "小说连载": ["现实主义", "浪漫主义", "乡土纪实"],
       "短篇小说": ["折痕集", "春水集", "器物志"],
       "散文随笔": ["灯下随笔", "山河手记"],
+      "心性哲思": ["佛学与觉察", "生命省思"],
       "历史特稿": ["微观史考", "朝野账册"],
       "社会学":   ["田野切片", "县域观察"],
       "诗词戏剧": ["行旅诗抄", "独幕世相"],
@@ -650,6 +651,7 @@
       "小说连载": { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519 0%, #5B3522 100%)", code: "长篇连载" },
       "短篇小说": { color: "#A85D2C", bg: "linear-gradient(135deg, #3E2A1D 0%, #684126 100%)", code: "短篇" },
       "散文随笔": { color: "#3C544E", bg: "linear-gradient(135deg, #24332F 0%, #374E48 100%)", code: "散文" },
+      "心性哲思": { color: "#5E6B3A", bg: "linear-gradient(135deg, #272E1C 0%, #445030 100%)", code: "哲思" },
       "历史特稿": { color: "#8C6239", bg: "linear-gradient(135deg, #35291C 0%, #58432D 100%)", code: "史笔" },
       "社会学":   { color: "#354B54", bg: "linear-gradient(135deg, #212E34 0%, #334A54 100%)", code: "田野" },
       "诗词戏剧": { color: "#6B3A45", bg: "linear-gradient(135deg, #311D22 0%, #542E38 100%)", code: "诗剧" },
@@ -1695,14 +1697,14 @@
         if (b === "---") return `<hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">`;
         if (b.startsWith("|")) return mdToHtml(b);  // 表格（如杂志栏目说明）
         const lines = b.split("\n");
-        if (lines.some(l => /^\s*[-*] /.test(l))) {  // 列表，可带 > 导语行（杂志目录）
+        if (lines.some(l => /^\s*[-*] /.test(l))) {  // 列表，可带 > 导语行（杂志目录/章节核心要点）
           return lines.map(l => {
-            if (/^\s*[-*] /.test(l)) return `<p style="margin:10px 0 2px;">· ${inl(l.replace(/^\s*[-*] /, ""))}</p>`;
-            if (/^\s*> /.test(l)) return `<p style="margin:0 0 6px 1.2em;font-size:.88em;color:var(--muted);">${inl(l.replace(/^\s*> /, ""))}</p>`;
-            return `<p style="margin:14px 0 4px;">${inl(l)}</p>`;
+            if (/^\s*[-*] /.test(l)) return `<p style="margin:8px 0 2px;text-indent:0;">· ${inl(l.replace(/^\s*[-*] /, ""))}</p>`;
+            if (/^\s*> /.test(l)) return `<p style="margin:0 0 6px 1.2em;font-size:.88em;color:var(--muted);text-indent:0;">${inl(l.replace(/^\s*> /, ""))}</p>`;
+            return `<p style="margin:14px 0 4px;text-indent:0;">${inl(l)}</p>`;
           }).join("");
         }
-        if (lines.every(l => /^\s*> /.test(l))) return `<p style="color:var(--muted);border-left:3px solid var(--border);padding-left:12px;">${lines.map(l => inl(l.replace(/^\s*> /, ""))).join("<br>")}</p>`;
+        if (lines.every(l => /^\s*> ?/.test(l))) return `<p style="color:var(--muted);border-left:3px solid var(--border);padding-left:14px;text-indent:0;">${lines.map(l => inl(l.replace(/^\s*> ?/, ""))).join("<br>")}</p>`;
         return `<p>${inl(b).replace(/\n/g, "<br>")}</p>`;
       }).join("");
 
