@@ -557,10 +557,10 @@
           <span id="shareMsg" style="font-size:12px;color:var(--good);font-weight:600;"></span>
         </div>
         <div id="bookmarkPreviewWrap" class="hidden" style="margin-top:14px;">
-          <canvas id="bookmarkCanvas" width="760" height="1080" style="max-width:330px;width:100%;border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(42,31,23,0.12);display:block;"></canvas>
+          <canvas id="bookmarkCanvas" width="720" height="980" style="max-width:320px;width:100%;border:1px solid var(--border);border-radius:6px;box-shadow:0 10px 28px rgba(42,31,23,0.12);display:block;"></canvas>
           <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <a id="btnDownloadBookmark" class="btn primary" download="wenjun_poster.png">保存分享海报 (PNG)</a>
-            <span style="font-size:12px;color:var(--muted);">手机端也可长按上方海报直接保存或转发</span>
+            <span style="font-size:12px;color:var(--muted);">手机端也可长按海报直接保存或转发</span>
           </div>
         </div>
       </div>
@@ -2179,11 +2179,12 @@
         if (!currentWork) return;
         const w = currentWork;
         const ch = (w.chapters && w.chapters[currentChIdx]) || (w.chapters && w.chapters[0]) || { title: "", content: "", words: 0 };
-        const p = buildSharePayload(shareMode);
         const qrUrl = getPublicQrUrl(shareMode);
         const coverImg = await loadPosterImage(w.cover_image || "");
 
-        const W = 760, H = 1080;
+        const W = 720, H = 980;
+        const SERIF = "'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC','PingFang SC','Microsoft YaHei',serif";
+        const SANS = "'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
         const canvas = document.getElementById("bookmarkCanvas");
         canvas.width = W;
         canvas.height = H;
@@ -2204,127 +2205,70 @@
           ctx.closePath();
         }
 
-        function drawWrapped(text, startY, lineHeight, maxWidth, startX = 64, maxLines = 99) {
-          let cy = startY;
-          let cur = "";
-          let lineCount = 0;
-          const chars = Array.from(String(text || ""));
+        function splitLines(text, maxWidth, maxLines = 4) {
           const NO_LINE_START = new Set([..."，。！？；：、）》”’】,.!?;:)"]);
+          const lines = [];
+          let cur = "";
+          const chars = Array.from(String(text || ""));
           for (let i = 0; i < chars.length; i++) {
             const chChar = chars[i];
             if (chChar === "\n") {
-              ctx.fillText(cur, startX, cy);
+              if (cur) lines.push(cur);
               cur = "";
-              cy += lineHeight;
-              lineCount++;
-              if (lineCount >= maxLines) return cy;
+              if (lines.length >= maxLines) return lines;
               continue;
             }
-            if (ctx.measureText(cur + chChar).width > maxWidth && !(NO_LINE_START.has(chChar) && ctx.measureText(cur + chChar).width <= maxWidth + 24)) {
-              if (lineCount === maxLines - 1) {
+            const wNext = ctx.measureText(cur + chChar).width;
+            if (wNext > maxWidth && !(NO_LINE_START.has(chChar) && wNext <= maxWidth + 22)) {
+              if (lines.length === maxLines - 1) {
                 let trimmed = cur;
                 while (trimmed.length > 1 && ctx.measureText(trimmed + "……").width > maxWidth) trimmed = trimmed.slice(0, -1);
-                ctx.fillText(trimmed + "……", startX, cy);
-                return cy + lineHeight;
+                lines.push(trimmed + "……");
+                return lines;
               }
-              ctx.fillText(cur, startX, cy);
+              lines.push(cur);
               cur = chChar;
-              cy += lineHeight;
-              lineCount++;
             } else {
               cur += chChar;
             }
           }
-          if (cur && lineCount < maxLines) {
-            ctx.fillText(cur, startX, cy);
+          if (cur && lines.length < maxLines) lines.push(cur);
+          return lines;
+        }
+
+        function drawWrapped(text, startY, lineHeight, maxWidth, startX = 88, maxLines = 4, centered = false) {
+          const lines = splitLines(text, maxWidth, maxLines);
+          let cy = startY;
+          for (const ln of lines) {
+            const dx = centered ? (W - ctx.measureText(ln).width) / 2 : startX;
+            ctx.fillText(ln, dx, cy);
             cy += lineHeight;
           }
           return cy;
         }
 
-        // 1. Warm Xuan-paper backdrop & walnut frame
+        // 1. Minimalist warm Xuan-paper sheet (zero nested UI cards, generous gallery negative space)
         const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-        bgGrad.addColorStop(0, "#F7F0E2");
-        bgGrad.addColorStop(1, "#EDE0C8");
+        bgGrad.addColorStop(0, "#F6F0E4");
+        bgGrad.addColorStop(0.6, "#F2E9D8");
+        bgGrad.addColorStop(1, "#ECE1CC");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        ctx.fillStyle = "#4A3222";
-        ctx.fillRect(0, 0, W, 14);
-        ctx.fillRect(0, H - 14, W, 14);
-        ctx.fillStyle = "#B87A2B";
-        ctx.fillRect(0, 14, W, 2);
-        ctx.fillRect(0, H - 16, W, 2);
-
-        ctx.strokeStyle = "#C7B293";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(24, 30, W - 48, H - 60);
-        ctx.strokeStyle = "#DFD0B7";
+        // Single whisper-thin gallery frame line
+        ctx.strokeStyle = "rgba(136, 110, 80, 0.24)";
         ctx.lineWidth = 1;
-        ctx.strokeRect(32, 38, W - 64, H - 76);
+        ctx.strokeRect(34, 34, W - 68, H - 68);
 
-        // Traditional corner brackets
-        ctx.strokeStyle = "#8F4324";
-        ctx.lineWidth = 2.2;
-        const corners = [[24, 30, 1, 1], [W - 24, 30, -1, 1], [24, H - 30, 1, -1], [W - 24, H - 30, -1, -1]];
-        corners.forEach(([cx, cy, dx, dy]) => {
-          ctx.beginPath();
-          ctx.moveTo(cx, cy + dy * 18);
-          ctx.lineTo(cx, cy);
-          ctx.lineTo(cx + dx * 18, cy);
-          ctx.stroke();
-        });
+        // 2. Quiet top eyebrow
+        ctx.fillStyle = "#857360";
+        ctx.font = `13px ${SANS}`;
+        const eyebrow = `文 隽 书 屋   ·   ${(w.genre || "藏书").split("").join(" ")}`;
+        ctx.fillText(eyebrow, (W - ctx.measureText(eyebrow).width) / 2, 82);
 
-        // 2. Top Masthead Band
-        roundRectPath(54, 56, 126, 38, 4);
-        ctx.fillStyle = "#4A3222";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(216,175,108,0.75)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = "#F7E9CE";
-        ctx.font = "bold 19px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText("文 隽 书 屋", 69, 82);
-
-        ctx.fillStyle = "#6E5D4E";
-        ctx.font = "15px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText("字里藏山河 · 灯下见人心", 194, 81);
-
-        const modeText = shareMode === "chapter" ? "单章共读海报" : "整书荐读海报";
-        ctx.font = "bold 14px 'PingFang SC','Microsoft YaHei',sans-serif";
-        const mw = ctx.measureText(modeText).width + 26;
-        roundRectPath(W - 54 - mw, 60, mw, 30, 15);
-        ctx.fillStyle = "rgba(143, 67, 36, 0.10)";
-        ctx.fill();
-        ctx.strokeStyle = "#B87A2B";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = "#8F4324";
-        ctx.fillText(modeText, W - 54 - mw + 13, 80);
-
-        ctx.strokeStyle = "#D8C7AA";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(54, 112);
-        ctx.lineTo(W - 54, 112);
-        ctx.stroke();
-
-        // 3. Hero Book Showcase Card (3D Book Cover + Book Metadata)
-        ctx.save();
-        ctx.shadowColor = "rgba(42, 31, 23, 0.08)";
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetY = 5;
-        roundRectPath(54, 130, W - 108, 254, 10);
-        ctx.fillStyle = "#FBF7EE";
-        ctx.fill();
-        ctx.restore();
-        roundRectPath(54, 130, W - 108, 254, 10);
-        ctx.strokeStyle = "#DDD0B8";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // 3a. 3D Book Cover rendering (x=78, y=150, w=152, h=212)
-        const bx = 78, by = 150, bw = 152, bh = 212;
+        // 3. Sculptural floating 3D Hardcover Book (centered in open negative space)
+        const bw = 188, bh = 258;
+        const bx = Math.round((W - bw) / 2), by = 116;
         const COVER_PALETTE = {
           "小说连载": ["#3A2519", "#5B3522", "#8F4324", "长篇连载"],
           "短篇小说": ["#3E2A1D", "#684126", "#A85D2C", "短篇"],
@@ -2337,26 +2281,28 @@
         };
         const pal = COVER_PALETTE[w.genre] || ["#3A2519", "#5B3522", "#8F4324", "藏书"];
 
-        // Right-edge physical book pages thickness + drop shadow
+        // Gallery plinth soft drop shadow
         ctx.save();
-        ctx.shadowColor = "rgba(30, 20, 12, 0.28)";
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetX = 4;
-        ctx.shadowOffsetY = 7;
-        roundRectPath(bx, by, bw, bh, [4, 7, 7, 4]);
+        ctx.shadowColor = "rgba(32, 21, 13, 0.26)";
+        ctx.shadowBlur = 30;
+        ctx.shadowOffsetX = 6;
+        ctx.shadowOffsetY = 16;
+        roundRectPath(bx, by, bw, bh, [3, 7, 7, 3]);
         ctx.fillStyle = pal[0];
         ctx.fill();
         ctx.restore();
 
+        // Fore-edge ivory book pages
         roundRectPath(bx + bw - 1, by + 4, 6, bh - 8, [0, 3, 3, 0]);
-        ctx.fillStyle = "#EFE6D4";
+        ctx.fillStyle = "#EFE6D5";
         ctx.fill();
-        ctx.strokeStyle = "#C8B89E";
+        ctx.strokeStyle = "rgba(160, 140, 114, 0.55)";
         ctx.lineWidth = 0.8;
         ctx.stroke();
 
+        // Cover surface
         ctx.save();
-        roundRectPath(bx, by, bw, bh, [4, 7, 7, 4]);
+        roundRectPath(bx, by, bw, bh, [3, 7, 7, 3]);
         ctx.clip();
         if (coverImg) {
           const ir = coverImg.width / coverImg.height;
@@ -2366,9 +2312,9 @@
           else { sh = coverImg.width / br; sy = (coverImg.height - sh) / 2; }
           ctx.drawImage(coverImg, sx, sy, sw, sh, bx, by, bw, bh);
           const ov = ctx.createLinearGradient(0, by, 0, by + bh);
-          ov.addColorStop(0, "rgba(18,16,14,0.68)");
-          ov.addColorStop(0.5, "rgba(18,16,14,0.20)");
-          ov.addColorStop(1, "rgba(18,16,14,0.70)");
+          ov.addColorStop(0, "rgba(16,14,12,0.66)");
+          ov.addColorStop(0.5, "rgba(16,14,12,0.18)");
+          ov.addColorStop(1, "rgba(16,14,12,0.68)");
           ctx.fillStyle = ov;
           ctx.fillRect(bx, by, bw, bh);
         } else {
@@ -2378,204 +2324,130 @@
           ctx.fillStyle = cg;
           ctx.fillRect(bx, by, bw, bh);
           ctx.fillStyle = pal[2];
-          ctx.fillRect(bx, by, 7, bh);
+          ctx.fillRect(bx, by, 8, bh);
           ctx.strokeStyle = "rgba(240, 222, 190, 0.22)";
           ctx.lineWidth = 1;
-          ctx.strokeRect(bx + 14, by + 12, bw - 24, bh - 24);
+          ctx.strokeRect(bx + 16, by + 14, bw - 28, bh - 28);
         }
-        // Book spine crease highlight
-        const spG = ctx.createLinearGradient(bx, 0, bx + 13, 0);
+        // Spine groove highlight
+        const spG = ctx.createLinearGradient(bx, 0, bx + 15, 0);
         spG.addColorStop(0, "rgba(255,255,255,0.18)");
-        spG.addColorStop(0.55, "rgba(0,0,0,0.22)");
+        spG.addColorStop(0.55, "rgba(0,0,0,0.24)");
         spG.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = spG;
-        ctx.fillRect(bx, by, 13, bh);
+        ctx.fillRect(bx, by, 15, bh);
 
-        // Cover typography
-        ctx.fillStyle = "rgba(242, 226, 198, 0.88)";
-        ctx.font = "11px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`文隽书屋 · ${pal[3]}`, bx + 18, by + 28);
+        ctx.fillStyle = "rgba(242, 226, 198, 0.86)";
+        ctx.font = `11.5px ${SANS}`;
+        ctx.fillText(`文隽书屋 · ${pal[3]}`, bx + 22, by + 34);
 
-        ctx.fillStyle = "#FAF2E1";
-        const shortT = w.cover_short_title || (w.title.length <= 7 ? w.title : `《${w.title}》`);
-        ctx.font = shortT.length <= 5 ? "bold 23px 'PingFang SC','Microsoft YaHei',sans-serif" : "bold 16.5px 'PingFang SC','Microsoft YaHei',sans-serif";
-        const afterCovT = drawWrapped(shortT, by + 62, shortT.length <= 5 ? 30 : 23, bw - 32, bx + 18, 4);
+        ctx.fillStyle = "#FAF3E4";
+        const shortT = w.cover_short_title || w.title;
+        ctx.font = shortT.length <= 5 ? `bold 27px ${SERIF}` : `bold 19px ${SERIF}`;
+        const afterCovT = drawWrapped(shortT, by + 74, shortT.length <= 5 ? 35 : 27, bw - 40, bx + 22, 3, false);
         if (w.cover_subtitle) {
-          ctx.fillStyle = "rgba(244, 234, 214, 0.88)";
-          ctx.font = "11.5px 'PingFang SC','Microsoft YaHei',sans-serif";
-          drawWrapped(w.cover_subtitle, afterCovT + 4, 17, bw - 32, bx + 18, 2);
+          ctx.fillStyle = "rgba(244, 234, 214, 0.86)";
+          ctx.font = `12.5px ${SANS}`;
+          const covSub = w.cover_subtitle === "重走两千五百年的思想之路" ? "重走两千五百年的\n思想之路" : w.cover_subtitle;
+          drawWrapped(covSub, afterCovT + 6, 19, bw - 36, bx + 22, 2, false);
         }
         ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
         ctx.lineWidth = 0.8;
         ctx.beginPath();
-        ctx.moveTo(bx + 18, by + bh - 36);
-        ctx.lineTo(bx + bw - 16, by + bh - 36);
+        ctx.moveTo(bx + 22, by + bh - 42);
+        ctx.lineTo(bx + bw - 20, by + bh - 42);
         ctx.stroke();
         ctx.fillStyle = "#EDE0C9";
-        ctx.font = "12px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`${(w.author_display || "").split("·")[0].trim()} 著`, bx + 18, by + bh - 17);
+        ctx.font = `12.5px ${SANS}`;
+        ctx.fillText(`${(w.author_display || "").split("·")[0].trim()} 著`, bx + 22, by + bh - 20);
         ctx.restore();
 
-        // 3b. Right-hand Book Info inside Hero Card
-        const rx = 258, rw = W - 54 - 24 - rx;
-        let tagX = rx;
-        [w.genre, w.collection].filter(Boolean).forEach((tg, idx) => {
-          ctx.font = "bold 12.5px 'PingFang SC','Microsoft YaHei',sans-serif";
-          const tw = ctx.measureText(tg).width + 18;
-          roundRectPath(tagX, 152, tw, 24, 4);
-          ctx.fillStyle = idx === 0 ? "rgba(143,67,36,0.12)" : "rgba(60,84,78,0.12)";
-          ctx.fill();
-          ctx.fillStyle = idx === 0 ? "#8F4324" : "#3C544E";
-          ctx.fillText(tg, tagX + 9, 169);
-          tagX += tw + 8;
-        });
+        // 4. Clean Centered Title & Author Hierarchy
+        const normQuotes = s => String(s || "").replace(/"([^"\n]+)"/g, "“$1”").replace(/\s+([”’])/g, "$1");
+        ctx.fillStyle = "#201711";
+        ctx.font = `bold 26px ${SERIF}`;
+        const afterMainTitleY = drawWrapped(w.title, 434, 36, W - 160, 80, 2, true);
 
-        ctx.fillStyle = "#241A13";
-        ctx.font = "bold 25px 'PingFang SC','Microsoft YaHei',sans-serif";
-        const titleEndY = drawWrapped(`《${w.title}》`, 212, 34, rw, rx, 2);
+        const authorName = (w.author_display || "").split("·")[0].trim();
+        const metaLine = shareMode === "chapter"
+          ? `${authorName} 著   ·   ${normQuotes(ch.title)}`
+          : `${authorName} 著   ·   全书 ${w.chapters.length} 节`;
+        ctx.fillStyle = shareMode === "chapter" ? "#8A4628" : "#7A6A58";
+        ctx.font = `15px ${SANS}`;
+        drawWrapped(metaLine, afterMainTitleY + 8, 24, W - 140, 70, 1, true);
 
-        ctx.fillStyle = "#6E5D4E";
-        ctx.font = "15px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`作者：${w.author_display}   ·   全书 ${w.chapters.length} 节 / ${(w.total_words || 0).toLocaleString()} 字`, rx, titleEndY + 6);
-
-        ctx.strokeStyle = "#E1D4BC";
+        // Short centered ochre ornament rule
+        const divY = afterMainTitleY + 46;
+        ctx.strokeStyle = "rgba(168, 124, 72, 0.45)";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(rx, titleEndY + 24);
-        ctx.lineTo(W - 78, titleEndY + 24);
+        ctx.moveTo(W / 2 - 28, divY);
+        ctx.lineTo(W / 2 + 28, divY);
         ctx.stroke();
 
+        // 5. Pure Breathable Literary Excerpt (3-4 lines max, zero box clutter)
+        ctx.fillStyle = "#362A20";
+        ctx.font = `19.5px ${SERIF}`;
         if (shareMode === "chapter") {
-          ctx.fillStyle = "#8F4324";
-          ctx.font = "bold 14px 'PingFang SC','Microsoft YaHei',sans-serif";
-          ctx.fillText(`正在共读 · 第 ${currentChIdx + 1} / ${w.chapters.length} 节`, rx, titleEndY + 50);
-          ctx.fillStyle = "#2A1F17";
-          ctx.font = "bold 17px 'PingFang SC','Microsoft YaHei',sans-serif";
-          drawWrapped(ch.title, titleEndY + 76, 24, rw, rx, 2);
+          const closingQ = normQuotes(getChapterClosingQuote(ch));
+          const openingEx = normQuotes(getCleanChapterExcerpt(ch, closingQ ? 78 : 112));
+          const afterExY = drawWrapped(openingEx, divY + 50, 36, W - 184, 92, closingQ ? 3 : 4, false);
+          if (closingQ) {
+            ctx.fillStyle = "#7A5B43";
+            ctx.font = `16.5px ${SERIF}`;
+            drawWrapped(closingQ, afterExY + 14, 28, W - 184, 92, 2, false);
+          }
         } else {
-          ctx.fillStyle = "#5E4E3F";
-          ctx.font = "14.5px 'PingFang SC','Microsoft YaHei',sans-serif";
-          ctx.fillText(`上架于 ${w.published_at || "2026-12"} · 免登录推门直读全书`, rx, titleEndY + 52);
-          ctx.fillStyle = "#8F4324";
-          ctx.font = "14px 'PingFang SC','Microsoft YaHei',sans-serif";
-          ctx.fillText("“一盏暖灯，几页好字，陪你照见人间与自己。”", rx, titleEndY + 80);
+          const quoteText = normQuotes(w.summary || "");
+          drawWrapped(quoteText, divY + 52, 37, W - 184, 92, 4, quoteText.length <= 54);
         }
 
-        // 4. Center Literary Body (Summary + TOC preview in book mode; Excerpt + Closing Quote in chapter mode)
-        ctx.fillStyle = "rgba(184, 122, 43, 0.30)";
-        ctx.font = "bold 64px Georgia, serif";
-        ctx.fillText("“", 52, 448);
-
-        ctx.fillStyle = "#8F4324";
-        ctx.font = "bold 15px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(shareMode === "chapter" ? "正 文 摘 录" : "藏 书 按 语", 94, 432);
-
-        ctx.fillStyle = "#261C14";
-        ctx.font = "20.5px 'PingFang SC','Microsoft YaHei',sans-serif";
-        const bodyText = shareMode === "chapter" ? getCleanChapterExcerpt(ch, 150) : (w.summary || "");
-        let curY = drawWrapped(bodyText, 474, 36, W - 136, 68, shareMode === "chapter" ? 5 : 4);
-
-        if (shareMode === "chapter") {
-          const quote = getChapterClosingQuote(ch);
-          if (quote && curY < 720) {
-            const qBoxY = curY + 14;
-            roundRectPath(68, qBoxY, W - 136, 108, 8);
-            ctx.fillStyle = "rgba(250, 244, 230, 0.85)";
-            ctx.fill();
-            ctx.fillStyle = "#B87A2B";
-            ctx.fillRect(68, qBoxY, 4, 108);
-            ctx.fillStyle = "#8F4324";
-            ctx.font = "bold 13.5px 'PingFang SC','Microsoft YaHei',sans-serif";
-            ctx.fillText("章末寄语", 86, qBoxY + 26);
-            ctx.fillStyle = "#3A2B20";
-            ctx.font = "16.5px 'PingFang SC','Microsoft YaHei',sans-serif";
-            drawWrapped(quote, qBoxY + 54, 25, W - 176, 86, 2);
-          }
-        } else if (w.chapters && w.chapters.length) {
-          const tocY = Math.max(612, curY + 16);
-          const boxH = Math.min(182, 804 - tocY);
-          if (boxH >= 110) {
-            roundRectPath(64, tocY, W - 128, boxH, 8);
-            ctx.fillStyle = "rgba(250, 244, 230, 0.78)";
-            ctx.fill();
-            ctx.strokeStyle = "#DED0B6";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            ctx.fillStyle = "#8F4324";
-            ctx.font = "bold 13.5px 'PingFang SC','Microsoft YaHei',sans-serif";
-            ctx.fillText(`卷目选览（共 ${w.chapters.length} 节）`, 84, tocY + 26);
-
-            const maxItems = boxH >= 160 ? 6 : 4;
-            const picked = w.chapters.slice(0, maxItems);
-            ctx.font = "14px 'PingFang SC','Microsoft YaHei',sans-serif";
-            picked.forEach((cItem, i) => {
-              const col = i % 2;
-              const row = Math.floor(i / 2);
-              const ix = 84 + col * 300;
-              const iy = tocY + 54 + row * 34;
-              let label = `${String(i + 1).padStart(2, "0")}  ${cItem.title}`;
-              while (label.length > 4 && ctx.measureText(label).width > 278) label = label.slice(0, -2) + "…";
-              ctx.fillStyle = "#3B2D22";
-              ctx.fillText(label, ix, iy);
-            });
-          }
-        }
-
-        // 5. Bottom QR Code & Wenjun Bookhouse Footer Dock
-        const fy = 830, fh = 190;
-        roundRectPath(54, fy, W - 108, fh, 10);
-        ctx.fillStyle = "#E8DCC4";
-        ctx.fill();
-        ctx.strokeStyle = "#CDBB9C";
-        ctx.lineWidth = 1;
+        // 6. Minimalist Integrated Footer + Paper-Blended Transparent QR Code (NO white background!)
+        const footTop = 796;
+        ctx.strokeStyle = "rgba(136, 110, 80, 0.24)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(84, footTop);
+        ctx.lineTo(W - 84, footTop);
         ctx.stroke();
 
-        // Left footer copy
-        ctx.fillStyle = "#8F4324";
-        ctx.font = "bold 14px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText("文隽书屋 · 扫码免密直读", 80, fy + 38);
-
-        ctx.fillStyle = "#221811";
-        ctx.font = "bold 23px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(shareMode === "chapter" ? "长按或扫码 · 直达本章正文" : "长按或扫码 · 翻阅整本藏书", 80, fy + 74);
-
-        ctx.fillStyle = "#5C4D3F";
-        ctx.font = "15px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText("愿你在此寻到旧时光，也寻到自己。", 80, fy + 108);
-
-        ctx.fillStyle = "#7B6A59";
-        ctx.font = "13px 'PingFang SC','Microsoft YaHei',sans-serif";
-        const shownUrl = qrUrl.length > 56 ? qrUrl.slice(0, 55) + "…" : qrUrl;
-        ctx.fillText(shownUrl, 80, fy + 142);
-
-        // Right crisp QR Code card (144x144 white box at x=536, y=fy+16)
-        const qBoxX = W - 54 - 22 - 144, qBoxY = fy + 16, qBoxS = 144;
-        roundRectPath(qBoxX, qBoxY, qBoxS, qBoxS, 8);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fill();
-        ctx.strokeStyle = "#D4C3A5";
-        ctx.lineWidth = 1;
+        // Left: Cinnabar mini-seal + understated brand signature
+        const sealX = 84, sealY = footTop + 34;
+        roundRectPath(sealX, sealY, 24, 24, 2);
+        ctx.strokeStyle = "#9E3B28";
+        ctx.lineWidth = 1.3;
         ctx.stroke();
+        ctx.fillStyle = "#9E3B28";
+        ctx.font = `bold 13.5px ${SERIF}`;
+        ctx.fillText("隽", sealX + 5, sealY + 17);
 
+        ctx.fillStyle = "#241A13";
+        ctx.font = `bold 18px ${SERIF}`;
+        ctx.fillText("文隽书屋", sealX + 34, sealY + 18);
+
+        ctx.fillStyle = "#7D6C5A";
+        ctx.font = `13.5px ${SANS}`;
+        ctx.fillText("字里藏山河 · 灯下见人心", sealX, sealY + 48);
+
+        ctx.fillStyle = "#9A8772";
+        ctx.font = `12.5px ${SANS}`;
+        ctx.fillText(shareMode === "chapter" ? "微信长按或扫码 · 直达本章" : "微信长按或扫码 · 展卷阅读", sealX, sealY + 72);
+
+        // Right: Exact integer-pixel QR code printed directly onto the Xuan paper (zero white box, 100% uniform modules!)
         const qrMat = encodeQrMatrix(qrUrl);
         const qn = qrMat.length;
-        const quiet = 2;
-        const cell = Math.max(2, Math.floor((qBoxS - 16) / (qn + quiet * 2)));
-        const drawSpan = cell * qn;
-        const qStartX = qBoxX + Math.floor((qBoxS - drawSpan) / 2);
-        const qStartY = qBoxY + Math.floor((qBoxS - drawSpan) / 2);
-        ctx.fillStyle = "#221811";
+        const cell = qn <= 29 ? 4 : 3;
+        const drawSpan = qn * cell;
+        const qStartX = W - 84 - drawSpan;
+        const qStartY = footTop + Math.max(16, Math.floor((144 - drawSpan) / 2));
+        ctx.fillStyle = "#241911";
         for (let r = 0; r < qn; r++) {
           for (let c = 0; c < qn; c++) {
-            if (qrMat[r][c]) ctx.fillRect(qStartX + c * cell, qStartY + r * cell, cell, cell);
+            if (qrMat[r][c]) {
+              ctx.fillRect(qStartX + c * cell, qStartY + r * cell, cell, cell);
+            }
           }
         }
-        ctx.fillStyle = "#6E5D4E";
-        ctx.font = "12px 'PingFang SC','Microsoft YaHei',sans-serif";
-        const capTxt = "长按识别二维码";
-        const capW = ctx.measureText(capTxt).width;
-        ctx.fillText(capTxt, qBoxX + (qBoxS - capW) / 2, qBoxY + qBoxS + 18);
 
         const wrap = document.getElementById("bookmarkPreviewWrap");
         wrap.classList.remove("hidden");
