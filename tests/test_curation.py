@@ -136,6 +136,136 @@ class TemplateTest(unittest.TestCase):
         self.assertTrue(i_m < i_g < i_d)
         self.assertIn('id="view-manage"', html)
 
+    def test_direct_shelf_confirm_without_github_redirect(self) -> None:
+        html = (REPO / "public" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("edit/main/curation.json", html)
+        self.assertNotIn("window.prompt(", html)
+        self.assertNotIn("window.confirm(", html)
+        self.assertIn('data-mg="inline-ok"', html)
+        self.assertIn('data-mg="inline-cancel"', html)
+        self.assertIn("确认保存（立即生效）", html)
+        self.assertIn("async function saveCurationOnline()", html)
+        self.assertIn("async function syncRemoteCuration()", html)
+        self.assertIn('fetch("/api/admin/login"', html)
+        self.assertIn('fetch("/api/curation"', html)
+
+
+class DirectCurationApiTest(unittest.TestCase):
+    def setUp(self) -> None:
+        sys.path.insert(0, str(REPO / "deploy"))
+        import feedback_server as fs
+        import feedback_evolve as fe
+        from http.server import ThreadingHTTPServer
+        import threading
+
+        self.fs = fs
+        self.fe = fe
+        self.tmp = Path(tempfile.mkdtemp())
+        self.db_path = self.tmp / "fb.db"
+        self.conn = fs.init_db(self.db_path)
+        self.user_hash = fs.sha256_hex("super")
+        self.pass_hash = fs.sha256_hex("test-admin-pass-2026")
+        handler = fs.make_handler(
+            self.conn,
+            admin_token="ci-token",
+            admin_user_hash=self.user_hash,
+            admin_pass_hash=self.pass_hash,
+            github_sync_token="",
+        )
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.port = self.srv.server_address[1]
+        self.thread = threading.Thread(target=self.srv.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self) -> None:
+        self.srv.shutdown()
+        self.srv.server_close()
+        self.conn.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def api(self, path: str, method: str = "GET", body: dict | None = None, token: str = "") -> tuple[int, dict]:
+        import urllib.error
+        import urllib.request
+
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data=data, method=method, headers=headers)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        try:
+            with opener.open(req, timeout=5) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+
+    def test_admin_login_and_direct_curation_save_and_remote_pull(self) -> None:
+        # Initial curation is empty/None
+        st0, r0 = self.api("/api/curation")
+        self.assertEqual(st0, 200)
+        self.assertIsNone(r0["curation"])
+
+        # Wrong password rejected
+        st_bad, _ = self.api("/api/admin/login", "POST", {"username": "super", "password": "wrong"})
+        self.assertEqual(st_bad, 401)
+
+        # Unauthenticated save rejected
+        st_unauth, _ = self.api("/api/curation", "POST", {"curation": {"order": ["W-001"]}})
+        self.assertEqual(st_unauth, 401)
+
+        # Valid admin login returns signed bearer token
+        st_ok, login_res = self.api("/api/admin/login", "POST", {"username": "super", "password": "test-admin-pass-2026"})
+        self.assertEqual(st_ok, 200)
+        tok = login_res["token"]
+        self.assertTrue(tok.startswith("wj1."))
+
+        # Direct save sanitizes reserved words, invalid badges, and caps featured at 3
+        payload = {
+            "featured": ["W-012", "W-011", "W-001", "W-008"],
+            "order": ["W-012", "W-011", "W-001"],
+            "shelves": [
+                {"name": "心性哲思", "collections": ["佛学与觉察", "古典哲思", "全部合集"]},
+                {"name": "全部", "collections": ["非法保留字"]},
+                {"name": "科普新知", "collections": ["博物"], "color": "#2E6F6D"},
+            ],
+            "works": {
+                "W-012": {"listed": True, "auto_write": True, "badge": "新书", "genre": "心性哲思", "collection": "古典哲思"},
+                "W-011": {"listed": True, "auto_write": False, "badge": "非法角标", "genre": "心性哲思", "collection": "佛学与觉察"},
+                "W-001": {"listed": False, "auto_write": False, "badge": "推荐"},
+            },
+        }
+        st_save, save_res = self.api("/api/curation", "POST", {"curation": payload}, token=tok)
+        self.assertEqual(st_save, 200)
+        saved = save_res["curation"]
+        self.assertEqual(saved["featured"], ["W-012", "W-011", "W-001"])
+        self.assertEqual([s["name"] for s in saved["shelves"]], ["心性哲思", "科普新知"])
+        self.assertEqual(saved["shelves"][0]["collections"], ["佛学与觉察", "古典哲思"])
+        self.assertEqual(saved["works"]["W-011"]["badge"], "")
+        self.assertFalse(saved["works"]["W-001"]["listed"])
+        self.assertRegex(saved["updated_at"], r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
+
+        # Public GET immediately returns saved curation
+        st_get, get_res = self.api("/api/curation")
+        self.assertEqual(st_get, 200)
+        self.assertEqual(get_res["curation"], saved)
+
+        # CI feedback_evolve pulls newer remote curation into repo curation.json, and skips when already up-to-date
+        repo_dir = self.tmp / "repo"
+        repo_dir.mkdir()
+        (repo_dir / "curation.json").write_text(json.dumps({"updated_at": "2026-12-11 11:04", "order": []}), encoding="utf-8")
+        with mock.patch("urllib.request.urlopen", side_effect=lambda req, timeout=15: urllib_no_proxy(req, timeout)):
+            pulled = self.fe.sync_remote_curation(repo_dir, f"http://127.0.0.1:{self.port}/api/feedback")
+            self.assertTrue(pulled)
+            pulled_again = self.fe.sync_remote_curation(repo_dir, f"http://127.0.0.1:{self.port}")
+            self.assertFalse(pulled_again)
+        synced_disk = json.loads((repo_dir / "curation.json").read_text(encoding="utf-8"))
+        self.assertEqual(synced_disk["shelves"][1]["name"], "科普新知")
+
+
+def urllib_no_proxy(req, timeout=15):
+    import urllib.request
+    return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=timeout)
+
 
 if __name__ == "__main__":
     unittest.main()

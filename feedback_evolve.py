@@ -21,6 +21,47 @@ def now_bjt_compact() -> str:
     return datetime.now(BJT).strftime("%Y%m%d_%H%M%S")
 
 
+def pad_stamp(ts: object) -> str:
+    s = str(ts or "").strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$", s):
+        return s + ":00"
+    return s
+
+
+def sync_remote_curation(root: Path, base_url: str) -> bool:
+    """Pull newer shelf curation from main site (/api/curation) into repo curation.json before cloud writing."""
+    if not base_url:
+        return False
+    origin = re.sub(r"/api/.*$", "", base_url.rstrip("/").split("?")[0])
+    if not origin:
+        return False
+    url = f"{origin}/api/curation"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "wenjun-curation-sync/1.0"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        print(f"[WARN] Remote curation check skipped ({url}): {exc}")
+        return False
+    remote_cur = data.get("curation") if isinstance(data, dict) else None
+    if not isinstance(remote_cur, dict) or not remote_cur.get("updated_at"):
+        return False
+    cur_file = root / "curation.json"
+    local_ts = ""
+    if cur_file.exists():
+        try:
+            local_raw = json.loads(cur_file.read_text(encoding="utf-8-sig"))
+            if isinstance(local_raw, dict):
+                local_ts = str(local_raw.get("updated_at") or "")
+        except (OSError, ValueError):
+            local_ts = ""
+    if pad_stamp(remote_cur.get("updated_at")) <= pad_stamp(local_ts):
+        return False
+    cur_file.write_text(json.dumps(remote_cur, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[CURATION] Synced newer remote shelf curation ({local_ts or 'none'} -> {remote_cur['updated_at']}).")
+    return True
+
+
 def fetch_remote_feedback(base_url: str, token: str) -> list[dict]:
     if not base_url or not token:
         return []
@@ -210,6 +251,7 @@ def run_feedback_evolution(
     admin_token: str = "",
     dry_run: bool = False,
 ) -> dict:
+    curation_synced = sync_remote_curation(root, remote_url) if (remote_url and not dry_run) else False
     fb_file = root / "feedback.json"
     remote_items = fetch_remote_feedback(remote_url, admin_token) if (remote_url and admin_token) else []
     all_fb = merge_remote_into_local(fb_file, remote_items) if remote_items else (
@@ -218,12 +260,12 @@ def run_feedback_evolution(
     pending = [x for x in all_fb if not x.get("processed")]
     if not pending:
         print("No pending reader feedback to evolve.")
-        return {"groups": 0, "revised": 0, "skills_updated": 0}
+        return {"groups": 0, "revised": 0, "skills_updated": 0, "curation_synced": curation_synced}
 
     providers = cw.build_providers()
     if not providers:
         print("LLM_API_KEY / LLM_FALLBACK_API_KEY not set; skipping AI feedback evolution.")
-        return {"groups": 0, "revised": 0, "skills_updated": 0}
+        return {"groups": 0, "revised": 0, "skills_updated": 0, "curation_synced": curation_synced}
 
     grouped: dict[tuple[str, int], list[dict]] = {}
     for item in pending:
@@ -294,7 +336,7 @@ def run_feedback_evolution(
         fb_file.write_text(json.dumps(all_fb, ensure_ascii=False, indent=2), encoding="utf-8")
         if acked_remote_ids and remote_url and admin_token:
             ack_remote_feedback(remote_url, admin_token, acked_remote_ids)
-    return {"groups": len(grouped), "revised": revised_count, "skills_updated": skills_count}
+    return {"groups": len(grouped), "revised": revised_count, "skills_updated": skills_count, "curation_synced": curation_synced}
 
 
 def main(argv: list[str] | None = None) -> int:

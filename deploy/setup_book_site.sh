@@ -117,7 +117,13 @@ if ! grep -q "GITHUB_TRIGGER_TOKEN" /etc/default/wenjun-feedback 2>/dev/null; th
 fi
 cat > "$SYNC" <<EOF
 #!/usr/bin/env bash
-cd $APP_DIR && timeout 120 git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+cd $APP_DIR || exit 1
+OLD_SVC_SHA=\$(git rev-parse HEAD:deploy/feedback_server.py 2>/dev/null || echo "")
+timeout 120 git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+NEW_SVC_SHA=\$(git rev-parse HEAD:deploy/feedback_server.py 2>/dev/null || echo "")
+if [ -n "\$NEW_SVC_SHA" ] && [ "\$OLD_SVC_SHA" != "\$NEW_SVC_SHA" ]; then
+  systemctl try-restart wenjun-feedback.service || true
+fi
 EOF
 chmod +x "$SYNC"
 cat > "$CRON" <<CRONEOF

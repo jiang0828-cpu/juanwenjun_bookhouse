@@ -35,7 +35,7 @@ jobs:
           LLM_FALLBACK_API_KEY: ${{ secrets.LLM_FALLBACK_API_KEY }}
           LLM_FALLBACK_BASE_URL: ${{ vars.LLM_FALLBACK_BASE_URL || secrets.LLM_FALLBACK_BASE_URL }}
           LLM_FALLBACK_MODEL: ${{ vars.LLM_FALLBACK_MODEL || secrets.LLM_FALLBACK_MODEL }}
-          FEEDBACK_REMOTE_URL: ${{ vars.FEEDBACK_REMOTE_URL || secrets.FEEDBACK_REMOTE_URL }}
+          FEEDBACK_REMOTE_URL: ${{ vars.FEEDBACK_REMOTE_URL || secrets.FEEDBACK_REMOTE_URL || 'https://book.trialmatch.xin' }}
           FEEDBACK_ADMIN_TOKEN: ${{ secrets.FEEDBACK_ADMIN_TOKEN }}
           AUTO_REVISE_MODE: ${{ vars.AUTO_REVISE_MODE || 'apply' }}
         run: python3 feedback_evolve.py

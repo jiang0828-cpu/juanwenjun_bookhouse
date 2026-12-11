@@ -403,8 +403,12 @@
     .mg-sub { font-size: 12px; color: var(--muted); }
     .mg-mini { padding: 2px 8px !important; min-height: 24px !important; font-size: 12px !important; }
     .mg-switch { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
-    .mg-bar { position: sticky; bottom: 0; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .mg-bar { position: sticky; bottom: 0; z-index: 15; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; box-shadow: 0 -4px 14px rgba(42, 31, 23, 0.06); }
+    .mg-bar-top { position: static; margin-bottom: 14px; box-shadow: none; border-left: 4px solid var(--brand); }
     .mg-dirty { color: #B8442B; font-weight: 700; }
+    .mg-ok { color: var(--good); font-weight: 700; }
+    .mg-inline-box { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--brand); border-radius: 6px; padding: 4px 8px; }
+    .mg-inline-input { padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 13px; width: 156px; max-width: 100%; }
     .mg-log { font-size: 12.5px; max-height: 260px; overflow-y: auto; }
     .mg-log div { padding: 4px 0; border-bottom: 1px dashed var(--border); }
     .badge.hot { background: #B8442B; color: #FFF8EE; }
@@ -1160,9 +1164,49 @@
     const CUR_DRAFT_KEY = "wenjun_curation_draft";
     const CUR_BADGES = ["", "新书", "推荐", "限时", "完结"];
     const MAX_FEATURED = 3;  // 首页主推最多 3 部
-    const CUR_REPO_EDIT = "https://github.com/jiang0828-cpu/juanwenjun_bookhouse/edit/main/curation.json";
     let mgCur = null;   // 正在编辑的陈列配置
     let mgNotice = "";
+    let mgSaving = false;
+    let mgInline = null; // { act, shelf, col, val } 内联编辑/删除确认态
+    let pendingCurationSave = false;
+
+    function padCurationStamp(ts) {
+      const s = String(ts || "").trim();
+      return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s) ? `${s}:00` : s;
+    }
+
+    function isNewerCuration(remoteCur, baseCur) {
+      if (!remoteCur || typeof remoteCur !== "object" || !remoteCur.updated_at) return false;
+      const rTs = padCurationStamp(remoteCur.updated_at);
+      const bTs = padCurationStamp(baseCur && baseCur.updated_at);
+      return rTs > bTs;
+    }
+
+    async function syncRemoteCuration() {
+      if (!location.protocol.startsWith("http")) return false;
+      try {
+        const res = await fetch("/api/curation", { cache: "no-store" });
+        if (!res.ok) return false;
+        const j = await res.json();
+        if (!j || !j.ok || !isNewerCuration(j.curation, DATA.curation)) return false;
+        DATA.curation = j.curation;
+        if (!safeGetJson(CUR_DRAFT_KEY, null)) mgCur = null;
+        prepareData();
+        renderOverview();
+        renderLibrary();
+        renderMagazine();
+        if (!document.getElementById("view-manage").classList.contains("hidden")) renderManage();
+        if (currentWork && currentRole !== "admin" && !DATA.works.some(w => w.id === currentWork.id)) {
+          currentWork = null;
+          showView("library");
+        } else {
+          openFromHash();
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    }
 
     function normCuration(cur) {
       const all = DATA.allWorks || DATA.works;
@@ -1417,6 +1461,30 @@
           ${ok ? "" : `<span class="mg-sub">（${esc(e.reason || "")}）</span>`}</div>`;
       }).join("") || `<div class="mg-sub">暂无云端续写记录。</div>`;
 
+      const actionBarHtml = (isTop = false) => `
+        <div class="mg-bar${isTop ? " mg-bar-top" : ""}">
+          <span>${dirty ? `<span class="mg-dirty">● 有未保存的书架改动</span>（点击右侧「确认保存」直接全站生效，无需登录 GitHub）` : `<span class="mg-ok">✓ 当前书架与线上一致</span>`}${DATA.curation && DATA.curation.updated_at ? ` <span class="mg-sub">· 最近生效 ${esc(DATA.curation.updated_at)}</span>` : ""}${mgNotice ? `<br><span style="color:var(--brand);">${esc(mgNotice)}</span>` : ""}</span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" data-mg="discard" ${dirty && !mgSaving ? "" : "disabled"}>放弃改动</button>
+            <button class="btn" data-mg="download">导出 JSON</button>
+            <button class="btn primary" data-mg="publish" ${dirty && !mgSaving ? "" : "disabled"}>${mgSaving ? "正在保存…" : "确认保存（立即生效）"}</button>
+          </span>
+        </div>`;
+
+      const renderInlineForm = (placeholder, initVal, okText = "确认") => `
+        <span class="mg-inline-box">
+          <input class="mg-inline-input" id="mgInlineInput" type="text" maxlength="12" value="${esc(initVal || "")}" placeholder="${esc(placeholder)}" />
+          <button type="button" class="btn primary mg-mini" data-mg="inline-ok">${esc(okText)}</button>
+          <button type="button" class="btn mg-mini" data-mg="inline-cancel">取消</button>
+        </span>`;
+
+      const renderInlineConfirm = (msg) => `
+        <span class="mg-inline-box">
+          <span style="font-size:12.5px;color:#B8442B;font-weight:600;">${esc(msg)}</span>
+          <button type="button" class="btn primary mg-mini" data-mg="inline-ok">确认删除</button>
+          <button type="button" class="btn mg-mini" data-mg="inline-cancel">取消</button>
+        </span>`;
+
       wrap.innerHTML = `
         <div class="mg-stats">
           <div class="mg-stat"><b>${listedN}</b><span>在架作品（共 ${all.length} 部）</span></div>
@@ -1427,32 +1495,50 @@
           <div class="mg-stat"><b>${totalWords.toLocaleString()}</b><span>在架总字数</span></div>
         </div>
 
+        ${(dirty || mgNotice || mgSaving) ? actionBarHtml(true) : ""}
+
         <div class="mg-card">
           <h3>书架分类与合集流派</h3>
           <div class="mg-toolbar">
-            <button class="btn mg-mini" data-mg="shelf-add">＋ 新建书架分类</button>
-            <span class="mg-sub">分类 = 读者首页「书架分类」；合集 = 选中分类后的「合集流派」。点名称可改名，改名会带着作品一起走；分类下还有作品时不能删除，请先把作品挪到别的分类。这里只改展示归类，云端续写的体裁和篇幅仍按作品原体裁。</span>
+            ${mgInline && mgInline.act === "shelf-add"
+              ? renderInlineForm("新分类名称（如：科普）", mgInline.val, "确认新建")
+              : `<button class="btn mg-mini" data-mg="shelf-add">＋ 新建书架分类</button>`}
+            <span class="mg-sub">分类 = 读者首页「书架分类」；合集 = 选中分类后的「合集流派」。点名称或右侧按钮即可内联改名、增删并点「确认」，完成后点「确认保存（立即生效）」即可直接同步全站。分类下还有作品时不能删除，请先把作品挪到别的分类。</span>
           </div>
           ${mgCur.shelves.map((s, i) => {
             const n = mgCur.order.filter(id => mgCur.works[id].genre === s.name).length;
             const chips = s.collections.map(x => {
               const cn = mgCur.order.filter(id => mgCur.works[id].genre === s.name && mgCur.works[id].collection === x).length;
+              if (mgInline && mgInline.act === "col-rename" && mgInline.shelf === s.name && mgInline.col === x) {
+                return renderInlineForm("新合集名称", mgInline.val, "确认改名");
+              }
+              if (mgInline && mgInline.act === "col-del" && mgInline.shelf === s.name && mgInline.col === x) {
+                return renderInlineConfirm(`删除合集「${x}」${cn ? `（${cn}部作品归为不归合集）` : ""}？`);
+              }
               return `<span class="badge teal" style="display:inline-flex;gap:4px;align-items:center;margin:2px 4px 2px 0;">
-                <a href="javascript:void 0" data-mg="col-rename" data-shelf="${esc(s.name)}" data-col="${esc(x)}" title="改名" style="color:inherit;text-decoration:none;">${esc(x)} (${cn})</a>
+                <a href="javascript:void 0" data-mg="col-rename" data-shelf="${esc(s.name)}" data-col="${esc(x)}" title="点击改名" style="color:inherit;text-decoration:none;">${esc(x)} (${cn})</a>
                 <a href="javascript:void 0" data-mg="col-up" data-shelf="${esc(s.name)}" data-col="${esc(x)}" title="前移" style="color:inherit;text-decoration:none;">‹</a>
                 <a href="javascript:void 0" data-mg="col-del" data-shelf="${esc(s.name)}" data-col="${esc(x)}" title="删除合集" style="color:#B8442B;text-decoration:none;">✕</a></span>`;
             }).join("");
+            const isRenamingShelf = mgInline && mgInline.act === "shelf-rename" && mgInline.shelf === s.name;
+            const isDeletingShelf = mgInline && mgInline.act === "shelf-del" && mgInline.shelf === s.name;
+            const isAddingCol = mgInline && mgInline.act === "col-add" && mgInline.shelf === s.name;
             return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--border);">
               <span style="white-space:nowrap;">
                 <button class="btn mg-mini" data-mg="shelf-up" data-shelf="${esc(s.name)}" ${i === 0 ? "disabled" : ""} title="上移">↑</button>
                 <button class="btn mg-mini" data-mg="shelf-down" data-shelf="${esc(s.name)}" ${i === mgCur.shelves.length - 1 ? "disabled" : ""} title="下移">↓</button>
               </span>
               <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${shelfColor(s.name, mgCur.shelves)};"></span>
-              <a href="javascript:void 0" class="mg-title" data-mg="shelf-rename" data-shelf="${esc(s.name)}" title="改名" style="text-decoration:none;min-width:84px;">${esc(s.name)}</a>
+              ${isRenamingShelf
+                ? renderInlineForm("新分类名称", mgInline.val, "确认改名")
+                : `<a href="javascript:void 0" class="mg-title" data-mg="shelf-rename" data-shelf="${esc(s.name)}" title="点击改名" style="text-decoration:none;min-width:84px;">${esc(s.name)}</a>`}
               <span class="mg-sub" style="min-width:44px;">${n} 部</span>
-              <span style="flex:1;min-width:200px;">${chips || `<span class="mg-sub">暂无合集</span>`}</span>
+              <span style="flex:1;min-width:200px;">${chips || `<span class="mg-sub">暂无合集</span>`}${isAddingCol ? ` ${renderInlineForm("新合集流派名称", mgInline.val, "确认添加")}` : ""}</span>
+              <button class="btn mg-mini" data-mg="shelf-rename" data-shelf="${esc(s.name)}">改名</button>
               <button class="btn mg-mini" data-mg="col-add" data-shelf="${esc(s.name)}">＋ 合集</button>
-              <button class="btn mg-mini" data-mg="shelf-del" data-shelf="${esc(s.name)}" ${n ? "disabled title=\"先把作品挪走\"" : ""}>删除分类</button>
+              ${isDeletingShelf
+                ? renderInlineConfirm(`确认删除空分类「${s.name}」？`)
+                : `<button class="btn mg-mini" data-mg="shelf-del" data-shelf="${esc(s.name)}" ${n ? "disabled title=\"先把作品挪走\"" : ""}>删除分类</button>`}
             </div>`;
           }).join("")}
         </div>
@@ -1464,7 +1550,7 @@
             <button class="btn mg-mini" data-mg="sort-words">按篇幅重排</button>
             <button class="btn mg-mini" data-mg="sort-recent">按最近更新重排</button>
             <button class="btn mg-mini" data-mg="list-all">全部上架</button>
-            <span class="mg-sub">顺序 = 读者首页「按书屋陈列」的顺序；主推 = 首页「今日灯下主推」，可选 1–3 部，按陈列顺序第一部大版展示；下架后读者看不到，也不再云端续写；停更 = 仍在架但不再自动写新章。</span>
+            <span class="mg-sub">顺序 = 读者首页「按书屋陈列」的顺序；主推 = 首页「今日灯下主推」，可选 1–3 部，按陈列顺序第一部大版展示；下架后读者看不到，也不再云端续写；停更 = 仍在架但不再自动写新章。调整后点「确认保存（立即生效）」即刻同步线上。</span>
           </div>
           <div class="mg-table-wrap">
             <table class="mg-table">
@@ -1481,78 +1567,180 @@
           <div class="mg-log">${logRows}</div>
         </div>
 
-        <div class="mg-bar">
-          <span>${dirty ? `<span class="mg-dirty">● 有未发布的改动</span>（目前只在你这台设备上预览，读者看不到）` : `<span class="mg-sub">与线上一致</span>`}${mgNotice ? `<br><span style="color:var(--brand);">${esc(mgNotice)}</span>` : ""}</span>
-          <span style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn" data-mg="discard" ${dirty ? "" : "disabled"}>放弃改动</button>
-            <button class="btn" data-mg="download">下载配置文件</button>
-            <button class="btn primary" data-mg="publish" ${dirty ? "" : "disabled"}>发布到线上</button>
-          </span>
-        </div>
+        ${actionBarHtml(false)}
       `;
+      const inlineInp = document.getElementById("mgInlineInput");
+      if (inlineInp) {
+        inlineInp.focus();
+        inlineInp.select();
+      }
     }
 
-    /** 书架分类 / 合集的增删改排；返回 true 表示有改动。名称不合法时写入 mgNotice 并返回 false。 */
-    function editShelves(act, shelfName, col) {
+    function validateShelfOrColName(rawVal, initVal, taken) {
+      const v = String(rawVal || "").trim();
+      if (!v || v === initVal) return "";
+      if (v === "全部" || v === "全部合集") { mgNotice = `「${v}」是保留字，请换个名称。`; return ""; }
+      if (v.length > 12) { mgNotice = "名称请控制在 12 个字以内。"; return ""; }
+      if (taken.includes(v)) { mgNotice = `「${v}」已存在。`; return ""; }
+      return v;
+    }
+
+    /** 书架分类 / 合集的内联增删改排；返回 true 表示数据已变更需 mgCommit()，false 表示仅刷新界面提示或进入内联确认态。 */
+    function editShelves(act, shelfName, col, confirmedVal) {
       const shelves = mgCur.shelves;
       const s = shelves.find(x => x.name === shelfName);
       const ws = Object.values(mgCur.works);
-      const askName = (title, init, taken) => {
-        const v = (window.prompt(title, init || "") || "").trim();
-        if (!v || v === init) return "";
-        if (v === "全部" || v === "全部合集") { mgNotice = `「${v}」是保留字，请换个名称。`; return ""; }
-        if (v.length > 12) { mgNotice = "名称请控制在 12 个字以内。"; return ""; }
-        if (taken.includes(v)) { mgNotice = `「${v}」已存在。`; return ""; }
-        return v;
-      };
       const move = (arr, item, d) => { const i = arr.indexOf(item), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return false; arr.splice(i, 1); arr.splice(j, 0, item); return true; };
+
+      if (act === "shelf-up" && s) { mgInline = null; return move(shelves, s, -1); }
+      if (act === "shelf-down" && s) { mgInline = null; return move(shelves, s, 1); }
+      if (act === "col-up" && s && s.collections.includes(col)) { mgInline = null; return move(s.collections, col, -1); }
+
+      // 第一步：点击按钮展开内联输入框或内联确认条（无需浏览器弹窗）
+      if (confirmedVal === undefined) {
+        if (act === "shelf-add") { mgInline = { act, shelf: "", col: "", val: "" }; return false; }
+        if (!s) return false;
+        if (act === "shelf-rename") { mgInline = { act, shelf: s.name, col: "", val: s.name }; return false; }
+        if (act === "shelf-del") {
+          if (ws.some(f => f.genre === s.name)) { mgNotice = `「${s.name}」下还有作品，请先挪走。`; return false; }
+          mgInline = { act, shelf: s.name, col: "", val: "" };
+          return false;
+        }
+        if (act === "col-add") { mgInline = { act, shelf: s.name, col: "", val: "" }; return false; }
+        if (!s.collections.includes(col)) return false;
+        if (act === "col-rename") { mgInline = { act, shelf: s.name, col, val: col }; return false; }
+        if (act === "col-del") { mgInline = { act, shelf: s.name, col, val: "" }; return false; }
+        return false;
+      }
+
+      // 第二步：点击内联「确认」按钮正式应用修改
+      mgInline = null;
       if (act === "shelf-add") {
-        const v = askName("新书架分类名称（如：科普、童话、游记）", "", shelves.map(x => x.name));
+        const v = validateShelfOrColName(confirmedVal, "", shelves.map(x => x.name));
         if (!v) return false;
         shelves.push({ name: v, collections: [] });
-        mgNotice = `已新建分类「${v}」，可在下方作品表里把作品挪进来。`;
+        mgNotice = `已新建分类「${v}」，可在下方作品表里把作品挪进来，最后点「确认保存（立即生效）」。`;
         return true;
       }
       if (!s) return false;
-      if (act === "shelf-up") return move(shelves, s, -1);
-      if (act === "shelf-down") return move(shelves, s, 1);
       if (act === "shelf-rename") {
-        const v = askName(`把分类「${s.name}」改名为：`, s.name, shelves.map(x => x.name));
+        const v = validateShelfOrColName(confirmedVal, s.name, shelves.map(x => x.name));
         if (!v) return false;
         if (!s.color) s.color = shelfColor(s.name, shelves);
         ws.forEach(f => { if (f.genre === s.name) f.genre = v; });
         s.name = v;
+        mgNotice = `已将分类改名为「${v}」，点「确认保存（立即生效）」即可同步全站。`;
         return true;
       }
       if (act === "shelf-del") {
         if (ws.some(f => f.genre === s.name)) { mgNotice = `「${s.name}」下还有作品，请先挪走。`; return false; }
-        if (!window.confirm(`删除书架分类「${s.name}」及其 ${s.collections.length} 个合集？`)) return false;
         shelves.splice(shelves.indexOf(s), 1);
+        mgNotice = `已移除分类「${s.name}」，点「确认保存（立即生效）」即可同步全站。`;
         return true;
       }
       if (act === "col-add") {
-        const v = askName(`在「${s.name}」下新建合集流派：`, "", s.collections);
+        const v = validateShelfOrColName(confirmedVal, "", s.collections);
         if (!v) return false;
         s.collections.push(v);
+        mgNotice = `已在「${s.name}」下添加合集「${v}」，点「确认保存（立即生效）」即可同步全站。`;
         return true;
       }
       if (!s.collections.includes(col)) return false;
-      if (act === "col-up") return move(s.collections, col, -1);
       if (act === "col-rename") {
-        const v = askName(`把合集「${col}」改名为：`, col, s.collections);
+        const v = validateShelfOrColName(confirmedVal, col, s.collections);
         if (!v) return false;
         s.collections[s.collections.indexOf(col)] = v;
         ws.forEach(f => { if (f.genre === s.name && f.collection === col) f.collection = v; });
+        mgNotice = `已将合集改名为「${v}」，点「确认保存（立即生效）」即可同步全站。`;
         return true;
       }
       if (act === "col-del") {
-        const n = ws.filter(f => f.genre === s.name && f.collection === col).length;
-        if (!window.confirm(`删除合集「${col}」？${n ? `其中 ${n} 部作品会变成「不归合集」，仍留在「${s.name}」分类。` : ""}`)) return false;
         s.collections.splice(s.collections.indexOf(col), 1);
         ws.forEach(f => { if (f.genre === s.name && f.collection === col) f.collection = ""; });
+        mgNotice = `已删除合集「${col}」，点「确认保存（立即生效）」即可同步全站。`;
         return true;
       }
       return false;
+    }
+
+    function promptAdminReauthForSave(msg) {
+      pendingCurationSave = true;
+      const gate = document.getElementById("authGate");
+      const errEl = document.getElementById("authError");
+      const userEl = document.getElementById("authUsername");
+      if (!userEl.value.trim()) userEl.value = "super";
+      errEl.textContent = msg || "首次直连保存请验证一次馆长口令（验证后自动保存，无需登录 GitHub）。";
+      gate.classList.remove("hidden");
+      document.getElementById("authPassword").focus();
+    }
+
+    async function saveCurationOnline() {
+      if (!mgCur) mgCur = normCuration(safeGetJson(CUR_DRAFT_KEY, null) || DATA.curation);
+      const stamp = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace("T", " ");
+      const payload = { ...normCuration(mgCur), updated_at: stamp };
+      if (!location.protocol.startsWith("http")) {
+        DATA.curation = payload;
+        safeSetJson(CUR_DRAFT_KEY, null);
+        mgNotice = "当前为本地离线文件模式，已在当前浏览器应用；如需写回仓库可点「导出 JSON」。";
+        applyCuration(DATA.curation);
+        renderOverview();
+        renderLibrary();
+        renderMagazine();
+        renderManage();
+        return;
+      }
+      const sess = safeGetJson("wenjun_bookhouse_session", null) || {};
+      if (!sess.adminToken) {
+        promptAdminReauthForSave("首次直连保存请验证一次馆长口令（验证后将直接保存并生效，无需再登录 GitHub）。");
+        return;
+      }
+      mgSaving = true;
+      mgNotice = "";
+      renderManage();
+      try {
+        const res = await fetch("/api/curation", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${sess.adminToken}`,
+          },
+          body: JSON.stringify({ curation: payload }),
+        });
+        if (res.status === 401) {
+          mgSaving = false;
+          safeSetJson("wenjun_bookhouse_session", { role: "admin" });
+          renderManage();
+          promptAdminReauthForSave("馆长直连凭证已过期，请重新验证一次馆长口令以直接保存。");
+          return;
+        }
+        if (res.status === 404 || res.status === 405) {
+          mgSaving = false;
+          mgNotice = "当前访问的是纯静态备用节点（无后端直存接口），改动已在本机预览；请在主站 book.trialmatch.xin 操作或点「导出 JSON」。";
+          renderManage();
+          return;
+        }
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok || !j.curation) {
+          mgSaving = false;
+          mgNotice = `保存未成功：${j.error || `HTTP ${res.status}`}`;
+          renderManage();
+          return;
+        }
+        mgSaving = false;
+        DATA.curation = j.curation;
+        mgCur = normCuration(j.curation);
+        safeSetJson(CUR_DRAFT_KEY, null);
+        mgNotice = "✓ 书架配置已确认保存并全站立即生效（无需登录 GitHub）！";
+        applyCuration(DATA.curation);
+        renderOverview();
+        renderLibrary();
+        renderMagazine();
+        renderManage();
+      } catch {
+        mgSaving = false;
+        mgNotice = "网络请求异常，请检查网络后重试「确认保存」。";
+        renderManage();
+      }
     }
 
     function setupManage() {
@@ -1585,6 +1773,21 @@
           a.click();
           return;
         }
+        if (act === "inline-cancel") {
+          mgInline = null;
+          mgNotice = "";
+          renderManage();
+          return;
+        }
+        if (act === "inline-ok") {
+          if (!mgInline) return;
+          const inp = document.getElementById("mgInlineInput");
+          const val = inp ? inp.value : "";
+          mgNotice = "";
+          const curAct = mgInline;
+          if (editShelves(curAct.act, curAct.shelf, curAct.col, val)) mgCommit(); else renderManage();
+          return;
+        }
         if (act.startsWith("shelf-") || act.startsWith("col-")) {
           mgNotice = "";
           if (editShelves(act, btn.dataset.shelf, btn.dataset.col)) mgCommit(); else renderManage();
@@ -1594,6 +1797,7 @@
         const weights = (DATA.weights && DATA.weights.masters) || {};
         const lastUpd = w => w.last_updated || (w.chapters.length ? w.chapters[w.chapters.length - 1].updated : "");
         mgNotice = "";
+        mgInline = null;
         if (act === "up") moveTo(id, mgCur.order.indexOf(id) - 1);
         else if (act === "down") moveTo(id, mgCur.order.indexOf(id) + 1);
         else if (act === "top") moveTo(id, 0);
@@ -1602,24 +1806,33 @@
         else if (act === "sort-recent") mgCur.order.sort((a, b) => lastUpd(byId[b]).localeCompare(lastUpd(byId[a])));
         else if (act === "list-all") mgCur.order.forEach(x => { mgCur.works[x].listed = true; });
         else if (act === "discard") { mgCur = publishedCuration(); mgNotice = "已恢复为线上配置。"; }
-        else if (act === "download" || act === "publish") {
+        else if (act === "download") {
           const text = curJson({ ...mgCur, updated_at: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace("T", " ") });
-          if (act === "download") {
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(new Blob([text + "\n"], { type: "application/json" }));
-            a.download = "curation.json"; a.click(); URL.revokeObjectURL(a.href);
-            mgNotice = "已下载 curation.json：放到项目根目录替换原文件，提交推送即可生效。";
-          } else {
-            let copied = false;
-            try { await navigator.clipboard.writeText(text + "\n"); copied = true; } catch {}
-            window.open(CUR_REPO_EDIT, "_blank", "noopener");
-            mgNotice = (copied ? "配置已复制到剪贴板。" : "浏览器不允许自动复制，请改用「下载配置文件」。")
-              + "在新打开的 GitHub 页面：全选删除原内容 → 粘贴 → 点 Commit changes。约 3 分钟后备用站更新，10 分钟内主站更新；生效后这里会显示「与线上一致」。";
-          }
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([text + "\n"], { type: "application/json" }));
+          a.download = "curation.json"; a.click(); URL.revokeObjectURL(a.href);
+          mgNotice = "已导出 curation.json 备份文件。";
           renderManage();
           return;
         }
+        else if (act === "publish") {
+          await saveCurationOnline();
+          return;
+        }
         mgCommit();
+      });
+      wrap.addEventListener("keydown", e => {
+        if (e.target && e.target.id === "mgInlineInput") {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const okBtn = wrap.querySelector('[data-mg="inline-ok"]');
+            if (okBtn) okBtn.click();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            mgInline = null;
+            renderManage();
+          }
+        }
       });
       wrap.addEventListener("change", e => {
         const el = e.target.closest("[data-mg]");
@@ -2604,19 +2817,50 @@
       });
 
       document.getElementById("btnCloseAuth").onclick = () => {
+        pendingCurationSave = false;
         gate.classList.add("hidden");
         errEl.textContent = "";
       };
 
-      document.getElementById("authForm").addEventListener("submit", e => {
+      document.getElementById("authForm").addEventListener("submit", async e => {
         e.preventDefault();
         const u = document.getElementById("authUsername").value.trim();
         const p = document.getElementById("authPassword").value;
         if (sha256Hex(u) === AUTH_HASHES.adminUser && sha256Hex(p) === AUTH_HASHES.adminPass) {
-          const sess = { role: "admin" };
+          let adminToken = "";
+          if (location.protocol.startsWith("http")) {
+            try {
+              const r = await fetch("/api/admin/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: u, password: p }),
+              });
+              if (r.ok) {
+                const j = await r.json();
+                if (j && j.token) adminToken = j.token;
+              }
+            } catch {}
+          }
+          const sess = adminToken ? { role: "admin", adminToken } : { role: "admin" };
           safeSetJson("wenjun_bookhouse_session", sess);
           document.getElementById("authPassword").value = "";
+          const resumeSave = pendingCurationSave;
+          pendingCurationSave = false;
+          const keepManageView = !document.getElementById("view-manage").classList.contains("hidden");
+          const currentDraft = mgCur;
           applyAuthSession(sess);
+          if (keepManageView) {
+            if (currentDraft) mgCur = currentDraft;
+            renderManage();
+          }
+          if (resumeSave) {
+            if (adminToken) {
+              await saveCurationOnline();
+            } else {
+              mgNotice = "当前节点未开启后端直存服务（若在主站请重启一次 wenjun-feedback.service；若在纯静态备用站请点「导出 JSON」）。";
+              renderManage();
+            }
+          }
         } else {
           errEl.textContent = "账号或口令有误。";
         }
@@ -2670,6 +2914,7 @@
       renderDocs("handbook");
       openFromHash();
       window.addEventListener("hashchange", openFromHash);
+      syncRemoteCuration();
 
       // Live auto-refresh only when running on server.py / dynamic host (avoids 404 polling on static sites)
       if (isDynamicHost && location.protocol.startsWith("http")) {
