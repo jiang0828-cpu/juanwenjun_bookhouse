@@ -1,0 +1,500 @@
+{
+  "masters": {
+    "digest-editor": {
+      "name": "市声斋主（文摘杂志 · 《街角》主编）",
+      "soul_hash": "bd31d153fd58"
+    },
+    "history-chronicle": {
+      "name": "兰台旧吏（微观史 · 历史叙事）",
+      "soul_hash": "7958ca26efe6"
+    },
+    "luyao-fiction": {
+      "name": "石耕（路遥派 · 现实主义小说）",
+      "soul_hash": "2719b3d592e9"
+    },
+    "mind-philosophy": {
+      "name": "知止（心性哲思 · 哲学讲席）",
+      "soul_hash": "cf7d56cfb2a7"
+    },
+    "philosophy-prose": {
+      "name": "负暄（哲思与生命散文）",
+      "soul_hash": "7bc0dd74c307"
+    },
+    "poetry-drama": {
+      "name": "弦外生（诗词与戏剧）",
+      "soul_hash": "5ad060c2d869"
+    },
+    "sociology-field": {
+      "name": "问津人（社会学田野观察）",
+      "soul_hash": "a98f065d807c"
+    }
+  },
+  "shelves": [
+    "小说连载:现实主义,浪漫主义,乡土纪实",
+    "短篇小说:折痕集,春水集,器物志",
+    "散文随笔:灯下随笔,山河手记",
+    "心性哲思:佛学与觉察,古典哲思,生命省思",
+    "文摘杂志:街角"
+  ],
+  "works": {
+    "W-001": {
+      "title": "北坡的灯",
+      "genre": "小说连载",
+      "collection": "现实主义",
+      "author": "石耕",
+      "cover": "",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "d5e5b28875d3",
+      "chapters": {
+        "01": {
+          "title": "第一章 四百三十块",
+          "words": 3289,
+          "hash": "ebb75052167b"
+        },
+        "02": {
+          "title": "第二章 修车铺的铁皮门",
+          "words": 1668,
+          "hash": "178de46ec884"
+        },
+        "03": {
+          "title": "第三章 裂缝",
+          "words": 1457,
+          "hash": "3da858ea7335"
+        },
+        "04": {
+          "title": "第四章 体面的价码",
+          "words": 3287,
+          "hash": "45f523827696"
+        },
+        "05": {
+          "title": "第五章 急诊楼下的烟屁股",
+          "words": 4017,
+          "hash": "04863f027f3c"
+        },
+        "06": {
+          "title": "第六章 秤",
+          "words": 4710,
+          "hash": "293d47cba084"
+        },
+        "07": {
+          "title": "第七章 东库区的霜",
+          "words": 2041,
+          "hash": "35dd2827154a"
+        },
+        "08": {
+          "title": "第八章 到店价",
+          "words": 2085,
+          "hash": "388d965267c1"
+        },
+        "09": {
+          "title": "第九章 条子",
+          "words": 2104,
+          "hash": "edc6b3547d93"
+        },
+        "10": {
+          "title": "第十章 灯泡",
+          "words": 1828,
+          "hash": "88bdc82ad459"
+        },
+        "11": {
+          "title": "第十一章 零下八度",
+          "words": 3214,
+          "hash": "9d28596277be"
+        }
+      }
+    },
+    "W-002": {
+      "title": "夜航船上的旧票根",
+      "genre": "短篇小说",
+      "collection": "折痕集",
+      "author": "石耕",
+      "cover": "",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "8aeb65d1efe4",
+      "chapters": {
+        "01": {
+          "title": "夜航船上的旧票根",
+          "words": 2928,
+          "hash": "cae9e2902a18"
+        },
+        "02": {
+          "title": "第2篇 青洲嘴",
+          "words": 2550,
+          "hash": "e5f7419ea828"
+        },
+        "03": {
+          "title": "第3篇 票根背面",
+          "words": 4074,
+          "hash": "a5484bccdf7c"
+        }
+      }
+    },
+    "W-003": {
+      "title": "半瓶止咳糖浆",
+      "genre": "散文随笔",
+      "collection": "灯下随笔",
+      "author": "负暄",
+      "cover": "",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "ba5a29cfd89b",
+      "chapters": {
+        "01": {
+          "title": "半瓶止咳糖浆",
+          "words": 1275,
+          "hash": "afa4992414f7"
+        },
+        "02": {
+          "title": "第2篇 后半夜的刻度",
+          "words": 1623,
+          "hash": "e4ae125041c9"
+        },
+        "03": {
+          "title": "第3篇 十毫升以下",
+          "words": 1629,
+          "hash": "cecd75f2dc65"
+        }
+      }
+    },
+    "W-004": {
+      "title": "一张崇祯十六年的麦账",
+      "genre": "历史特稿",
+      "collection": "微观史考",
+      "author": "兰台旧吏",
+      "cover": "",
+      "listed": false,
+      "auto_write": false,
+      "summary_hash": "8083bb254fca",
+      "chapters": {
+        "01": {
+          "title": "一张崇祯十六年的麦账",
+          "words": 765,
+          "hash": "867cc31bcf6c"
+        },
+        "02": {
+          "title": "第2篇 崇祯十六年的一页脚价草料账",
+          "words": 1703,
+          "hash": "3a18bcc3588f"
+        }
+      }
+    },
+    "W-005": {
+      "title": "县城晚八点的充电桩",
+      "genre": "社会学",
+      "collection": "田野切片",
+      "author": "问津人",
+      "cover": "",
+      "listed": false,
+      "auto_write": false,
+      "summary_hash": "b8c86e905c2a",
+      "chapters": {
+        "01": {
+          "title": "县城晚八点的充电桩",
+          "words": 766,
+          "hash": "7036a9566f70"
+        },
+        "02": {
+          "title": "第2篇 五块钱热水",
+          "words": 1449,
+          "hash": "15f540cf9de9"
+        }
+      }
+    },
+    "W-006": {
+      "title": "霜降夜行诗抄（三首）",
+      "genre": "诗词戏剧",
+      "collection": "行旅诗抄",
+      "author": "弦外生",
+      "cover": "",
+      "listed": false,
+      "auto_write": false,
+      "summary_hash": "edef50211b38",
+      "chapters": {
+        "01": {
+          "title": "霜降夜行诗抄（三首）",
+          "words": 284,
+          "hash": "ed7a81a0b40a"
+        },
+        "02": {
+          "title": "第2篇 霜降夜归抄（三首）",
+          "words": 375,
+          "hash": "30786b884cfa"
+        }
+      }
+    },
+    "W-007": {
+      "title": "九号工位的最后十五分钟（独幕剧）",
+      "genre": "诗词戏剧",
+      "collection": "独幕世相",
+      "author": "弦外生",
+      "cover": "",
+      "listed": false,
+      "auto_write": false,
+      "summary_hash": "70eaf8bd1e58",
+      "chapters": {
+        "01": {
+          "title": "九号工位的最后十五分钟（独幕剧）",
+          "words": 851,
+          "hash": "bca6121554e2"
+        },
+        "02": {
+          "title": "第2篇 试块",
+          "words": 1012,
+          "hash": "a44d9d791090"
+        }
+      }
+    },
+    "W-008": {
+      "title": "等车的人",
+      "genre": "短篇小说",
+      "collection": "春水集",
+      "author": "石耕",
+      "cover": "",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "9dd86fb0b79f",
+      "chapters": {
+        "01": {
+          "title": "等车的人",
+          "words": 746,
+          "hash": "d530ba72d1a5"
+        },
+        "02": {
+          "title": "第2篇 一把旧伞",
+          "words": 2784,
+          "hash": "46c79873ab0f"
+        },
+        "03": {
+          "title": "第3篇 还伞",
+          "words": 3154,
+          "hash": "ff386be82657"
+        },
+        "04": {
+          "title": "第4篇 十二块",
+          "words": 2432,
+          "hash": "c2a496174017"
+        }
+      }
+    },
+    "W-009": {
+      "title": "街角",
+      "genre": "文摘杂志",
+      "collection": "街角",
+      "author": "市声斋主 · 主编",
+      "cover": "",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "2649d7872a38",
+      "chapters": {
+        "01": {
+          "title": "创刊词｜街角有灯",
+          "words": 610,
+          "hash": "ef8b21190d9f"
+        },
+        "02": {
+          "title": "目录｜创刊号 · 2026 年 12 月",
+          "words": 432,
+          "hash": "95292bb0d2b6"
+        },
+        "03": {
+          "title": "街角故事｜多付的二十八块八",
+          "words": 1201,
+          "hash": "6ef5fdbd5c34"
+        },
+        "04": {
+          "title": "烟火人间｜菜市场七点半",
+          "words": 1027,
+          "hash": "aa346f6642cd"
+        },
+        "05": {
+          "title": "小满语｜日子里的五粒盐",
+          "words": 479,
+          "hash": "d93b2dfe2e7a"
+        },
+        "06": {
+          "title": "市井余味｜修表的老周",
+          "words": 906,
+          "hash": "807767864a3c"
+        },
+        "07": {
+          "title": "家常话｜我和母亲对了个暗号",
+          "words": 917,
+          "hash": "1b58596381be"
+        },
+        "08": {
+          "title": "巷口奇谈｜三楼的灯",
+          "words": 1274,
+          "hash": "07a0eb08cdfa"
+        },
+        "09": {
+          "title": "编后记｜下期还在这个街角",
+          "words": 378,
+          "hash": "273d2dcc8f48"
+        },
+        "10": {
+          "title": "卷首｜从街角抬头看天",
+          "words": 408,
+          "hash": "370e3cc00276"
+        },
+        "11": {
+          "title": "目录｜第二期 · 2026 年 12 月",
+          "words": 560,
+          "hash": "d5da0c0234de"
+        },
+        "12": {
+          "title": "世相人间｜老陈的抵押车",
+          "words": 1431,
+          "hash": "4c1b2a843483"
+        },
+        "13": {
+          "title": "人间博物｜探空气球的落点",
+          "words": 1188,
+          "hash": "784b2aac809e"
+        },
+        "14": {
+          "title": "破壁札记｜五个反常识的账",
+          "words": 636,
+          "hash": "28f08e93b12b"
+        },
+        "15": {
+          "title": "史海微尘｜万历年的驿站草料账",
+          "words": 1000,
+          "hash": "021763a10aac"
+        },
+        "16": {
+          "title": "田野切片｜三号机房的二手CT",
+          "words": 1106,
+          "hash": "0f7b1dddc585"
+        },
+        "17": {
+          "title": "荒诞一幕｜候车室第七排",
+          "words": 1279,
+          "hash": "02d8a851d462"
+        },
+        "18": {
+          "title": "编后记｜把窗子再推开半寸",
+          "words": 440,
+          "hash": "a12dd54340fd"
+        },
+        "19": {
+          "title": "世相人间｜修表摊上的赊账本",
+          "words": 2025,
+          "hash": "52ef719e16b0"
+        }
+      }
+    },
+    "W-010": {
+      "title": "那年夏末的绿皮车",
+      "genre": "短篇小说",
+      "collection": "春水集",
+      "author": "石耕",
+      "cover": "",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "eda4a6780d75",
+      "chapters": {
+        "01": {
+          "title": "第一章 晚自习后的北门糖水摊",
+          "words": 901,
+          "hash": "15611da765d4"
+        },
+        "02": {
+          "title": "第二章 站台上的红豆沙",
+          "words": 972,
+          "hash": "064f059e8437"
+        },
+        "03": {
+          "title": "第3篇 左耳不响的耳机",
+          "words": 3379,
+          "hash": "a86b055c0436"
+        }
+      }
+    },
+    "W-011": {
+      "title": "世间觉：重走两千五百年的思想之路",
+      "genre": "心性哲思",
+      "collection": "佛学与觉察",
+      "author": "知止",
+      "cover": "assets/cover_w011.jpg",
+      "listed": true,
+      "auto_write": false,
+      "summary_hash": "dad9269a3747",
+      "chapters": {
+        "01": {
+          "title": "序：为什么我们今天，还要重走这条两千五百年的思想之路",
+          "words": 693,
+          "hash": "c3f663fa27c8"
+        },
+        "02": {
+          "title": "第一章 无始无名——一切故事的起点",
+          "words": 857,
+          "hash": "6058a6515dfc"
+        },
+        "03": {
+          "title": "第二章 无明缘起——那个多余的“知”",
+          "words": 1393,
+          "hash": "8c11b8b8cc79"
+        },
+        "04": {
+          "title": "第三章 三毒六尘——风暴从六个口子灌进来",
+          "words": 1673,
+          "hash": "f29a5d2cc636"
+        },
+        "05": {
+          "title": "第四章 业力轮回——你一遍一遍上演的旧剧本",
+          "words": 1674,
+          "hash": "f546d42057a9"
+        },
+        "06": {
+          "title": "第五章 十二因缘——拆解苦的完整因果链",
+          "words": 1579,
+          "hash": "8dc9d432b51d"
+        },
+        "07": {
+          "title": "第六章 四法印——穿透幻象的四重真相",
+          "words": 1966,
+          "hash": "e790b36a05bd"
+        },
+        "08": {
+          "title": "第七章 般若空性——破执的智慧",
+          "words": 1593,
+          "hash": "8d57655dca56"
+        },
+        "09": {
+          "title": "第八章 明心见性——世间觉",
+          "words": 1615,
+          "hash": "412903d92c35"
+        },
+        "10": {
+          "title": "后记：写这本书时，我在和自己说话",
+          "words": 897,
+          "hash": "ee0f61088af4"
+        }
+      }
+    },
+    "W-012": {
+      "title": "庄子夜讲：从困局到逍遥",
+      "genre": "心性哲思",
+      "collection": "古典哲思",
+      "author": "知止",
+      "cover": "",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "8ffd64b83d39",
+      "chapters": {
+        "01": {
+          "title": "第一章 鲲鹏之困——你羡慕的自由，可能只是另一种高度的焦虑",
+          "words": 1423,
+          "hash": "a9ba3af14933"
+        },
+        "02": {
+          "title": "第二章 丧我之吹——把那个死死攥住的“我”松开半寸",
+          "words": 1432,
+          "hash": "7871f3da04c7"
+        }
+      }
+    }
+  }
+}

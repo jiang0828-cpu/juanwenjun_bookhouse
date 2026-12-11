@@ -40,6 +40,63 @@ class TimelineTest(unittest.TestCase):
         start = html.index("function renderDocs()")
         self.assertIn("DATA.changelog", html[start:start + 600])
 
+    def test_auto_detects_sentence_and_summary_edits_without_manual_note(self):
+        import argparse
+        import json
+        import shutil
+        import tempfile
+        from unittest import mock
+
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for item in ("masters", "works", "issues", "public"):
+                shutil.copytree(ROOT / item, tmp / item)
+            for fn in ("curation.json", "feedback.json", "platform_weights.json",
+                       "cloud_write_log.json", "PROJECT_HANDBOOK.md", "CHANGELOG.md"):
+                shutil.copy2(ROOT / fn, tmp / fn)
+
+            with mock.patch.multiple(
+                cli,
+                ROOT=tmp,
+                MASTERS_DIR=tmp / "masters",
+                WORKS_DIR=tmp / "works",
+                ISSUES_DIR=tmp / "issues",
+                PUBLIC_DIR=tmp / "public",
+                DIST_DIR=tmp / "dist",
+                FEEDBACK_FILE=tmp / "feedback.json",
+                WEIGHTS_FILE=tmp / "platform_weights.json",
+                CURATION_FILE=tmp / "curation.json",
+                WRITE_LOG_FILE=tmp / "cloud_write_log.json",
+            ):
+                # 1. Baseline sync creates .doc_sync_state.json & fills AUTO_CATALOG
+                cli.cmd_sync_docs(argparse.Namespace(note=""))
+                self.assertTrue((tmp / ".doc_sync_state.json").exists())
+                hb1 = (tmp / "PROJECT_HANDBOOK.md").read_text(encoding="utf-8")
+                self.assertIn("《世间觉：重走两千五百年的思想之路》", hb1)
+
+                # 2. Simulate user manually editing sentences in a chapter & summary in meta.json
+                ch1 = tmp / "works" / "W-011_awakening-in-the-world" / "chapters" / "01.md"
+                ch1.write_text(ch1.read_text(encoding="utf-8") + "\n加一句深夜自省的话。\n", encoding="utf-8")
+                meta_p = tmp / "works" / "W-011_awakening-in-the-world" / "meta.json"
+                meta = json.loads(meta_p.read_text(encoding="utf-8"))
+                meta["summary"] = "修改后更简净的一句按语。"
+                meta_p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+                # 3. Run sync-docs with NO manual --note -> must auto-detect and log both edits!
+                with mock.patch.object(cli, "now_str", return_value="2026-12-11 12:00"):
+                    cli.cmd_sync_docs(argparse.Namespace(note=""))
+                hb2 = (tmp / "PROJECT_HANDBOOK.md").read_text(encoding="utf-8")
+                self.assertIn("自动同步语句与内容变更：", hb2)
+                self.assertIn("精修《世间觉：重走两千五百年的思想之路》藏书按语", hb2)
+                self.assertIn("语句修订：《世间觉：重走两千五百年的思想之路》", hb2)
+
+                # 4. Subsequent run with no further edits is strictly idempotent
+                with mock.patch.object(cli, "now_str", return_value="2026-12-11 13:00"):
+                    cli.cmd_sync_docs(argparse.Namespace(note=""))
+                self.assertEqual(hb2, (tmp / "PROJECT_HANDBOOK.md").read_text(encoding="utf-8"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()

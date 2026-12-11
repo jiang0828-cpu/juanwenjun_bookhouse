@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -632,8 +633,116 @@ def sync_timeline(handbook: str, changelog: str) -> str:
                   lambda _: "\n".join(body), handbook, count=1)
 
 
+def _sha1(s: str) -> str:
+    return hashlib.sha1(s.encode("utf-8")).hexdigest()[:12]
+
+
+def build_doc_fingerprint(data: dict) -> dict:
+    """Deterministic content fingerprint (no timestamps) for detecting wording & catalog edits."""
+    masters_fp = {
+        m["id"]: {
+            "name": m.get("name", ""),
+            "soul_hash": _sha1(m.get("soul", "")),
+        }
+        for m in sorted(data.get("masters") or [], key=lambda x: x["id"])
+    }
+    shelves_fp = [
+        f"{s['name']}:{','.join(s.get('collections') or [])}"
+        for s in ((data.get("curation") or {}).get("shelves") or [])
+    ]
+    works_fp = {}
+    for w in sorted(data.get("works") or [], key=lambda x: x["id"]):
+        works_fp[w["id"]] = {
+            "title": w.get("title", ""),
+            "genre": w.get("genre", ""),
+            "collection": w.get("collection", ""),
+            "author": w.get("author_display", ""),
+            "cover": w.get("cover_image", ""),
+            "listed": bool(w.get("listed", True)),
+            "auto_write": bool(w.get("auto_write", True)),
+            "summary_hash": _sha1(w.get("summary", "")),
+            "chapters": {
+                c["id"]: {
+                    "title": c.get("title", ""),
+                    "words": int(c.get("words", 0)),
+                    "hash": _sha1(c.get("content", "")),
+                }
+                for c in (w.get("chapters") or [])
+            },
+        }
+    return {"masters": masters_fp, "shelves": shelves_fp, "works": works_fp}
+
+
+def diff_doc_fingerprint(old: dict, new: dict) -> list[str]:
+    """Summarize exact wording, chapter, summary, cover, category, or master modifications."""
+    notes: list[str] = []
+    old_m, new_m = old.get("masters") or {}, new.get("masters") or {}
+    for mid, m in new_m.items():
+        if mid not in old_m:
+            notes.append(f"新增驻馆先生「{m['name'].split('（')[0]}」")
+        elif old_m[mid].get("soul_hash") != m.get("soul_hash"):
+            notes.append(f"更新「{m['name'].split('（')[0]}」创作档案")
+
+    if (old.get("shelves") or []) != (new.get("shelves") or []):
+        notes.append("更新书架分类与合集结构")
+
+    old_w, new_w = old.get("works") or {}, new.get("works") or {}
+    for wid, w in new_w.items():
+        title = w.get("title", wid)
+        if wid not in old_w:
+            notes.append(f"新书上架《{title}》（{len(w.get('chapters') or {})}节）")
+            continue
+        ow = old_w[wid]
+        if ow.get("title") != title:
+            notes.append(f"作品更名《{ow.get('title')}》→《{title}》")
+        if ow.get("summary_hash") != w.get("summary_hash"):
+            notes.append(f"精修《{title}》藏书按语")
+        if ow.get("cover") != w.get("cover"):
+            notes.append(f"更新《{title}》书籍封面")
+        if (ow.get("genre"), ow.get("collection")) != (w.get("genre"), w.get("collection")):
+            col = f"·{w['collection']}" if w.get("collection") else ""
+            notes.append(f"调整《{title}》分类至「{w.get('genre', '')}{col}」")
+        och, nch = ow.get("chapters") or {}, w.get("chapters") or {}
+        for cid, c in nch.items():
+            ct = c.get("title", cid)
+            if cid not in och:
+                notes.append(f"《{title}》新增〈{ct}〉（{c.get('words', 0)}字）")
+            elif och[cid].get("hash") != c.get("hash") or och[cid].get("title") != ct:
+                ow_cnt, nw_cnt = och[cid].get("words", 0), c.get("words", 0)
+                delta = f"（{ow_cnt}→{nw_cnt}字）" if ow_cnt != nw_cnt else ""
+                notes.append(f"语句修订：《{title}》〈{ct}〉{delta}")
+    return notes
+
+
+def build_catalog_block(works: list[dict]) -> str:
+    """Build live markdown table of all works for PROJECT_HANDBOOK.md."""
+    rows = [
+        "<!-- AUTO_CATALOG_START -->",
+        "| 编号 | 作品名称 | 分类 · 合集 | 执笔先生 | 规模 | 状态 | 最新章节 |",
+        "| :---: | :--- | :--- | :--- | :---: | :---: | :--- |",
+    ]
+    for w in works:
+        col = f" · {w['collection']}" if w.get("collection") else ""
+        chs = w.get("chapters") or []
+        latest = chs[-1]["title"].replace("|", "｜") if chs else "—"
+        if len(latest) > 22:
+            latest = latest[:21] + "…"
+        if not w.get("listed", True):
+            st = "典藏停更"
+        elif not w.get("auto_write", True) or w.get("status") == "completed":
+            st = "在架完结"
+        else:
+            st = "在架连载"
+        rows.append(
+            f"| `{w['id']}` | 《{w['title'].replace('|', '｜')}》 | {w.get('genre', '')}{col} | "
+            f"{w.get('author_display', '')} | {len(chs)} 节 / {w.get('total_words', 0):,} 字 | {st} | {latest} |"
+        )
+    rows.append("<!-- AUTO_CATALOG_END -->")
+    return "\n".join(rows)
+
+
 def cmd_sync_docs(args: argparse.Namespace) -> int:
-    """Synchronize live stats, master weights, and changelog into PROJECT_HANDBOOK.md."""
+    """Synchronize live stats, catalog, master weights, wording diffs, and changelog into PROJECT_HANDBOOK.md."""
     data = load_all_data()
     hb_path = ROOT / "PROJECT_HANDBOOK.md"
     if not hb_path.exists():
@@ -642,11 +751,12 @@ def cmd_sync_docs(args: argparse.Namespace) -> int:
 
     total_words = sum(w["total_words"] for w in data["works"])
     total_chapters = sum(len(w["chapters"]) for w in data["works"])
+    listed_count = sum(1 for w in data["works"] if w.get("listed", True))
     weights = (data.get("weights") or {}).get("masters") or {}
 
     lines = [
         "<!-- AUTO_SYNC_START -->",
-        f"> **实时状态快照**（自动同步于 `{data['updated_at']}`）：驻馆大师 **{len(data['masters'])}** 位 · 已上线作品 **{len(data['works'])}** 部（共 **{total_chapters}** 节 / **{total_words:,}** 字） · 杂志刊期 **{len(data['issues'])}** 期 · 累计读者反馈 **{len(data['feedback'])}** 条。",
+        f"> **实时状态快照**（自动同步于 `{data['updated_at']}`）：驻馆大师 **{len(data['masters'])}** 位 · 馆藏作品 **{len(data['works'])}** 部（在架 **{listed_count}** 部，共 **{total_chapters}** 节 / **{total_words:,}** 字） · 杂志刊期 **2** 期 · 累计归档反馈 **{len(data['feedback'])}** 条。",
         "",
         "| 驻馆大师 | 主攻体裁 | 当前推荐权重 | 平均口碑分 | 状态 |",
         "| :--- | :--- | :---: | :---: | :---: |",
@@ -658,6 +768,21 @@ def cmd_sync_docs(args: argparse.Namespace) -> int:
         )
     lines.append("<!-- AUTO_SYNC_END -->")
     block = "\n".join(lines)
+    cat_block = build_catalog_block(data["works"])
+
+    state_path = ROOT / ".doc_sync_state.json"
+    new_fp = build_doc_fingerprint(data)
+    auto_changes: list[str] = []
+    if state_path.exists():
+        try:
+            old_fp = json.loads(state_path.read_text(encoding="utf-8"))
+            if old_fp != new_fp:
+                auto_changes = diff_doc_fingerprint(old_fp, new_fp)
+                state_path.write_text(json.dumps(new_fp, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except (OSError, ValueError):
+            state_path.write_text(json.dumps(new_fp, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
+        state_path.write_text(json.dumps(new_fp, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     orig_text = hb_path.read_text(encoding="utf-8")
     text = orig_text
@@ -668,13 +793,34 @@ def cmd_sync_docs(args: argparse.Namespace) -> int:
             text = re.sub(r"<!-- AUTO_SYNC_START -->[\s\S]*?<!-- AUTO_SYNC_END -->", lambda _: block, text, count=1)
     else:
         text = text.rstrip() + "\n\n" + block + "\n"
+
+    if "<!-- AUTO_CATALOG_START -->" in text and "<!-- AUTO_CATALOG_END -->" in text:
+        text = re.sub(r"<!-- AUTO_CATALOG_START -->[\s\S]*?<!-- AUTO_CATALOG_END -->", lambda _: cat_block, text, count=1)
+
     text = sync_timeline(text, data.get("changelog", ""))
 
-    if getattr(args, "note", None):
+    raw_note = (getattr(args, "note", None) or "").strip()
+    auto_summary = ""
+    if auto_changes:
+        shown = "；".join(auto_changes[:6])
+        if len(auto_changes) > 6:
+            shown += f" 等 {len(auto_changes)} 项变更"
+        auto_summary = shown
+
+    effective_note = ""
+    if raw_note and raw_note != "GitHub Actions 定时自动更新":
+        effective_note = f"{raw_note}（自动检测变更：{auto_summary}）" if auto_summary and auto_summary not in raw_note else raw_note
+    elif auto_summary:
+        prefix = "GitHub Actions 定时自动更新：" if raw_note == "GitHub Actions 定时自动更新" else "自动同步语句与内容变更："
+        effective_note = prefix + auto_summary
+    elif raw_note:
+        effective_note = raw_note
+
+    if effective_note:
         stats = f"（当前馆藏 {len(data['works'])} 部 / {total_words:,} 字）"
-        entry = f"- **[{now_str()}]** {args.note}{stats}"
+        entry = f"- **[{now_str()}]** {effective_note}{stats}"
         log_m = re.search(r"<!-- AUTO_LOG_START -->\n?- \*\*\[[^\]]*\]\*\* ([^\n]*)", text)
-        if log_m and log_m.group(1) == f"{args.note}{stats}":
+        if log_m and log_m.group(1) == f"{effective_note}{stats}":
             pass  # 内容没有变化，不重复记录
         elif "<!-- AUTO_LOG_START -->" in text and "<!-- AUTO_LOG_END -->" in text:
             text = re.sub(

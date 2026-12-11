@@ -64,8 +64,10 @@
    python bookhouse_cli.py auto-cycle --note "<本次迭代说明>"
    ```
    `auto-cycle` 会依次完成 `evolve` → 全量 `scan` → 同步 `PROJECT_HANDBOOK.md` → `build-static`（含 `node --check` 语法熔断与原子替换 `dist/index.html`）。
-4. **发布同步**：先 `git pull`，更新后 `git add -A`、`git commit`、`git push`。推送后 Actions 自动发布备用站，主站 10 分钟内自动同步。
-5. **测试**：改动 `bookhouse_cli.py` 后运行 `python -m unittest discover -s tests`。
+4. **发布同步（四端标准流程）**：
+   - 若在云端 AI 服务器（`13.214.60.169`）修改：先 `git fetch origin && git rebase origin/main`，跑完单测与 `auto-cycle` 后本地 `git commit`；随后在本地 Windows 执行 `git fetch cloud main; git reset --hard cloud/main; git push origin main` 一键无冲突推送。
+   - 若直接修改了任意章节语句、标题或按语：`auto-cycle`（以及 GitHub Actions 的 `push` 自动任务）会通过 `.doc_sync_state.json` 自动识别变更的章节/字数并实时同步到 `PROJECT_HANDBOOK.md` 与线上「书屋手记」。
+5. **测试**：改动代码后运行 `python3 -m unittest discover -s tests`。
 
 ---
 
