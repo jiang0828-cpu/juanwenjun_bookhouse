@@ -132,10 +132,10 @@ class FlowTest(SandboxCase):
         with mock.patch.dict(os.environ, KEY), mock.patch.object(cw, "call_llm", return_value=GOOD):
             cw.main([])  # morning: one chapter for every work
             self.assertEqual(self.total(), self.base + self.n_works)
-            cw.main([])  # evening: fill up to the site cap of 15
-            self.assertEqual(len(self.published()), 15)
+            cw.main([])  # evening: fill up to the site cap of 20
+            self.assertEqual(len(self.published()), 20)
             cw.main([])  # cap reached: nothing more
-            self.assertEqual(len(self.published()), 15)
+            self.assertEqual(len(self.published()), 20)
         per_work = {}
         for e in self.published():
             per_work[e["work"]] = per_work.get(e["work"], 0) + 1
@@ -158,6 +158,14 @@ class FlowTest(SandboxCase):
         self.assertIn("往事旧闻与历史见闻独立短篇小说集《折痕集》", usr_p15)
         self.assertIn("四大旧事维度", usr_p15)
         self.assertIn("绝不沿用前篇人物", usr_p15)
+
+        self.assertIn("W-017_qiyun-night-rules", works)
+        w17 = works["W-017_qiyun-night-rules"]
+        sys_p17, usr_p17 = cw.build_prompts(w17, 4, "上一章结尾")
+        self.assertIn("青灯客", sys_p17)
+        self.assertIn("请继续创作长篇连载《栖云镇守夜规条》第四章", usr_p17)
+        self.assertIn("陆知行", usr_p17)
+        self.assertIn("沈青禾", usr_p17)
 
     def test_per_work_max_two(self) -> None:
         with mock.patch.dict(os.environ, {**KEY, "LLM_DAILY_LIMIT": "99"}), \

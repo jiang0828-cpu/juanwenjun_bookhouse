@@ -496,7 +496,7 @@ def main(argv: list[str] | None = None) -> int:
         print("LLM_API_KEY / LLM_FALLBACK_API_KEY not set; skipping cloud draft (existing works remain untouched).")
         return 0
 
-    site_cap = env_int("LLM_DAILY_LIMIT", 15)
+    site_cap = env_int("LLM_DAILY_LIMIT", 20)
     work_max = env_int("LLM_WORK_DAILY_MAX", 2)
     day = today_bjt()
     log = load_log()

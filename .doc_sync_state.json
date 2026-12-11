@@ -4,6 +4,10 @@
       "name": "市声斋主（文摘杂志 · 《街角》主编）",
       "soul_hash": "bd31d153fd58"
     },
+    "folklore-mystery": {
+      "name": "青灯客（中式民俗 · 规则轻悬疑）",
+      "soul_hash": "6ac68b898cc9"
+    },
     "history-chronicle": {
       "name": "兰台旧吏（微观史 · 历史叙事）",
       "soul_hash": "7958ca26efe6"
@@ -46,7 +50,7 @@
     }
   },
   "shelves": [
-    "小说连载:都市言情,现实主义,浪漫主义,乡土纪实",
+    "小说连载:民俗悬疑,都市言情,现实主义,浪漫主义,乡土纪实",
     "社会观察:世界见闻,区域深描,结构解剖,实践手记",
     "短篇小说:折痕集,浪漫主义,春水集,器物志",
     "心性哲思:佛学与觉察,古典哲思,生命省思",
@@ -863,6 +867,33 @@
           "title": "第五章 十点钟的红蓝铅笔",
           "words": 4192,
           "hash": "be3c864f10f1"
+        }
+      }
+    },
+    "W-017": {
+      "title": "栖云镇守夜规条",
+      "genre": "小说连载",
+      "collection": "民俗悬疑",
+      "author": "青灯客",
+      "cover": "assets/cover_w017.jpg",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "21e71df7424f",
+      "chapters": {
+        "01": {
+          "title": "第一章 塑封在墙上的七条守则",
+          "words": 5213,
+          "hash": "d7ad524c761f"
+        },
+        "02": {
+          "title": "第二章 多出来的第七张白脸",
+          "words": 3548,
+          "hash": "bd3c4ac9b946"
+        },
+        "03": {
+          "title": "第三章 一九九四年停敲的更锣",
+          "words": 4440,
+          "hash": "e4dc653d06cf"
         }
       }
     }

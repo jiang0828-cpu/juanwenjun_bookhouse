@@ -351,6 +351,37 @@ class HardeningTest(unittest.TestCase):
             for yr in ("2024年", "2025年", "2026年"):
                 self.assertNotIn(yr, txt)
 
+    def test_qingdengke_folklore_master_and_qiyun_serial(self) -> None:
+        specs = cli.load_masters_spec()
+        self.assertIn("folklore-mystery", specs)
+        self.assertEqual(specs["folklore-mystery"]["pen_name"], "青灯客")
+
+        w017 = ROOT / "works" / "W-017_qiyun-night-rules"
+        meta = json.loads((w017 / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["id"], "W-017")
+        self.assertEqual(meta["title"], "栖云镇守夜规条")
+        self.assertEqual(meta["author_display"], "青灯客")
+        self.assertEqual(meta["genre"], "小说连载")
+        self.assertEqual(meta["collection"], "民俗悬疑")
+        self.assertEqual(meta["status"], "serializing")
+        self.assertTrue(meta["auto_write"]["enabled"])
+        self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
+        self.assertTrue((w017 / "BLUEPRINT.md").is_file())
+        self.assertTrue((w017 / "LEDGER.md").is_file())
+
+        prio = cw.load_priority(ROOT / "write_priority.json")
+        self.assertIn("W-017", prio)
+
+        chapters = sorted((w017 / "chapters").glob("*.md"), key=cli.chapter_sort_key)
+        self.assertGreaterEqual(len(chapters), 3)
+        for ch_path in chapters[:3]:
+            txt = ch_path.read_text(encoding="utf-8")
+            self.assertGreaterEqual(cli.count_cjk(txt), 3200, f"{ch_path.name} too short")
+            scan = cli.scan_text(txt)
+            self.assertEqual(scan["tells_per_1k"], 0.0, f"{ch_path.name} has AI tells: {scan}")
+            for yr in ("2024年", "2025年", "2026年"):
+                self.assertNotIn(yr, txt)
+
 
 
 if __name__ == "__main__":
