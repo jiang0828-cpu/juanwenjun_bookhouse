@@ -376,10 +376,12 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
                 if first_line:
                     existing_titles.append(first_line)
         prev_list = "、".join(f"〈{t}〉" for t in existing_titles) or "无"
+        anth_style = meta.get("anthology_style") or f"{coll or genre}独立短篇小说集"
+        anth_dims = meta.get("anthology_dimensions") or "作品设定中的四大主题维度"
         task = (
-            f"请为浪漫主义独立短篇小说集《{title}》创作第 {next_num} 篇全新独立短篇小说，以 `# 第{next_num}篇 诗意具体标题` 开头（阿拉伯数字篇号）。\n"
-            f"已收录篇目：{prev_list}。本篇必须切换**全新的主题维度**（在「青春与擦肩的清白悸动」「对抗功利的孤绝匠心与守诺」「陌生人之间的温柔代偿与救赎」「岁月重逢的物哀与故园微光」四大浪漫主义维度中轮换）、"
-            "全新的时代年份（2023年及以前）、全新的地域节令风物、全新的人物姓名与核心信物，绝不沿用前篇人物或重复前篇题材！"
+            f"请为{anth_style}《{title}》创作第 {next_num} 篇全新独立短篇小说，以 `# 第{next_num}篇 具体质朴或诗意标题` 开头（阿拉伯数字篇号）。\n"
+            f"已收录篇目：{prev_list}。本篇必须切换**全新的主题维度**（在{anth_dims}中轮换）、"
+            "全新的时代年份（2023年及以前）、全新的地域风物与行当背景、全新的人物姓名与核心旧物/信物，绝不沿用前篇人物或重复前篇题材！"
         )
     elif meta.get("status") == "serializing" or genre == "小说连载":
         cn = cn_num(next_num)

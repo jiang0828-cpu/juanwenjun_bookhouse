@@ -16,6 +16,10 @@
       "name": "知止（心性哲思 · 哲学讲席）",
       "soul_hash": "e68899d4318b"
     },
+    "oldtimes-fiction": {
+      "name": "怀砚（往事旧闻 · 时代折痕短篇小说）",
+      "soul_hash": "b2ea1c3f89b2"
+    },
     "philosophy-prose": {
       "name": "负暄（哲思与生命散文）",
       "soul_hash": "7bc0dd74c307"
@@ -34,7 +38,7 @@
     }
   },
   "shelves": [
-    "短篇小说:浪漫主义,春水集,折痕集,器物志",
+    "短篇小说:折痕集,浪漫主义,春水集,器物志",
     "小说连载:现实主义,浪漫主义,乡土纪实",
     "心性哲思:佛学与觉察,古典哲思,生命省思",
     "散文随笔:灯下随笔,山河手记",
@@ -524,6 +528,33 @@
           "title": "第3篇 寄往乌苏里江的蓝墨水信",
           "words": 4004,
           "hash": "d69104cdee69"
+        }
+      }
+    },
+    "W-015": {
+      "title": "折痕集",
+      "genre": "短篇小说",
+      "collection": "折痕集",
+      "author": "怀砚",
+      "cover": "assets/cover_w015.jpg",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "dc8271a72f46",
+      "chapters": {
+        "01": {
+          "title": "第1篇 琉璃厂修书匠的空白册页",
+          "words": 4713,
+          "hash": "f9d40478c1a6"
+        },
+        "02": {
+          "title": "第2篇 一九八九年的锅炉房象棋王",
+          "words": 4789,
+          "hash": "3d50a737f5ba"
+        },
+        "03": {
+          "title": "第3篇 南门茶馆里的说书盲先生",
+          "words": 4349,
+          "hash": "2dbd23a49306"
         }
       }
     }

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 00:34",
+  "updated_at": "2026-12-12 01:00",
   "masters": {
     "luyao-fiction": {
       "weight": 1.16,
@@ -48,7 +48,13 @@
       "avg_rating": 9.2,
       "feedback_count": 0,
       "status": "boosted"
+    },
+    "oldtimes-fiction": {
+      "weight": 1.26,
+      "avg_rating": 9.3,
+      "feedback_count": 0,
+      "status": "boosted"
     }
   },
-  "next_issue_focus": "冻土初融时的深情、微光与不合时宜的守望"
+  "next_issue_focus": "旧账折痕里的真规矩与冻土初融时的微光"
 }

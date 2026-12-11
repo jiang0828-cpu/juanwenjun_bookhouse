@@ -259,6 +259,33 @@ class HardeningTest(unittest.TestCase):
             for yr in ("2024年", "2025年", "2026年"):
                 self.assertNotIn(yr, txt)
 
+    def test_huaiyan_oldtimes_master_and_zhehenji_anthology(self) -> None:
+        specs = cli.load_masters_spec()
+        self.assertIn("oldtimes-fiction", specs)
+        self.assertEqual(specs["oldtimes-fiction"]["pen_name"], "怀砚")
+
+        w015 = ROOT / "works" / "W-015_zhehenji"
+        meta = json.loads((w015 / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["title"], "折痕集")
+        self.assertEqual(meta["author_display"], "怀砚")
+        self.assertEqual(meta["collection"], "折痕集")
+        self.assertTrue(meta["anthology"])
+        self.assertTrue(meta["auto_write"]["enabled"])
+        self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
+
+        prio = cw.load_priority(ROOT / "write_priority.json")
+        self.assertIn("W-015", prio)
+
+        chapters = sorted((w015 / "chapters").glob("*.md"), key=cli.chapter_sort_key)
+        self.assertGreaterEqual(len(chapters), 3)
+        for ch_path in chapters[:3]:
+            txt = ch_path.read_text(encoding="utf-8")
+            self.assertGreaterEqual(cli.count_cjk(txt), 3200, f"{ch_path.name} too short")
+            scan = cli.scan_text(txt)
+            self.assertEqual(scan["tells_per_1k"], 0.0, f"{ch_path.name} has AI tells: {scan}")
+            for yr in ("2024年", "2025年", "2026年"):
+                self.assertNotIn(yr, txt)
+
 
 
 if __name__ == "__main__":

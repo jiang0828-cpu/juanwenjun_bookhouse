@@ -151,6 +151,14 @@ class FlowTest(SandboxCase):
         self.assertIn("全新独立短篇小说", usr_p)
         self.assertIn("绝不沿用前篇人物", usr_p)
 
+        self.assertIn("W-015_zhehenji", works)
+        w15 = works["W-015_zhehenji"]
+        sys_p15, usr_p15 = cw.build_prompts(w15, 4, "上一篇结尾")
+        self.assertIn("怀砚", sys_p15)
+        self.assertIn("往事旧闻与历史见闻独立短篇小说集《折痕集》", usr_p15)
+        self.assertIn("四大旧事维度", usr_p15)
+        self.assertIn("绝不沿用前篇人物", usr_p15)
+
     def test_per_work_max_two(self) -> None:
         with mock.patch.dict(os.environ, {**KEY, "LLM_DAILY_LIMIT": "99"}), \
              mock.patch.object(cw, "call_llm", return_value=GOOD):

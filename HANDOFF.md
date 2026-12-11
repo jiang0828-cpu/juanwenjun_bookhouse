@@ -4,7 +4,7 @@
 
 ---
 
-## 一、当前项目状态快照（截至 2026-12-11 · v3.38）
+## 一、当前项目状态快照（截至 2026-12-11 · v3.39）
 
 - **权威源（以它为准）**：GitHub 公开仓库 `https://github.com/jiang0828-cpu/juanwenjun_bookhouse`（`main` 分支）。GitHub Actions 机器人会定时提交，任何修改前先拉取最新 `origin/main`。
 - **四端协同工作区**：
@@ -19,7 +19,8 @@
 | `https://jiang0828-cpu.github.io/juanwenjun_bookhouse/` | 备用站（纯静态） | Actions 发布到 `gh-pages` 分支 |
 | `https://gitee.com/xinghancanlan2026/juanwenjun_bookhouse` | Gitee 私有镜像备份 | Actions `Mirror to Gitee` 在 push / 自动发布后全分支自动同步 |
 
-- **馆藏现状**：**8** 位驻馆笔名作家、**13** 部作品（其中 **9** 部在架、**4** 部典藏停更，实时节数与字数以 `PROJECT_HANDBOOK.md` 自动快照为准）：
+- **馆藏现状**：**9** 位驻馆笔名作家、**14** 部作品（其中 **10** 部在架、**4** 部典藏停更，实时节数与字数以 `PROJECT_HANDBOOK.md` 自动快照为准）：
+  - `W-015` 《折痕集》（短篇小说 · 折痕集，**怀砚**，往事旧闻与历史见闻独立短篇小说总集，已开启 `anthology` 定期自动更新，首发三篇不同年代主题新作，配水墨雨窗煤油灯折纸专属书封）
   - `W-014` 《春水集》（短篇小说 · 浪漫主义，**晚舟**，独立短篇小说总集，已开启 `anthology` 定期自动更新，首发三篇不同主题新作，配水墨桃花夜舟专属书封）
   - `W-012` 《庄子夜讲：从困局到逍遥》（心性哲思 · 古典哲思，**知止**，在架连载）
   - `W-011` 《世间觉：重走两千五百年的思想之路》（心性哲思 · 佛学与觉察，**知止**，10 节在架完结，配水墨夜窗专属书封与一章一偈 8 幅圆窗禅意插画）
@@ -36,7 +37,7 @@
   - **书屋管理直连生效（v3.37）**：书架分类/合集支持行内输入框与「确认 / 取消」直接操作（无浏览器 `prompt/confirm` 弹窗）；修改陈列、主推、上下架、停更、角标或分类后，直接点**「确认保存（立即生效）」**即可通过 `POST /api/curation` 存入主站 SQLite（`/var/lib/wenjun_bookhouse/feedback.db`），全站读者刷新即刻生效，**全程无需打开或登录 GitHub**。
 - **云端续写与反馈进化双闭环已开启**：
   - 每日定时：北京时间 `05:07` / `20:07` GitHub Actions 错峰运行（配半日防重 `LLM_SLOT_DEDUP` + 阿里云 `05:25` / `20:25` 看门狗 `deploy/trigger_auto_publish.py` 自动补触发）。
-  - 公网反馈与书架回拉：主站 `deploy/feedback_server.py` 持久化收集读者反馈（`/api/feedback`）与馆长书架配置（`/api/curation`）；定时任务首先运行 `feedback_evolve.py` 自动从主站同步最新 `curation.json` 并对读者反馈执行章节精修（含历史备份与 AI 腔熔断）与先生档案进化，随后运行 `cloud_auto_write.py` 续写新章（每部每天 ≤2 章、全站每天 ≤10 章）。
+  - 公网反馈与书架回拉：主站 `deploy/feedback_server.py` 持久化收集读者反馈（`/api/feedback`）与馆长书架配置（`/api/curation`）；定时任务首先运行 `feedback_evolve.py` 自动从主站同步最新 `curation.json` 并对读者反馈执行章节精修（含历史备份与 AI 腔熔断）与先生档案进化，随后运行 `cloud_auto_write.py` 续写新章（每部每天 ≤2 章、全站每天 ≤15 章）。
 
 ---
 
@@ -64,7 +65,7 @@
 
 ## 三、日常更新与创作铁律（Claude / Codex 必须遵守）
 
-1. **笔名铁律**：所有作家必须使用中文笔名创作与对外署名（**石耕、兰台旧吏、负暄、问津人、弦外生、市声斋主、知止、晚舟**）；新增大师必须执行：
+1. **笔名铁律**：所有作家必须使用中文笔名创作与对外署名（**石耕、兰台旧吏、负暄、问津人、弦外生、市声斋主、知止、晚舟、怀砚**）；新增大师必须执行：
    ```bash
    python3 bookhouse_cli.py new-master --id <id> --pen-name "<笔名>" --school "<流派>" --genre "<体裁>" --tagline "<宣言>" --craft "<铁律>"
    ```
