@@ -200,13 +200,25 @@
     .frontispiece {
       background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--walnut);
       border-radius: 8px; padding: 24px 28px; margin-bottom: 24px;
-      display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 24px; align-items: start;
+      display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 24px; align-items: start;
     }
     .book-cover-art {
-      height: 158px; border-radius: 4px 7px 7px 4px; color: #FAF4E6; padding: 14px 12px;
+      height: 164px; border-radius: 3px 7px 7px 3px; color: #FAF4E6; padding: 14px 12px;
       display: flex; flex-direction: column; justify-content: space-between;
       border-left: 6px solid var(--amber); box-shadow: 4px 6px 14px rgba(42, 31, 23, 0.18);
+      position: relative; overflow: hidden;
     }
+    .book-cover-art.has-img {
+      border-left: 4px solid rgba(20, 24, 19, 0.65);
+      background-size: cover !important; background-position: center !important;
+      box-shadow: inset 4px 0 8px rgba(0, 0, 0, 0.35), 4px 8px 18px rgba(32, 24, 18, 0.25);
+    }
+    .book-cover-art.has-img::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(16, 22, 18, 0.78) 0%, rgba(16, 22, 18, 0.32) 48%, rgba(16, 22, 18, 0.12) 68%, rgba(16, 22, 18, 0.72) 100%);
+    }
+    .book-cover-art.has-img > * { position: relative; z-index: 1; }
+    .cover-sub { font-size: 10.5px; line-height: 1.35; color: rgba(250, 244, 230, 0.86); margin-top: 4px; font-weight: 400; }
     .cover-kicker { font-size: 10px; letter-spacing: 0.1em; color: #E2C5A8; }
     .cover-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
     .cover-author { font-size: 11px; color: #D8CFC2; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 6px; }
@@ -1644,12 +1656,23 @@
       const ch = w.chapters[currentChIdx] || w.chapters[0];
       const st = GENRE_STYLE[w.genre] || { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519, #5B3522)", code: "藏书" };
 
+      const coverHtml = w.cover_image
+        ? `<div class="book-cover-art has-img" style="background-image:url('${esc(w.cover_image)}');">
+             <div>
+               <div class="cover-kicker" style="color:rgba(240,224,198,0.88);">文隽书屋 · ${esc(st.code)}</div>
+               <div class="cover-title" style="font-size:20px;margin-top:6px;letter-spacing:0.06em;text-shadow:0 1px 6px rgba(0,0,0,0.55);">${esc(w.cover_short_title || w.title)}</div>
+               ${w.cover_subtitle ? `<div class="cover-sub" style="text-shadow:0 1px 4px rgba(0,0,0,0.55);">${esc(w.cover_subtitle)}</div>` : ""}
+             </div>
+             <div class="cover-author" style="border-top-color:rgba(255,255,255,0.24);color:#F3EAD8;">${esc(w.author_display)} 著</div>
+           </div>`
+        : `<div class="book-cover-art" style="background:${st.bg};border-left-color:${st.color};">
+             <div class="cover-kicker">文隽书屋 · ${st.code}</div>
+             <div class="cover-title">《${esc(w.title)}》</div>
+             <div class="cover-author">${esc(w.author_display)}</div>
+           </div>`;
+
       document.getElementById("readerFrontispiece").innerHTML = `
-        <div class="book-cover-art" style="background:${st.bg};border-left-color:${st.color};">
-          <div class="cover-kicker">文隽书屋 · ${st.code}</div>
-          <div class="cover-title">《${esc(w.title)}》</div>
-          <div class="cover-author">${esc(w.author_display)}</div>
-        </div>
+        ${coverHtml}
         <div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="badge">${esc(w.genre)}</span>
