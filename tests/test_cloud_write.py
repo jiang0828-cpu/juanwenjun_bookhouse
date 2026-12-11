@@ -16,7 +16,7 @@ GOOD = "# 第五章 冷库的账\n\n" + "周明远把三百块钱塞进信封，
 SHORT = "# 第五章\n\n太短。"
 CLEAN_ENV = {k: "" for k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_FALLBACK_API_KEY", "LLM_FALLBACK_BASE_URL",
                               "LLM_FALLBACK_MODEL", "LLM_DAILY_LIMIT", "LLM_WORK_DAILY_MAX", "LLM_MAX_ATTEMPTS",
-                              "SENSITIVE_WORDS")}
+                              "SENSITIVE_WORDS", "EDITORIAL_LLM_REVIEW")}
 KEY = {"LLM_API_KEY": "test-key"}
 
 

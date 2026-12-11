@@ -329,6 +329,79 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_audit(args: argparse.Namespace) -> int:
+    """Run Chief Publishing & Safety Officer '衡文' five-dimension audit on a file, work, or whole catalog."""
+    import publishing_guard as pg
+
+    max_tells = float(getattr(args, "max_ai_tells", 1.5))
+    strict = bool(getattr(args, "strict", True))
+    fail_on_err = bool(getattr(args, "fail_on_error", False))
+    target = getattr(args, "path", "") or ""
+
+    if not target:
+        cat = pg.audit_catalog(
+            ROOT,
+            include_unlisted=bool(getattr(args, "all_unlisted", False)),
+            max_ai_tells=max_tells,
+            strict=strict,
+        )
+        st = "PASS" if cat["ok"] else "FAIL"
+        print(
+            f"=== 总编审兼作品安全官「{cat['officer']['pen_name']}」五维巡检 [{st}] ===\n"
+            f"审校作品: {cat['works_audited']} 部 | 审校章节: {cat['chapters_audited']} 节 | "
+            f"阻断硬伤: {cat['total_errors']} 处 | 挑剔提示: {cat['total_warnings']} 处"
+        )
+        for w in cat["works"]:
+            wst = "OK" if w["ok"] else f"ERR({w['error_count']})"
+            print(f"  [{wst:7s}] {w['id']} 《{w['title']}》 (era={w['era_profile']}, {w['chapter_count']}节, warn={w['warning_count']})")
+            for ww in w.get("work_warnings", []):
+                print(f"      [WARN] {ww}")
+            for ch in w["chapters"]:
+                for e in ch["errors"]:
+                    print(f"      [BLOCK] {ch['file']} ({e['dimension']}): {e['message']}")
+                for wn in ch["warnings"]:
+                    print(f"      [WARN ] {ch['file']} ({wn['dimension']}): {wn['message']}")
+        return 1 if (fail_on_err and not cat["ok"]) else 0
+
+    p = Path(target).expanduser().resolve()
+    if p.is_dir():
+        rep = pg.audit_work_dir(p, max_ai_tells=max_tells, strict=strict)
+        st = "PASS" if rep["ok"] else "FAIL"
+        print(f"=== 「衡文」单书五维审校: 《{rep['title']}》 [{st}] (era={rep['era_profile']}, {rep['chapter_count']}节) ===")
+        for ch in rep["chapters"]:
+            cst = "OK" if ch["ok"] else "BLOCK"
+            print(f"  [{cst:5s}] {ch['file']} 〈{ch['title']}〉 | {ch['cjk_chars']}字 | AI腔 {ch['tells_per_1k']}/千字")
+            for e in ch["errors"]:
+                print(f"      [BLOCK] [{e['dimension']}] {e['message']}")
+            for wn in ch["warnings"]:
+                print(f"      [WARN ] [{wn['dimension']}] {wn['message']}")
+        return 1 if (fail_on_err and not rep["ok"]) else 0
+
+    # Single markdown file audit
+    meta = {}
+    prev_tail = ""
+    if p.parent.name == "chapters" and (p.parent.parent / "meta.json").exists():
+        meta = json.loads((p.parent.parent / "meta.json").read_text(encoding="utf-8"))
+        sibs = sorted(p.parent.glob("*.md"), key=chapter_sort_key)
+        if p in sibs and sibs.index(p) > 0:
+            prev_tail = sibs[sibs.index(p) - 1].read_text(encoding="utf-8", errors="replace")[-1600:]
+    rep = pg.audit_draft(
+        p.read_text(encoding="utf-8", errors="replace"),
+        meta=meta,
+        last_tail=prev_tail,
+        max_ai_tells=max_tells,
+        scan_fn=scan_text,
+        strict=strict,
+    )
+    st = "PASS" if rep["ok"] else "BLOCK"
+    print(f"File: {p.name} [{st}] | era={rep['era_profile']} | {rep['scan']['cjk_chars']}字 | AI腔: {rep['scan']['tells_per_1k']}/千字")
+    for e in rep["errors"]:
+        print(f"  [BLOCK] [{e['dimension']}] {e['message']}")
+    for wn in rep["warnings"]:
+        print(f"  [WARN ] [{wn['dimension']}] {wn['message']}")
+    return 1 if (fail_on_err and not rep["ok"]) else 0
+
+
 def load_all_data() -> dict:
     specs = load_masters_spec()
     masters = []
@@ -410,11 +483,40 @@ def load_all_data() -> dict:
     write_log = full_log[:300]
     set_last_updated(works, full_log)
 
+    import publishing_guard as pg
+
+    charter_path = ROOT / "editorial" / "SAFETY_OFFICER_CHARTER.md"
+    charter_md = charter_path.read_text(encoding="utf-8") if charter_path.exists() else ""
+    cat_audit = pg.audit_catalog(ROOT, include_unlisted=False, max_ai_tells=1.5, strict=True)
+    safety_officer = {
+        **pg.OFFICER_PROFILE,
+        "charter": charter_md,
+        "works_audited": cat_audit["works_audited"],
+        "chapters_audited": cat_audit["chapters_audited"],
+        "ok": cat_audit["ok"],
+        "total_errors": cat_audit["total_errors"],
+        "total_warnings": cat_audit["total_warnings"],
+        "works": [
+            {
+                "id": w["id"],
+                "title": w["title"],
+                "era_profile": w["era_profile"],
+                "chapter_count": w["chapter_count"],
+                "ok": w["ok"],
+                "error_count": w["error_count"],
+                "warning_count": w["warning_count"],
+                "max_tells": max((c["tells_per_1k"] for c in w["chapters"]), default=0.0),
+            }
+            for w in cat_audit["works"]
+        ],
+    }
+
     return {
         "platform_name": "文隽书屋",
-        "subtitle": "多大师协同创作 · 双盲审严选 · 自我进化文学馆",
+        "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
         "updated_at": now_str(),
         "masters": masters,
+        "safety_officer": safety_officer,
         "works": works,
         "issues": issues,
         "feedback": feedback,
@@ -518,11 +620,17 @@ def public_data(data: dict) -> dict:
         mid: {"weight": w.get("weight", 1.0)}
         for mid, w in ((data.get("weights") or {}).get("masters") or {}).items()
     }
-    drop = ("masters", "weights", "feedback", "handbook", "changelog", "write_log", "curation")
+    drop = ("masters", "weights", "feedback", "handbook", "changelog", "write_log", "curation", "safety_officer")
     out = {k: v for k, v in data.items() if k not in drop}
     works = [w for w in data["works"] if w.get("listed", True)]
+    so = data.get("safety_officer")
+    pub_so = {
+        k: so[k]
+        for k in ("id", "pen_name", "name", "role", "tagline", "dimensions", "works_audited", "chapters_audited", "ok")
+        if isinstance(so, dict) and k in so
+    } if isinstance(so, dict) else {}
     out.update(masters=masters, works=works, weights={"masters": weights}, feedback=[], handbook="", changelog="",
-               write_log=[], curation={})
+               write_log=[], curation={}, **({"safety_officer": pub_so} if pub_so else {}))
     return out
 
 
@@ -886,16 +994,15 @@ def cmd_sync_docs(args: argparse.Namespace) -> int:
 
 
 def cmd_auto_cycle(args: argparse.Namespace) -> int:
-    """Run one full automated evolution + quality scan + doc-sync + static build cycle."""
+    """Run one full automated evolution + 5-dimension safety audit + doc-sync + static build cycle."""
+    import publishing_guard as pg
+
     evolve_from_feedback()
-    data = load_all_data()
-    for w in data["works"]:
-        wdir = next((p for p in WORKS_DIR.iterdir() if p.is_dir() and (p / "meta.json").exists() and json.loads((p / "meta.json").read_text(encoding="utf-8")).get("id") == w["id"]), None)
-        if wdir and (wdir / "chapters").exists():
-            for cf in sorted((wdir / "chapters").glob("*.md"), key=chapter_sort_key):
-                res = scan_text(cf.read_text(encoding="utf-8", errors="replace"))
-                if res["tells_per_1k"] > 2.5:
-                    print(f"[WARN] {w['title']} {cf.name} AI腔偏高: {res['tells_per_1k']}/千字")
+    audit_res = pg.audit_catalog(ROOT, include_unlisted=False, max_ai_tells=1.5, strict=False)
+    for w in audit_res["works"]:
+        for ch in w["chapters"]:
+            for err in ch["errors"]:
+                print(f"[SAFETY-WARN] 《{w['title']}》 {ch['file']} [{err['dimension']}]: {err['message']}")
     cmd_sync_docs(args)
     cmd_build_static(args)
     return 0
@@ -973,6 +1080,14 @@ def main() -> int:
     p_scan = sub.add_parser("scan")
     p_scan.add_argument("path")
     p_scan.set_defaults(func=cmd_scan)
+    p_audit = sub.add_parser("audit", help="Run Chief Safety Officer '衡文' 5-dimension publishing & safety audit")
+    p_audit.add_argument("path", nargs="?", default="", help="Optional work dir or chapter .md path (default: all listed works)")
+    p_audit.add_argument("--all-unlisted", action="store_true", help="Also audit unlisted archived works")
+    p_audit.add_argument("--max-ai-tells", type=float, default=1.5, help="Hard limit for AI tells per 1k chars")
+    p_audit.add_argument("--no-strict", dest="strict", action="store_false", help="Skip picky P2 warnings")
+    p_audit.set_defaults(strict=True)
+    p_audit.add_argument("--fail-on-error", action="store_true", help="Exit 1 when any P0/P1 blocking error is detected")
+    p_audit.set_defaults(func=cmd_audit)
     args = ap.parse_args()
     return args.func(args)
 

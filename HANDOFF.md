@@ -4,13 +4,13 @@
 
 ---
 
-## 一、当前项目状态快照（截至 2026-12-12 · v3.44）
+## 一、当前项目状态快照（截至 2026-12-12 · v3.45）
 
 - **权威源（以它为准）**：GitHub 公开仓库 `https://github.com/jiang0828-cpu/juanwenjun_bookhouse`（`main` 分支）。GitHub Actions 机器人会定时提交，任何修改前先拉取最新 `origin/main`。
 - **四端协同工作区**：
   - **云端 AI 开发台（`13.214.60.169`）**：采用**临时下拉模式**（拉取至 `/home/ubuntu/Market/_tmp_juanwenjun_bookhouse` 并软链 `/home/ubuntu/Market/juanwenjun_bookhouse` 供 `cloud` 远程拉取，修改提交并推送后**自动删除临时目录**，不留陈旧副本）。
   - **本地 Windows 发布端**：`C:\Users\admin\juanwenjun_bookhouse`（保管 GitHub 推送凭据，从 `cloud` 拉取线性提交后推送 `origin/main`）。
-- **技能依赖**：`.agents/skills/wenjun-bookhouse/SKILL.md` 与 `.agents/skills/luyao-marathon-novelist/SKILL.md`。
+- **技能依赖**：`.agents/skills/wenjun-bookhouse/SKILL.md`、`.agents/skills/wenjun-publishing-safety-officer/SKILL.md`（总编审兼作品安全官「衡文」三审三校五维把关）及各流派大师专属技能。
 - **线上地址**：
 
 | 地址 | 角色 | 更新方式 |
@@ -38,7 +38,7 @@
   - **书屋管理免输密码一键确认（v3.42）**：馆长进入「书屋管理」后，每部作品右侧直接提供**「下架 / 上架」**与**「删除」**按钮，点击后行内出现**「确认 / 取消」**，点「确认」即通过 `POST /api/curation` 同步落库并立即生效（已删除作品移入底部折叠归档），**全程无需再次输入馆长密码、无需打开或登录 GitHub**。
 - **云端续写与反馈进化双闭环已开启**：
   - 每日定时（**周一除外**）：北京时间**周二至周日早 `05:00–06:00`（`05:11 / 05:31 / 05:49` 三重防丢单）与晚 `19:00–20:00`（即晚 7–8 点，`19:11 / 19:31 / 19:49` 三重防丢单）** GitHub Actions 自动运行（配半日达标幂等锁 `LLM_SLOT_DEDUP` + `LLM_SLOT_MIN_CHAPTERS=5` + 代码级周一休刊锁 `LLM_SKIP_MONDAY=1` + 阿里云 `05:52 / 19:52` 看门狗 `deploy/trigger_auto_publish.py`）。
-  - 公网反馈与日更产能：主站 `deploy/feedback_server.py` 持久化收集读者反馈（`/api/feedback`）与馆长书架配置（`/api/curation`）；定时任务先运行 `feedback_evolve.py` 同步最新书架并执行反馈精修，再运行 `cloud_auto_write.py` 对全馆 8 部在更作品执行早晚双轮续写（每部每天 ≤2 章、全站每天目标 **15 章 / 约 4.5–5 万字，保底 ≥10 章**）。
+  - 公网反馈、总编审「衡文」把关与日更产能：主站 `deploy/feedback_server.py` 持久化收集读者反馈（`/api/feedback`）与馆长书架配置（`/api/curation`）；定时任务先运行 `feedback_evolve.py`（修订稿须过「衡文」五维复审），再运行 `cloud_auto_write.py`（开启 `EDITORIAL_LLM_REVIEW=1`，每章初稿先后通过 `publishing_guard.py` 五维静态硬闸与**总编审兼作品安全官「衡文」**独立 LLM 二审精修，对全馆 8 部在更作品执行早晚双轮续写，每日目标 **15 章 / 约 4.5–5 万字，保底 ≥10 章**），最后通过 `python3 bookhouse_cli.py audit --fail-on-error` 终检放行发布。
 
 ---
 
@@ -71,11 +71,12 @@
    python3 bookhouse_cli.py new-master --id <id> --pen-name "<笔名>" --school "<流派>" --genre "<体裁>" --tagline "<宣言>" --craft "<铁律>"
    ```
 2. **先自省、再动笔**：写新章前必须先读取对应大师 `masters/<id>/MASTER_SOUL.md`、`SHAME_LOG.md`、`pain_map.md` 与 `pleasure_map.md`，并更新作品 `LEDGER.md` 四账本。
-3. **质量熔断**：每篇新稿必须先运行：
+3. **总编审「衡文」五维质量与安全熔断（新作 + 连载更新必跑）**：无论是新书立项样章还是日常连载续写，每篇新稿必须先运行：
    ```bash
+   python3 bookhouse_cli.py audit <work_dir_or_chapter.md> --fail-on-error
    python3 bookhouse_cli.py scan <chapter_file.md>
    ```
-   确保 AI 腔 ≤ 1.5/千字，再执行：
+   确保通过五维严苛审校（① 基本合规与 2023 年以前时代红线、零元叙事泄露；② 基本逻辑与银钱生计账目合理；③ 前后场景与 `LEDGER.md` 零冲突；④ 时代器物与地域风俗零穿帮；⑤ AI 腔 ≤ 0.5–1.5/千字且篇末零说教升华），再执行：
    ```bash
    python3 bookhouse_cli.py auto-cycle --note "<本次迭代说明>"
    ```

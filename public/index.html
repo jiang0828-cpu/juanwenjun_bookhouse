@@ -1064,7 +1064,31 @@
 
     function renderMasters() {
       const weights = (DATA.weights && DATA.weights.masters) || {};
-      document.getElementById("mastersGrid").innerHTML = (DATA.masters || []).map(m => {
+      const so = DATA.safety_officer || null;
+      const officerHtml = so && so.pen_name ? `
+        <div class="book-card" style="cursor:default;grid-column:1 / -1;border:1.5px solid rgba(139,58,43,0.38);background:linear-gradient(180deg, rgba(250,245,236,0.96), rgba(244,236,222,0.92));">
+          <div class="book-spine" style="background:#8B3A2B;"></div>
+          <div class="book-card-body">
+            <div>
+              <div class="card-meta-top">
+                <span class="badge" style="background:#8B3A2B;color:#FFF;">出版总闸 · 一票否决</span>
+                <span class="code-tag">${esc(so.role || "三审三校 · 全生命周期把关")} · 已审在架 ${so.works_audited || 0} 部 / ${so.chapters_audited || 0} 节（${so.ok !== false ? "全量合规通过" : "存在待修项"}）</span>
+              </div>
+              <h3>${esc(so.name || "衡文（总编审兼作品安全官）")}</h3>
+              <p>${esc(so.tagline || "")}</p>
+              ${Array.isArray(so.dimensions) && so.dimensions.length ? `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px;">
+                  ${so.dimensions.map(d => `<div style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:12.5px;line-height:1.55;">${esc(d)}</div>`).join("")}
+                </div>` : ""}
+            </div>
+            ${so.charter ? `<details style="font-size:12.5px;color:var(--ink);margin-top:10px;">
+              <summary style="cursor:pointer;font-weight:600;color:#8B3A2B;">查看总编审兼作品安全官「衡文」三审三校宪章（新作立项 + 连载日更全程参与）</summary>
+              <div class="doc-card" style="margin-top:8px;padding:12px;max-height:420px;overflow-y:auto;">${mdToHtml(so.charter)}</div>
+            </details>` : ""}
+          </div>
+        </div>
+      ` : "";
+      document.getElementById("mastersGrid").innerHTML = officerHtml + (DATA.masters || []).map(m => {
         const wInfo = weights[m.id] || { weight: 1.0, avg_rating: 8.8 };
         const pct = Math.min(100, Math.round((wInfo.weight / 2.0) * 100));
         return `
@@ -1558,6 +1582,24 @@
         </div>
 
         ${(dirty || mgNotice || mgSaving) ? actionBarHtml(true) : ""}
+
+        ${(() => {
+          const so = DATA.safety_officer;
+          if (!so || !Array.isArray(so.works)) return "";
+          const eraMap = { ancient: "古代王朝锁", republican: "清末民国锁", planned_era: "票证年代锁", contemporary: "当代(≤2023)锁" };
+          const pills = so.works.map(w => `
+            <span class="badge ${w.ok ? "teal" : ""}" style="margin:3px 6px 3px 0;display:inline-flex;gap:5px;align-items:center;${w.ok ? "" : "background:#B8442B;color:#fff;"}">
+              《${esc(w.title)}》· ${esc(eraMap[w.era_profile] || w.era_profile)} · ${w.chapter_count}节 · 峰值AI腔 ${Number(w.max_tells || 0).toFixed(2)}/千字 · ${w.ok ? "五维通过" : `阻断 ${w.error_count}`}
+            </span>`).join("");
+          return `<div class="mg-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <h3 style="margin:0;">总编审兼作品安全官「${esc(so.pen_name || "衡文")}」五维巡检台</h3>
+              <span class="badge ${so.ok ? "teal" : ""}" style="${so.ok ? "" : "background:#B8442B;color:#fff;"}">${so.ok ? `在架 ${so.works_audited} 部 / ${so.chapters_audited} 节 零红线通过` : `发现 ${so.total_errors} 处阻断项`}</span>
+            </div>
+            <div class="mg-sub" style="margin-bottom:8px;">新作立项与每日早晚云端自动续写均强制经过「静态五维硬闸 + 衡文独立二审精修」（严审合规红线、2024–2026禁区、情理账目、前后场景冲突、时代风俗穿帮与残余AI味）。</div>
+            <div>${pills}</div>
+          </div>`;
+        })()}
 
         <div class="mg-card">
           <h3>书架分类与合集流派</h3>

@@ -32,11 +32,12 @@ import urllib.request
 from pathlib import Path
 
 import bookhouse_cli as cli
+import publishing_guard as pg
 
 ROOT = Path(__file__).resolve().parent
 BJT = dt.timezone(dt.timedelta(hours=8))
-MAX_AI_TELLS = 2.5  # per 1k chars, hard block
-REWRITE_AI_TELLS = 1.5  # per 1k chars, triggers one rewrite
+MAX_AI_TELLS = 1.5  # per 1k chars, hard block (tightened by Chief Safety Officer 衡文)
+REWRITE_AI_TELLS = 0.5  # per 1k chars, triggers anti-AI surgical rewrite
 
 
 def env_int(name: str, default: int) -> int:
@@ -121,24 +122,35 @@ def load_sensitive_words() -> list[str]:
     return words
 
 
-def validate_draft(text: str, min_chars: int, max_chars: int, sensitive: list[str]) -> tuple[bool, str, dict]:
-    """Check a draft before publishing.
+def validate_draft(
+    text: str,
+    min_chars: int,
+    max_chars: int,
+    sensitive: list[str],
+    *,
+    meta: dict | None = None,
+    last_tail: str = "",
+    existing_titles: list[str] | None = None,
+) -> tuple[bool, str, dict]:
+    """Check a draft through Chief Publishing & Safety Officer '衡文' five-dimension static gate.
 
     Returns (ok, reason, scan). Blocks on: missing chapter heading, length outside
-    [min_chars, max_chars], AI tells above MAX_AI_TELLS, or any sensitive word hit.
+    [min_chars, max_chars], 2024-2026 era redlines, meta-AI/disclaimer leaks, privacy leaks,
+    period/custom anachronisms, verbatim tail repetition, truncation, preachy endings,
+    AI tells above MAX_AI_TELLS, or any sensitive word hit.
     """
-    scan = cli.scan_text(text)
-    if not text.lstrip().startswith("#"):
-        return False, "缺少章节标题（应以 # 开头）", scan
-    n = scan["cjk_chars"]
-    if n < min_chars or n > max_chars:
-        return False, f"字数 {n} 不在 {min_chars}–{max_chars} 范围内", scan
-    if scan["tells_per_1k"] > MAX_AI_TELLS:
-        return False, f"AI腔 {scan['tells_per_1k']}/千字 超标", scan
-    hits = [w for w in sensitive if w in text]
-    if hits:
-        return False, f"命中敏感词 {len(hits)} 个", scan
-    return True, "ok", scan
+    rep = pg.audit_draft(
+        text,
+        meta=meta,
+        min_chars=min_chars,
+        max_chars=max_chars,
+        sensitive=sensitive,
+        last_tail=last_tail,
+        existing_titles=existing_titles,
+        max_ai_tells=MAX_AI_TELLS,
+        scan_fn=cli.scan_text,
+    )
+    return rep["ok"], rep["reason"], rep["scan"]
 
 
 def call_llm(prompt: str, system_prompt: str, base_url: str, api_key: str, model: str) -> str:
@@ -364,6 +376,7 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
         "真实是底色：扎根作品所写的那个时代，写只有那个时代才有的生活细节，从细微处看见生命和生活；不写放在哪个年代都成立的空泛故事。"
         "时代场景放在 2023 年及以前；2024、2025、2026 这三年太近，一概不碰：不写这三年的年份，不写这三年的时事、新闻、政策和价格调整。"
         "逻辑要缜密：动笔前先核对上一章的时间线、金额、人物关系与因果，前后一致，不出常识错误，转折要有铺垫。"
+        + pg.editorial_prompt_guardrail(meta)
     )
     target = work["target"]
     if column:
@@ -402,10 +415,13 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
     else:
         task = (f"请为《{title}》（{genre}·{coll}）写第 {next_num} 篇续作：沿用同一题材、气质与人物/主题脉络，"
                 f"可独立成篇、不重复前文。以 `# 第{next_num}篇 标题` 开头。")
+    ledger_file = Path(work["dir"]) / "LEDGER.md"
+    ledger_excerpt = ledger_file.read_text(encoding="utf-8")[:1400] if ledger_file.exists() else ""
     user_prompt = (
         f"{task}\n篇幅：{target}（汉字）。只输出正文 Markdown，不要任何解释。\n\n"
         f"【作品简介】\n{meta.get('summary', '')}\n\n"
         + (f"【人物与设定（必须遵守，不得改写）】\n{meta['story_bible']}\n\n" if meta.get("story_bible") else "")
+        + (f"【连续性账本（LEDGER.md，前后场景/器物/时间不得冲突）】\n{ledger_excerpt}\n\n" if ledger_excerpt else "")
         + f""
         f"【耻辱录（绝不可重犯）】\n{read('SHAME_LOG.md', 800)}\n\n"
         f"【创作基因库（高赞技法）】\n{read('gene_bank.md', 700)}\n\n"
@@ -440,31 +456,66 @@ def write_next_chapter(work: dict, providers: list[dict], dry_run: bool = False)
 
     attempts = env_int("LLM_MAX_ATTEMPTS", 2)
     sensitive = load_sensitive_words()
+    llm_editorial = os.environ.get("EDITORIAL_LLM_REVIEW", "").strip() == "1"
+    existing_titles = [
+        f.read_text(encoding="utf-8").lstrip().split("\n", 1)[0].lstrip("# ").strip()
+        for f in existing
+    ] if work["meta"].get("anthology") else None
     for attempt in range(1, attempts + 1):
         raw, model = generate(user_prompt, system_prompt, providers)
         draft = strip_fences(raw)
         scan = cli.scan_text(draft)
         if scan["tells_per_1k"] > REWRITE_AI_TELLS:
             fix_prompt = (
-                f"以下初稿被检测出 AI 腔 ({scan['tells_per_1k']}/千字)，命中：{json.dumps(scan['hits'], ensure_ascii=False)}。\n"
-                f"请在不改变人物与情节的前提下，彻底重写去掉这些 AI 腔和说教感，直接输出修改后的完整 Markdown：\n\n{draft}"
+                f"总编审兼作品安全官「衡文」初检发现以下稿件存在 AI 腔 ({scan['tells_per_1k']}/千字)，命中：{json.dumps(scan['hits'], ensure_ascii=False)}。\n"
+                f"请在不改变人物设定、前后场景衔接与时代风俗的前提下，彻底动刀剔除这些 AI 腔与篇末说教升华句，直接输出修改后的完整 Markdown：\n\n{draft}"
             )
             raw, model = generate(fix_prompt, system_prompt, providers)
             draft = strip_fences(raw)
 
-        ok, reason, scan = validate_draft(draft, min_chars, max_chars, sensitive)
+        ok, reason, scan = validate_draft(
+            draft,
+            min_chars,
+            max_chars,
+            sensitive,
+            meta=work["meta"],
+            last_tail=last_tail,
+            existing_titles=existing_titles,
+        )
+        officer_verdict = "static_pass" if ok else "static_blocked"
+        if ok and llm_editorial:
+            ok, draft, rev_info = pg.run_llm_safety_review(
+                book_dir,
+                work["meta"],
+                draft,
+                last_tail=last_tail,
+                min_chars=min_chars,
+                max_chars=max_chars,
+                sensitive=sensitive,
+                existing_titles=existing_titles,
+                max_ai_tells=MAX_AI_TELLS,
+                generate_fn=lambda p, s: generate(p, s, providers),
+                strip_fences_fn=strip_fences,
+            )
+            officer_verdict = rev_info.get("verdict", "pass")
+            if not ok:
+                reason = rev_info.get("reason", "总编审「衡文」二审未通过")
+            else:
+                scan = cli.scan_text(draft)
+
         entry = {"date": today_bjt(), "time": dt.datetime.now(BJT).strftime("%H:%M"), "work": book_dir.name,
                  "chapter": next_num, "attempt": attempt, "model": model,
-                 "chars": scan["cjk_chars"], "ai_tells": scan["tells_per_1k"]}
+                 "chars": scan["cjk_chars"], "ai_tells": scan["tells_per_1k"],
+                 "safety_audit": officer_verdict}
         if ok:
             next_file.write_text(draft + "\n", encoding="utf-8")
             append_log({**entry, "result": "published"})
             print(f"{book_dir.name}: published {next_file.name} ({scan['cjk_chars']} chars, "
-                  f"AI tells={scan['tells_per_1k']}/1k, attempt {attempt}/{attempts})")
+                  f"AI tells={scan['tells_per_1k']}/1k, safety={officer_verdict}, attempt {attempt}/{attempts})")
             return next_file
         if master_dir.is_dir():
             with (master_dir / "SHAME_LOG.md").open("a", encoding="utf-8") as f:
-                f.write(f"| {entry['date']} | 《{title}》第{next_num}篇/章草稿 | 云端生成被拦截：{reason} | 已拦截未发布，需强化具体细节重写 |\n")
+                f.write(f"| {entry['date']} | 《{title}》第{next_num}篇/章草稿 | 云端生成被拦截（总编审「衡文」退稿）：{reason} | 已拦截未发布，须核对五维规范重写 |\n")
         append_log({**entry, "result": "blocked", "reason": reason})
         print(f"[BLOCKED] {book_dir.name} attempt {attempt}/{attempts}: {reason}")
     return None

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import bookhouse_cli as cli
 import cloud_auto_write as cw
+import publishing_guard as pg
 
 ROOT = Path(__file__).resolve().parent
 BJT = timezone(timedelta(hours=8))
@@ -187,6 +188,7 @@ def revise_chapter_text(
         "2. 2024–2026 三年不碰（故事年代保持 2023 年及以前）；\n"
         "3. 严禁 AI 腔套话（如“那一刻”“突然明白了”“不仅……而且……”等）；\n"
         "4. 直接输出修订后的完整章节 Markdown 正文，不要加任何前言或解释。"
+        + pg.editorial_prompt_guardrail(work_meta)
     )
     user_prompt = (
         f"【作品四账本/设定（不得违背）】\n{ledger}\n\n"
@@ -197,7 +199,7 @@ def revise_chapter_text(
     return cw.strip_fences(raw).strip() + "\n", model_tag
 
 
-def validate_revision(orig: str, revised: str) -> tuple[bool, str]:
+def validate_revision(orig: str, revised: str, meta: dict | None = None) -> tuple[bool, str]:
     orig_words = len(re.sub(r"\s+", "", orig))
     rev_words = len(re.sub(r"\s+", "", revised))
     if rev_words < max(200, int(orig_words * 0.70)) or rev_words > int(orig_words * 1.40) + 120:
@@ -207,10 +209,13 @@ def validate_revision(orig: str, revised: str) -> tuple[bool, str]:
         return False, "缺少章节一级标题（# 标题）"
     orig_scan = cli.scan_text(orig)
     rev_scan = cli.scan_text(revised)
-    cap = max(1.5, orig_scan["tells_per_1k"] + 0.3)
+    cap = min(1.8, max(1.5, orig_scan["tells_per_1k"] + 0.3))
     if rev_scan["tells_per_1k"] > cap or rev_scan["tells_per_1k"] > 2.0:
         return False, f"AI腔超标（{rev_scan['tells_per_1k']}/千字 > {cap:.1f}）"
-    return True, f"通过（{rev_words}字，AI腔 {rev_scan['tells_per_1k']}/千字）"
+    rep = pg.audit_draft(revised, meta=meta, max_ai_tells=cap, scan_fn=cli.scan_text)
+    if not rep["ok"]:
+        return False, f"总编审「衡文」复审拦截：{rep['reason']}"
+    return True, f"通过总编审「衡文」复审（{rev_words}字，AI腔 {rev_scan['tells_per_1k']}/千字）"
 
 
 def append_unique_bullets(path: Path, header: str, items: list[str]) -> int:
@@ -304,7 +309,7 @@ def run_feedback_evolution(
 
         if diag.get("needs_revision") and diag.get("revision_focus"):
             rev_text, model_tag = revise_chapter_text(wdir, meta, ch_path, diag, master_soul, providers)
-            ok, msg = validate_revision(orig_text, rev_text)
+            ok, msg = validate_revision(orig_text, rev_text, meta=meta)
             if ok:
                 ts = now_bjt_compact()
                 if mode == "apply":
