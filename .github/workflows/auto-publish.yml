@@ -2,7 +2,8 @@ name: Wenjun Bookhouse Auto Publish
 
 on:
   schedule:
-    - cron: "0 12,21 * * *"  # 每天北京时间 05:00 与 20:00 自动创作、进化并发布上线
+    - cron: "7 21 * * *"  # 每天北京时间 05:07 自动早更（错开 00 整点洪峰，防止 GitHub 队列丢单）
+    - cron: "7 12 * * *"  # 每天北京时间 20:07 自动晚更（错开 00 整点洪峰，防止 GitHub 队列丢单）
   workflow_dispatch:  # 手动运行：按同样规则补写（每部作品每天最多 2 章，全站每天最多 10 章）
   push:
     branches: [ main ]
@@ -50,6 +51,7 @@ jobs:
           LLM_FALLBACK_MODEL: ${{ vars.LLM_FALLBACK_MODEL || secrets.LLM_FALLBACK_MODEL }}
           LLM_DAILY_LIMIT: ${{ vars.LLM_DAILY_LIMIT || '10' }}  # 全站每天最多 10 章
           LLM_WORK_DAILY_MAX: ${{ vars.LLM_WORK_DAILY_MAX || '2' }}  # 每部作品每天最多 2 章
+          LLM_SLOT_DEDUP: ${{ github.event_name == 'schedule' && '1' || '0' }}  # 防止延迟到达的定时任务与看门狗重复消耗半日额度
           LLM_MAX_ATTEMPTS: ${{ vars.LLM_MAX_ATTEMPTS }}
           SENSITIVE_WORDS: ${{ secrets.SENSITIVE_WORDS }}
         run: python3 cloud_auto_write.py

@@ -74,6 +74,22 @@ def published_today(entries: list[dict], day: str) -> int:
     return sum(1 for e in entries if e.get("date") == day and e.get("result") == "published")
 
 
+def slot_already_published(entries: list[dict], day: str, hour_bjt: int) -> bool:
+    """Return True if at least one chapter was already published in the current half-day (AM < 15, PM >= 15)."""
+    is_pm = hour_bjt >= 15
+    for e in entries:
+        if e.get("date") != day or e.get("result") != "published":
+            continue
+        t = str(e.get("time") or "")
+        try:
+            eh = int(t.split(":")[0])
+        except (ValueError, IndexError):
+            continue
+        if (eh >= 15) == is_pm:
+            return True
+    return False
+
+
 def append_log(entry: dict) -> None:
     entries = load_log()
     entries.insert(0, entry)
@@ -461,6 +477,12 @@ def main(argv: list[str] | None = None) -> int:
     work_max = env_int("LLM_WORK_DAILY_MAX", 2)
     day = today_bjt()
     log = load_log()
+    if os.environ.get("LLM_SLOT_DEDUP") == "1":
+        cur_hour = dt.datetime.now(BJT).hour
+        if slot_already_published(log, day, cur_hour):
+            slot_name = "晚更(15:00-23:59)" if cur_hour >= 15 else "早更(00:00-14:59)"
+            print(f"Today {day}: {slot_name} already has published chapters; skipping duplicate scheduled run.")
+            return 0
     plan = plan_run(load_works(), log, day, site_cap, work_max, load_priority())
     print(f"Today {day}: {published_today(log, day)}/{site_cap} published site-wide; "
           f"this run will update {len(plan)} work(s): {', '.join(w['name'] for w in plan) or '-'}")

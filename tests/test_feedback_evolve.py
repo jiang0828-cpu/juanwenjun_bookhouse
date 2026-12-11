@@ -172,5 +172,41 @@ class FeedbackEvolveTest(unittest.TestCase):
         self.assertEqual(ch2_path.read_text(encoding="utf-8"), orig)
 
 
+class ScheduleHardeningTest(unittest.TestCase):
+    def test_staggered_cron_and_slot_dedup(self) -> None:
+        import cloud_auto_write as cw
+        wf = (REPO / ".github" / "workflows" / "auto-publish.yml").read_text(encoding="utf-8")
+        self.assertNotIn('"0 12,21 * * *"', wf)
+        self.assertIn('"7 21 * * *"', wf)
+        self.assertIn('"7 12 * * *"', wf)
+        self.assertIn("LLM_SLOT_DEDUP", wf)
+
+        entries = [{"date": "2026-12-11", "time": "05:12", "result": "published"}]
+        self.assertTrue(cw.slot_already_published(entries, "2026-12-11", 8))
+        self.assertFalse(cw.slot_already_published(entries, "2026-12-11", 20))
+
+    def test_watchdog_skips_when_recent_and_dispatches_when_missed(self) -> None:
+        from datetime import datetime, timezone
+        import trigger_auto_publish as tap
+
+        now = datetime(2026, 12, 11, 21, 25, tzinfo=timezone.utc)
+        recent_runs = {"workflow_runs": [
+            {"id": 101, "event": "schedule", "conclusion": "success", "created_at": "2026-12-11T21:08:00Z"}
+        ]}
+        with mock.patch.object(tap, "api_json", return_value=(200, recent_runs)) as m_api:
+            r1 = tap.check_and_trigger(token="ghp_test", now_utc=now)
+        self.assertFalse(r1["triggered"])
+        self.assertEqual(r1["reason"], "already_ran")
+        self.assertEqual(m_api.call_count, 1)
+
+        stale_runs = {"workflow_runs": [
+            {"id": 99, "event": "schedule", "conclusion": "success", "created_at": "2026-12-11T12:08:00Z"}
+        ]}
+        with mock.patch.object(tap, "api_json", side_effect=[(200, stale_runs), (204, {})]) as m_api2:
+            r2 = tap.check_and_trigger(token="ghp_test", now_utc=now)
+        self.assertTrue(r2["triggered"])
+        self.assertEqual(m_api2.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
