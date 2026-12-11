@@ -212,7 +212,8 @@ def load_masters_spec() -> dict[str, dict]:
 
 
 def count_cjk(text: str) -> int:
-    return len(CJK_RE.findall(text))
+    cleaned = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", text)
+    return len(CJK_RE.findall(cleaned))
 
 
 def cmd_init(_args: argparse.Namespace) -> int:

@@ -217,8 +217,15 @@ class HardeningTest(unittest.TestCase):
         self.assertEqual(preface_first, "# 重走这条两千五百年的思想之路")
         for idx in range(2, 10):
             txt = (w011 / f"{idx:02d}.md").read_text(encoding="utf-8")
+            ch_no = idx - 1
+            img_rel = f"assets/w011_zen_{ch_no:02d}.jpg"
             self.assertIn("**佛学寄语：**", txt, f"W-011 {idx:02d}.md missing 佛学寄语")
             self.assertNotIn("本章核心", txt, f"W-011 {idx:02d}.md still has 本章核心")
+            self.assertIn(f"({img_rel})", txt, f"W-011 {idx:02d}.md missing {img_rel}")
+            self.assertTrue((ROOT / "public" / img_rel).is_file(), f"Missing public/{img_rel}")
+        for non_illust in ("01.md", "10.md"):
+            self.assertNotIn("assets/w011_zen_", (w011 / non_illust).read_text(encoding="utf-8"))
+        self.assertEqual(cli.count_cjk("正文四字\n\n![佛学寄语插画](assets/w011_zen_01.jpg)"), 4)
         for md in sorted((ROOT / "works" / "W-012_zhuangzi-night-talks" / "chapters").glob("*.md")):
             self.assertNotIn("本章核心", md.read_text(encoding="utf-8"), f"W-012 {md.name} still has 本章核心")
 
