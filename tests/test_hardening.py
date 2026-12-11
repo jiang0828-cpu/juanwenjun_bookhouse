@@ -208,13 +208,16 @@ class HardeningTest(unittest.TestCase):
         self.assertIn('id="btnCopyLinkOnly"', html)
         self.assertIn('id="btnShareChapterBottom"', html)
         self.assertIn('document.execCommand("copy")', html)
+        self.assertIn("function encodeQrMatrix(", html)
+        self.assertIn("async function renderSharePoster(", html)
+        self.assertIn("生成分享海报 (PNG)", html)
         # Share banner must sit near top right under readerToolbar (before readerFrontispiece)
         self.assertLess(html.index('id="shareBanner"'), html.index('id="readerFrontispiece"'))
 
     def test_philosophy_works_clean_endings_and_preface_title(self) -> None:
         w011 = ROOT / "works" / "W-011_awakening-in-the-world" / "chapters"
         preface_first = (w011 / "01.md").read_text(encoding="utf-8").splitlines()[0].strip()
-        self.assertEqual(preface_first, "# 重走这条两千五百年的思想之路")
+        self.assertEqual(preface_first, "# 序：为何重走这条路？")
         for idx in range(2, 10):
             txt = (w011 / f"{idx:02d}.md").read_text(encoding="utf-8")
             ch_no = idx - 1
