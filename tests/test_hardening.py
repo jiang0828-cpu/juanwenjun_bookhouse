@@ -406,6 +406,38 @@ class HardeningTest(unittest.TestCase):
         evening_plan = cw.plan_run(prod_works, morning_log, "2026-12-12", 15, 2, cw.load_priority(ROOT / "write_priority.json"))
         self.assertGreaterEqual(len(morning_plan) + len(evening_plan), 14)
 
+    def test_yiwei_historical_intrigue_master_and_w018_novel(self) -> None:
+        specs = cli.load_masters_spec()
+        self.assertIn("historical-intrigue", specs)
+        self.assertEqual(specs["historical-intrigue"]["pen_name"], "弈微")
+
+        w018 = ROOT / "works" / "W-018_haoli-jiangshan"
+        self.assertTrue((w018 / "BLUEPRINT.md").is_file())
+        self.assertTrue((w018 / "LEDGER.md").is_file())
+        meta = json.loads((w018 / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["title"], "毫厘江山")
+        self.assertEqual(meta["author_display"], "弈微")
+        self.assertEqual(meta["genre"], "小说连载")
+        self.assertEqual(meta["collection"], "历史权谋")
+        self.assertEqual(meta["status"], "completed")
+        self.assertFalse(meta["auto_write"]["enabled"])
+        self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
+
+        chapters = sorted((w018 / "chapters").glob("*.md"), key=cli.chapter_sort_key)
+        self.assertEqual(len(chapters), 50)
+        total_cjk = 0
+        for ch_path in chapters:
+            txt = ch_path.read_text(encoding="utf-8")
+            self.assertTrue(txt.lstrip().startswith("# "), f"{ch_path.name} missing H1 heading")
+            cjk = cli.count_cjk(txt)
+            self.assertGreaterEqual(cjk, 4000, f"{ch_path.name} too short: {cjk}")
+            total_cjk += cjk
+            scan = cli.scan_text(txt)
+            self.assertEqual(scan["tells_per_1k"], 0.0, f"{ch_path.name} has AI tells: {scan}")
+            for yr in ("2024年", "2025年", "2026年"):
+                self.assertNotIn(yr, txt, f"{ch_path.name} contains modern year {yr}")
+        self.assertGreaterEqual(total_cjk, 200000, f"W-018 total CJK words {total_cjk} < 200,000")
+
 
 
 if __name__ == "__main__":
