@@ -109,8 +109,8 @@ WantedBy=multi-user.target
 SVCEOF
 systemctl daemon-reload && systemctl enable --now wenjun-feedback.service || true
 
-# 3. 每 10 分钟自动同步 + 早晚定时更新看门狗双保险（05:25 / 20:25 检查若 GitHub 定时丢单则自动补触发）
-say "配置自动同步（每 10 分钟）与早晚续写看门狗（05:25 / 20:25）"
+# 3. 每 10 分钟自动同步 + 早晚定时更新看门狗双保险（周二至周日 05:52 / 19:52 检查若 GitHub 定时丢单则自动补触发，周一休刊）
+say "配置自动同步（每 10 分钟）与早晚续写看门狗（周二至周日 05:52 / 19:52）"
 if ! grep -q "GITHUB_TRIGGER_TOKEN" /etc/default/wenjun-feedback 2>/dev/null; then
   echo "# 可选：填入仅具备 Actions: Read and write 权限的 GitHub Fine-grained PAT，用于早晚看门狗自动补触发" >> /etc/default/wenjun-feedback
   echo "GITHUB_TRIGGER_TOKEN=" >> /etc/default/wenjun-feedback
@@ -129,7 +129,7 @@ chmod +x "$SYNC"
 cat > "$CRON" <<CRONEOF
 CRON_TZ=Asia/Shanghai
 */10 * * * * root $SYNC >> /var/log/wenjun_book_sync.log 2>&1
-25 5,20 * * * root /usr/bin/python3 $APP_DIR/deploy/trigger_auto_publish.py >> /var/log/wenjun_book_sync.log 2>&1
+52 5,19 * * 0,2-6 root /usr/bin/python3 $APP_DIR/deploy/trigger_auto_publish.py >> /var/log/wenjun_book_sync.log 2>&1
 CRONEOF
 chmod 644 "$CRON"
 

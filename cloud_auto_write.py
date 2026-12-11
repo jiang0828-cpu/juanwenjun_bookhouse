@@ -74,9 +74,15 @@ def published_today(entries: list[dict], day: str) -> int:
     return sum(1 for e in entries if e.get("date") == day and e.get("result") == "published")
 
 
-def slot_already_published(entries: list[dict], day: str, hour_bjt: int) -> bool:
-    """Return True if at least one chapter was already published in the current half-day (AM < 15, PM >= 15)."""
+def is_monday_bjt(now: dt.datetime | None = None) -> bool:
+    """Return True when Beijing time is Monday (weekday == 0)."""
+    return (now or dt.datetime.now(BJT)).weekday() == 0
+
+
+def slot_published_count(entries: list[dict], day: str, hour_bjt: int) -> int:
+    """Count chapters already published in the current half-day (AM < 15, PM >= 15)."""
     is_pm = hour_bjt >= 15
+    cnt = 0
     for e in entries:
         if e.get("date") != day or e.get("result") != "published":
             continue
@@ -86,8 +92,13 @@ def slot_already_published(entries: list[dict], day: str, hour_bjt: int) -> bool
         except (ValueError, IndexError):
             continue
         if (eh >= 15) == is_pm:
-            return True
-    return False
+            cnt += 1
+    return cnt
+
+
+def slot_already_published(entries: list[dict], day: str, hour_bjt: int, min_chapters: int = 1) -> bool:
+    """Return True if at least min_chapters were already published in the current half-day (AM < 15, PM >= 15)."""
+    return slot_published_count(entries, day, hour_bjt) >= max(1, min_chapters)
 
 
 def append_log(entry: dict) -> None:
@@ -201,11 +212,11 @@ def strip_fences(text: str) -> str:
 # Default length (CJK chars) and prompt target per genre; a work's meta.json may override with
 # "auto_write": {"enabled": false} or {"min_chars": .., "max_chars": ..}.
 GENRE_RULES = {
-    "小说连载": (2500, 5000, "3000–3800"),
-    "短篇小说": (2000, 5000, "2500–3800"),
-    "散文随笔": (1000, 4000, "1500–2500"),
-    "心性哲思": (1400, 4200, "1800–2600"),
-    "社会观察": (1800, 4600, "2400–3400"),
+    "小说连载": (2500, 5600, "3800–4500"),
+    "短篇小说": (2000, 5400, "3600–4400"),
+    "散文随笔": (1000, 4200, "2200–3000"),
+    "心性哲思": (1400, 4600, "2600–3400"),
+    "社会观察": (1800, 5000, "2800–3800"),
     "历史特稿": (1000, 4000, "1500–2800"),
     "社会学": (1000, 4000, "1500–2800"),
     "诗词戏剧": (100, 4000, "诗词 3–5 首共 200–600 字；或独幕剧 1500–3000 字"),
@@ -498,15 +509,22 @@ def main(argv: list[str] | None = None) -> int:
 
     site_cap = env_int("LLM_DAILY_LIMIT", 20)
     work_max = env_int("LLM_WORK_DAILY_MAX", 2)
-    day = today_bjt()
+    now_bjt = dt.datetime.now(BJT)
+    day = now_bjt.strftime("%Y-%m-%d")
+    if os.environ.get("LLM_SKIP_MONDAY") == "1" and is_monday_bjt(now_bjt):
+        print(f"Today {day} is Monday (BJT); skipping scheduled update (周一休刊).")
+        return 0
     log = load_log()
+    works = load_works()
     if os.environ.get("LLM_SLOT_DEDUP") == "1":
-        cur_hour = dt.datetime.now(BJT).hour
-        if slot_already_published(log, day, cur_hour):
+        cur_hour = now_bjt.hour
+        slot_min = min(env_int("LLM_SLOT_MIN_CHAPTERS", 5), max(1, len(works)))
+        done_in_slot = slot_published_count(log, day, cur_hour)
+        if done_in_slot >= slot_min:
             slot_name = "晚更(15:00-23:59)" if cur_hour >= 15 else "早更(00:00-14:59)"
-            print(f"Today {day}: {slot_name} already has published chapters; skipping duplicate scheduled run.")
+            print(f"Today {day}: {slot_name} already published {done_in_slot} chapter(s) (>= {slot_min}); skipping backup trigger.")
             return 0
-    plan = plan_run(load_works(), log, day, site_cap, work_max, load_priority())
+    plan = plan_run(works, log, day, site_cap, work_max, load_priority())
     print(f"Today {day}: {published_today(log, day)}/{site_cap} published site-wide; "
           f"this run will update {len(plan)} work(s): {', '.join(w['name'] for w in plan) or '-'}")
     for work in plan:

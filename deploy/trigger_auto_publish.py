@@ -8,7 +8,9 @@ import os
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+
+BJT = timezone(timedelta(hours=8))
 
 DEFAULT_REPO = os.environ.get("GITHUB_REPO", "jiang0828-cpu/juanwenjun_bookhouse")
 DEFAULT_WORKFLOW = os.environ.get("GITHUB_WORKFLOW_FILE", "auto-publish.yml")
@@ -86,6 +88,9 @@ def check_and_trigger(
     now_utc: datetime | None = None,
 ) -> dict:
     now = now_utc or datetime.now(timezone.utc)
+    if not force and now.astimezone(BJT).weekday() == 0:
+        print("[WATCHDOG] Today is Monday (BJT); skipping scheduled dispatch per 周一除外 rule.")
+        return {"triggered": False, "reason": "monday_off"}
     runs_url = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?per_page=10"
     if not force:
         status, data = api_json(runs_url, token=token)

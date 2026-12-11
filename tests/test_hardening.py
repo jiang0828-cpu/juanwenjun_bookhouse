@@ -338,7 +338,7 @@ class HardeningTest(unittest.TestCase):
         self.assertEqual(meta["author_display"], "阑珊")
         self.assertEqual(meta["genre"], "小说连载")
         self.assertEqual(meta["collection"], "都市言情")
-        self.assertFalse(meta["auto_write"]["enabled"])
+        self.assertTrue(meta["auto_write"]["enabled"])
         self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
 
         chapters = sorted((w016 / "chapters").glob("*.md"), key=cli.chapter_sort_key)
@@ -397,6 +397,14 @@ class HardeningTest(unittest.TestCase):
             self.assertTrue(w_obj["deleted"])
             self.assertFalse(w_obj["listed"])
             self.assertFalse(w_obj["auto_write"])
+
+        # Production daily schedule plan check: morning (8 works) + evening (7 works) = 15 chapters >= 10 chapters
+        prod_works = cw.load_works()
+        self.assertGreaterEqual(len(prod_works), 8)
+        morning_plan = cw.plan_run(prod_works, [], "2026-12-12", 15, 2, cw.load_priority(ROOT / "write_priority.json"))
+        morning_log = [{"date": "2026-12-12", "time": "05:15", "result": "published", "work": w["name"]} for w in morning_plan]
+        evening_plan = cw.plan_run(prod_works, morning_log, "2026-12-12", 15, 2, cw.load_priority(ROOT / "write_priority.json"))
+        self.assertGreaterEqual(len(morning_plan) + len(evening_plan), 14)
 
 
 

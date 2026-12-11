@@ -167,7 +167,7 @@
     },
     "W-016": {
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "badge": "新书",
       "genre": "小说连载",
       "collection": "都市言情"

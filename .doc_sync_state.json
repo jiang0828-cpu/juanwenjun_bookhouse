@@ -840,7 +840,7 @@
       "author": "阑珊",
       "cover": "assets/cover_w016.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "dcce335993e3",
       "chapters": {
         "01": {

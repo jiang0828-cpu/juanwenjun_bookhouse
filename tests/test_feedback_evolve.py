@@ -179,16 +179,52 @@ class FeedbackEvolveTest(unittest.TestCase):
 
 class ScheduleHardeningTest(unittest.TestCase):
     def test_staggered_cron_and_slot_dedup(self) -> None:
+        from datetime import datetime
         import cloud_auto_write as cw
         wf = (REPO / ".github" / "workflows" / "auto-publish.yml").read_text(encoding="utf-8")
         self.assertNotIn('"0 12,21 * * *"', wf)
-        self.assertIn('"7 21 * * *"', wf)
-        self.assertIn('"7 12 * * *"', wf)
+        # Morning BJT 05:00-06:00 Tue-Sun => UTC 21:xx Mon-Sat (1-6)
+        for c in ('"11 21 * * 1-6"', '"31 21 * * 1-6"', '"49 21 * * 1-6"'):
+            self.assertIn(c, wf)
+        # Evening BJT 19:00-20:00 (7-8 PM) Tue-Sun => UTC 11:xx Sun,Tue-Sat (0,2-6)
+        for c in ('"11 11 * * 0,2-6"', '"31 11 * * 0,2-6"', '"49 11 * * 0,2-6"'):
+            self.assertIn(c, wf)
         self.assertIn("LLM_SLOT_DEDUP", wf)
+        self.assertIn("LLM_SLOT_MIN_CHAPTERS", wf)
+        self.assertIn("LLM_SKIP_MONDAY", wf)
 
         entries = [{"date": "2026-12-11", "time": "05:12", "result": "published"}]
         self.assertTrue(cw.slot_already_published(entries, "2026-12-11", 8))
+        self.assertFalse(cw.slot_already_published(entries, "2026-12-11", 8, min_chapters=5))
         self.assertFalse(cw.slot_already_published(entries, "2026-12-11", 20))
+
+        # Monday check in BJT (2026-12-14 is Monday)
+        self.assertTrue(cw.is_monday_bjt(datetime(2026, 12, 14, 5, 30, tzinfo=cw.BJT)))
+        self.assertFalse(cw.is_monday_bjt(datetime(2026, 12, 15, 5, 30, tzinfo=cw.BJT)))
+
+    def test_monday_skipped_by_auto_writer_and_watchdog(self) -> None:
+        import os
+        from datetime import datetime, timezone
+        import cloud_auto_write as cw
+        import trigger_auto_publish as tap
+
+        # 2026-12-13 21:30 UTC == 2026-12-14 05:30 BJT (Monday morning in Beijing!)
+        mon_utc = datetime(2026, 12, 13, 21, 30, tzinfo=timezone.utc)
+        r_mon = tap.check_and_trigger(token="ghp_test", now_utc=mon_utc)
+        self.assertFalse(r_mon["triggered"])
+        self.assertEqual(r_mon["reason"], "monday_off")
+        # Manual --force still allowed on Monday
+        with mock.patch.object(tap, "api_json", return_value=(204, {})):
+            r_force = tap.check_and_trigger(token="ghp_test", force=True, now_utc=mon_utc)
+        self.assertTrue(r_force["triggered"])
+
+        # cloud_auto_write skips when LLM_SKIP_MONDAY=1 on Monday BJT without calling LLM
+        mon_bjt = datetime(2026, 12, 14, 19, 15, tzinfo=cw.BJT)
+        with mock.patch.dict(os.environ, {"LLM_API_KEY": "k", "LLM_SKIP_MONDAY": "1"}), \
+             mock.patch.object(cw, "is_monday_bjt", return_value=True), \
+             mock.patch.object(cw, "call_llm") as m_llm:
+            self.assertEqual(cw.main([]), 0)
+            m_llm.assert_not_called()
 
     def test_watchdog_skips_when_recent_and_dispatches_when_missed(self) -> None:
         from datetime import datetime, timezone
