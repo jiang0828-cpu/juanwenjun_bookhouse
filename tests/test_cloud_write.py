@@ -89,7 +89,7 @@ class ScheduleTest(SandboxCase):
     def test_plan_prioritises_works_without_chapter_today(self) -> None:
         works = cw.load_works()
         log = [{"date": "D", "result": "published", "work": "W-001_beipo-lights"}]
-        plan = cw.plan_run(works, log, "D", 10, 2)
+        plan = cw.plan_run(works, log, "D", max(10, len(works) + 1), 2)
         self.assertEqual(len(plan), len(works))
         self.assertEqual(plan[-1]["name"], "W-001_beipo-lights")  # already has one today -> last
 
