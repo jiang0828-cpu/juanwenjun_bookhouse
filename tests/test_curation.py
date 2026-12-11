@@ -121,9 +121,10 @@ class AutoWriterRespectsCurationTest(unittest.TestCase):
     def test_unlisted_and_paused_skipped(self) -> None:
         before = self.names()
         (self.tmp / "curation.json").write_text(json.dumps({"works": {
-            "W-002": {"listed": False}, "W-003": {"auto_write": False}, "W-004": {"listed": True}}}), encoding="utf-8")
+            "W-002": {"listed": False}, "W-003": {"auto_write": False}, "W-004": {"listed": True},
+            "W-008": {"deleted": True, "listed": True, "auto_write": True}}}), encoding="utf-8")
         after = self.names()
-        self.assertEqual(before - after, {"W-002", "W-003"})
+        self.assertEqual(before - after, {"W-002", "W-003", "W-008"})
 
     def test_no_curation_file_writes_all(self) -> None:
         self.assertGreaterEqual(len(self.names()), 8)
@@ -141,12 +142,16 @@ class TemplateTest(unittest.TestCase):
         self.assertNotIn("edit/main/curation.json", html)
         self.assertNotIn("window.prompt(", html)
         self.assertNotIn("window.confirm(", html)
+        self.assertNotIn("promptAdminReauthForSave", html)
+        self.assertIn('data-mg="work-unlist"', html)
+        self.assertIn('data-mg="work-del"', html)
+        self.assertIn('data-mg="work-restore"', html)
         self.assertIn('data-mg="inline-ok"', html)
         self.assertIn('data-mg="inline-cancel"', html)
+        self.assertIn("X-Admin-Digest", html)
         self.assertIn("确认保存（立即生效）", html)
-        self.assertIn("async function saveCurationOnline()", html)
+        self.assertIn("async function saveCurationOnline(", html)
         self.assertIn("async function syncRemoteCuration()", html)
-        self.assertIn('fetch("/api/admin/login"', html)
         self.assertIn('fetch("/api/curation"', html)
 
 
@@ -183,12 +188,12 @@ class DirectCurationApiTest(unittest.TestCase):
         self.conn.close()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def api(self, path: str, method: str = "GET", body: dict | None = None, token: str = "") -> tuple[int, dict]:
+    def api(self, path: str, method: str = "GET", body: dict | None = None, token: str = "", extra_headers: dict | None = None) -> tuple[int, dict]:
         import urllib.error
         import urllib.request
 
         data = json.dumps(body).encode("utf-8") if body is not None else None
-        headers = {"Content-Type": "application/json"}
+        headers = {"Content-Type": "application/json", **(extra_headers or {})}
         if token:
             headers["Authorization"] = f"Bearer {token}"
         req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data=data, method=method, headers=headers)
@@ -248,6 +253,19 @@ class DirectCurationApiTest(unittest.TestCase):
         st_get, get_res = self.api("/api/curation")
         self.assertEqual(st_get, 200)
         self.assertEqual(get_res["curation"], saved)
+
+        # Zero-password X-Admin-Digest save works directly & enforces deleted -> listed=False, auto_write=False
+        st_digest, dig_res = self.api(
+            "/api/curation",
+            "POST",
+            {"curation": {**saved, "featured": ["W-012", "W-010"], "works": {**saved["works"], "W-010": {"deleted": True, "listed": True, "auto_write": True}}}},
+            extra_headers={"X-Admin-Digest": f"{self.user_hash}:{self.pass_hash}"},
+        )
+        self.assertEqual(st_digest, 200)
+        self.assertTrue(dig_res["curation"]["works"]["W-010"]["deleted"])
+        self.assertFalse(dig_res["curation"]["works"]["W-010"]["listed"])
+        self.assertFalse(dig_res["curation"]["works"]["W-010"]["auto_write"])
+        self.assertNotIn("W-010", dig_res["curation"]["featured"])
 
         # CI feedback_evolve pulls newer remote curation into repo curation.json, and skips when already up-to-date
         repo_dir = self.tmp / "repo"

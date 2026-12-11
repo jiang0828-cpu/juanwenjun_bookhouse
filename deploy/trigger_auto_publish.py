@@ -109,7 +109,53 @@ def check_and_trigger(
     return {"triggered": False, "reason": f"http_{st}", "detail": body}
 
 
+def ensure_local_feedback_service(
+    service_file: str = "/etc/systemd/system/wenjun-feedback.service",
+    sync_script: str = "/usr/local/bin/wenjun_book_sync.sh",
+    app_dir: str = "/var/www/wenjun_bookhouse",
+) -> None:
+    """Self-heal Aliyun feedback/curation daemon & sync script when upgraded via git pull."""
+    import subprocess
+
+    if not os.path.isfile(service_file):
+        return
+    if os.path.isfile(sync_script):
+        try:
+            with open(sync_script, encoding="utf-8") as f:
+                cur_sh = f.read()
+            if "wenjun-feedback.service" not in cur_sh:
+                upgraded = (
+                    "#!/usr/bin/env bash\n"
+                    f"cd {app_dir} || exit 1\n"
+                    'OLD_SVC_SHA=$(git rev-parse HEAD:deploy/feedback_server.py 2>/dev/null || echo "")\n'
+                    "timeout 120 git fetch -q --depth 1 origin main && git reset -q --hard origin/main\n"
+                    'NEW_SVC_SHA=$(git rev-parse HEAD:deploy/feedback_server.py 2>/dev/null || echo "")\n'
+                    'if [ -n "$NEW_SVC_SHA" ] && [ "$OLD_SVC_SHA" != "$NEW_SVC_SHA" ]; then\n'
+                    "  systemctl try-restart wenjun-feedback.service || true\n"
+                    "fi\n"
+                )
+                with open(sync_script, "w", encoding="utf-8") as f:
+                    f.write(upgraded)
+                os.chmod(sync_script, 0o755)
+        except OSError:
+            pass
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    need_restart = False
+    try:
+        with opener.open("http://127.0.0.1:8781/api/curation", timeout=3) as resp:
+            if resp.status != 200:
+                need_restart = True
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            need_restart = True
+    except OSError:
+        need_restart = True
+    if need_restart:
+        subprocess.run(["systemctl", "restart", "wenjun-feedback.service"], check=False)
+
+
 def main(argv: list[str] | None = None) -> int:
+    ensure_local_feedback_service()
     load_env_file()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--force", action="store_true", help="Trigger workflow_dispatch immediately regardless of recent runs")

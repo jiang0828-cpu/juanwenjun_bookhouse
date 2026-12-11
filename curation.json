@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 01:18",
+  "updated_at": "2026-12-12 01:55:00",
   "featured": [
     "W-017",
     "W-016",
@@ -15,14 +15,14 @@
     "W-011",
     "W-001",
     "W-009",
-    "W-010",
-    "W-008",
-    "W-002",
     "W-003",
     "W-004",
     "W-005",
     "W-006",
-    "W-007"
+    "W-007",
+    "W-010",
+    "W-008",
+    "W-002"
   ],
   "shelves": [
     {
@@ -48,10 +48,8 @@
     {
       "name": "短篇小说",
       "collections": [
-        "折痕集",
-        "浪漫主义",
         "春水集",
-        "器物志"
+        "折痕集"
       ]
     },
     {
@@ -83,9 +81,10 @@
       "badge": ""
     },
     "W-002": {
-      "listed": true,
-      "auto_write": true,
-      "badge": ""
+      "listed": false,
+      "auto_write": false,
+      "badge": "",
+      "deleted": true
     },
     "W-003": {
       "listed": true,
@@ -113,9 +112,10 @@
       "badge": ""
     },
     "W-008": {
-      "listed": true,
-      "auto_write": true,
-      "badge": ""
+      "listed": false,
+      "auto_write": false,
+      "badge": "",
+      "deleted": true
     },
     "W-009": {
       "listed": true,
@@ -125,11 +125,10 @@
       "collection": "街角"
     },
     "W-010": {
-      "listed": true,
-      "auto_write": true,
-      "badge": "新书",
-      "genre": "短篇小说",
-      "collection": "春水集"
+      "listed": false,
+      "auto_write": false,
+      "badge": "",
+      "deleted": true
     },
     "W-011": {
       "listed": true,
@@ -157,7 +156,7 @@
       "auto_write": true,
       "badge": "新书",
       "genre": "短篇小说",
-      "collection": "浪漫主义"
+      "collection": "春水集"
     },
     "W-015": {
       "listed": true,

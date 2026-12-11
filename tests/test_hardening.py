@@ -280,7 +280,7 @@ class HardeningTest(unittest.TestCase):
         meta = json.loads((w014 / "meta.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["title"], "春水集")
         self.assertEqual(meta["author_display"], "晚舟")
-        self.assertEqual(meta["collection"], "浪漫主义")
+        self.assertEqual(meta["collection"], "春水集")
         self.assertTrue(meta["anthology"])
         self.assertTrue(meta["auto_write"]["enabled"])
         self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
@@ -381,6 +381,22 @@ class HardeningTest(unittest.TestCase):
             self.assertEqual(scan["tells_per_1k"], 0.0, f"{ch_path.name} has AI tells: {scan}")
             for yr in ("2024年", "2025年", "2026年"):
                 self.assertNotIn(yr, txt)
+
+    def test_short_stories_shelf_only_keeps_chunshuiji_and_zhehenji(self) -> None:
+        cur = cli.load_curation(ROOT / "curation.json")
+        ss_shelf = next(s for s in cur["shelves"] if s["name"] == "短篇小说")
+        self.assertEqual(ss_shelf["collections"], ["春水集", "折痕集"])
+
+        data = cli.load_all_data()
+        listed_short_stories = [w for w in data["works"] if w.get("listed") and w.get("genre") == "短篇小说"]
+        self.assertEqual({w["id"] for w in listed_short_stories}, {"W-014", "W-015"})
+        self.assertEqual({w["title"] for w in listed_short_stories}, {"春水集", "折痕集"})
+
+        for removed_id in ("W-002", "W-008", "W-010"):
+            w_obj = next(w for w in data["works"] if w["id"] == removed_id)
+            self.assertTrue(w_obj["deleted"])
+            self.assertFalse(w_obj["listed"])
+            self.assertFalse(w_obj["auto_write"])
 
 
 

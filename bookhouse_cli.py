@@ -76,8 +76,10 @@ def apply_curation(works: list[dict], cur: dict) -> list[dict]:
             w["genre"] = f["genre"].strip()
         if isinstance(f.get("collection"), str):
             w["collection"] = f["collection"].strip()
-        w["listed"] = f.get("listed", True) is not False
-        w["auto_write"] = f.get("auto_write", True) is not False
+        deleted = f.get("deleted") is True
+        w["deleted"] = deleted
+        w["listed"] = False if deleted else (f.get("listed", True) is not False)
+        w["auto_write"] = False if deleted else (f.get("auto_write", True) is not False)
         badge = f.get("badge", "")
         w["badge"] = badge if badge in BADGES else ""
         w["featured"] = False
@@ -758,6 +760,8 @@ def build_catalog_block(works: list[dict]) -> str:
         "| :---: | :--- | :--- | :--- | :---: | :---: | :--- |",
     ]
     for w in works:
+        if w.get("deleted", False):
+            continue
         col = f" · {w['collection']}" if w.get("collection") else ""
         chs = w.get("chapters") or []
         latest = chs[-1]["title"].replace("|", "｜") if chs else "—"
@@ -785,14 +789,15 @@ def cmd_sync_docs(args: argparse.Namespace) -> int:
         print("PROJECT_HANDBOOK.md not found yet; skipping sync.")
         return 0
 
-    total_words = sum(w["total_words"] for w in data["works"])
-    total_chapters = sum(len(w["chapters"]) for w in data["works"])
-    listed_count = sum(1 for w in data["works"] if w.get("listed", True))
+    active_works = [w for w in data["works"] if not w.get("deleted", False)]
+    total_words = sum(w["total_words"] for w in active_works)
+    total_chapters = sum(len(w["chapters"]) for w in active_works)
+    listed_count = sum(1 for w in active_works if w.get("listed", True))
     weights = (data.get("weights") or {}).get("masters") or {}
 
     lines = [
         "<!-- AUTO_SYNC_START -->",
-        f"> **实时状态快照**（自动同步于 `{data['updated_at']}`）：驻馆大师 **{len(data['masters'])}** 位 · 馆藏作品 **{len(data['works'])}** 部（在架 **{listed_count}** 部，共 **{total_chapters}** 节 / **{total_words:,}** 字） · 杂志刊期 **2** 期 · 累计归档反馈 **{len(data['feedback'])}** 条。",
+        f"> **实时状态快照**（自动同步于 `{data['updated_at']}`）：驻馆大师 **{len(data['masters'])}** 位 · 馆藏作品 **{len(active_works)}** 部（在架 **{listed_count}** 部，共 **{total_chapters}** 节 / **{total_words:,}** 字） · 杂志刊期 **2** 期 · 累计归档反馈 **{len(data['feedback'])}** 条。",
         "",
         "| 驻馆大师 | 主攻体裁 | 当前推荐权重 | 平均口碑分 | 状态 |",
         "| :--- | :--- | :---: | :---: | :---: |",

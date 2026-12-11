@@ -252,7 +252,7 @@ def load_works() -> list[dict]:
         meta = json.loads(meta_file.read_text(encoding="utf-8"))
         auto = meta.get("auto_write") or {}
         f = flags.get(meta.get("id")) or {}
-        if auto.get("enabled") is False or f.get("listed") is False or f.get("auto_write") is False:
+        if auto.get("enabled") is False or f.get("deleted") is True or f.get("listed") is False or f.get("auto_write") is False:
             continue
         lo, hi, target = GENRE_RULES.get(meta.get("genre", ""), DEFAULT_RULE)
         works.append({

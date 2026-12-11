@@ -52,7 +52,7 @@
   "shelves": [
     "小说连载:民俗悬疑,都市言情,现实主义,浪漫主义,乡土纪实",
     "社会观察:世界见闻,区域深描,结构解剖,实践手记",
-    "短篇小说:折痕集,浪漫主义,春水集,器物志",
+    "短篇小说:春水集,折痕集",
     "心性哲思:佛学与觉察,古典哲思,生命省思",
     "散文随笔:灯下随笔,山河手记",
     "文摘杂志:街角"
@@ -131,8 +131,8 @@
       "collection": "折痕集",
       "author": "石耕",
       "cover": "",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "8aeb65d1efe4",
       "chapters": {
         "01": {
@@ -273,8 +273,8 @@
       "collection": "春水集",
       "author": "石耕",
       "cover": "",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "9dd86fb0b79f",
       "chapters": {
         "01": {
@@ -412,8 +412,8 @@
       "collection": "春水集",
       "author": "石耕",
       "cover": "",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "eda4a6780d75",
       "chapters": {
         "01": {
@@ -782,7 +782,7 @@
     "W-014": {
       "title": "春水集",
       "genre": "短篇小说",
-      "collection": "浪漫主义",
+      "collection": "春水集",
       "author": "晚舟",
       "cover": "assets/cover_w014.jpg",
       "listed": true,

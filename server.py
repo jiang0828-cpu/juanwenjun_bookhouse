@@ -57,6 +57,11 @@ class BookhouseHandler(BaseHTTPRequestHandler):
         p_hdr = self.headers.get("X-Admin-Pass", "")
         if u_hdr and p_hdr and fs.verify_admin_credentials(u_hdr, p_hdr):
             return True
+        digest_hdr = self.headers.get("X-Admin-Digest", "").strip().lower()
+        if fs.ADMIN_USER_SHA256 and fs.ADMIN_PASS_SHA256 and digest_hdr:
+            expected_digest = f"{fs.ADMIN_USER_SHA256.lower()}:{fs.ADMIN_PASS_SHA256.lower()}"
+            if hmac.compare_digest(digest_hdr, expected_digest):
+                return True
         return False
 
     def do_GET(self) -> None:

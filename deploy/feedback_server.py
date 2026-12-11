@@ -213,11 +213,14 @@ def sanitize_curation(raw: object, stamp: str | None = None) -> dict | None:
         if not w or not work_id_re.match(w) or not isinstance(cfg, dict):
             continue
         badge = clean_plain(cfg.get("badge"), 8)
+        deleted = cfg.get("deleted") is True
         item: dict = {
-            "listed": cfg.get("listed", True) is not False,
-            "auto_write": cfg.get("auto_write", True) is not False,
+            "listed": False if deleted else (cfg.get("listed", True) is not False),
+            "auto_write": False if deleted else (cfg.get("auto_write", True) is not False),
             "badge": badge if badge in CUR_BADGES else "",
         }
+        if deleted:
+            item["deleted"] = True
         genre = clean_plain(cfg.get("genre"), 12)
         if genre:
             item["genre"] = genre
@@ -227,6 +230,7 @@ def sanitize_curation(raw: object, stamp: str | None = None) -> dict | None:
         if w not in order:
             order.append(w)
 
+    featured = [w for w in featured if not works.get(w, {}).get("deleted")][:MAX_FEATURED]
     return {
         "updated_at": stamp or now_bjt_sec(),
         "featured": featured,
@@ -335,6 +339,11 @@ def make_handler(
             p_hdr = self.headers.get("X-Admin-Pass", "")
             if u_hdr and p_hdr and verify_admin_credentials(u_hdr, p_hdr, admin_user_hash, admin_pass_hash):
                 return True
+            digest_hdr = self.headers.get("X-Admin-Digest", "").strip().lower()
+            if admin_user_hash and admin_pass_hash and digest_hdr:
+                expected_digest = f"{admin_user_hash.lower()}:{admin_pass_hash.lower()}"
+                if hmac.compare_digest(digest_hdr, expected_digest):
+                    return True
             return False
 
         def read_json_body(self, max_bytes: int = 65536) -> dict | None:
@@ -352,7 +361,7 @@ def make_handler(
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.send_header(
                 "Access-Control-Allow-Headers",
-                "Content-Type, Authorization, X-Admin-Token, X-Admin-User, X-Admin-Pass",
+                "Content-Type, Authorization, X-Admin-Token, X-Admin-User, X-Admin-Pass, X-Admin-Digest",
             )
             self.end_headers()
 
