@@ -1,12 +1,14 @@
 {
-  "updated_at": "2026-12-11 23:55",
+  "updated_at": "2026-12-12 01:02",
   "featured": [
     "W-013",
-    "W-011",
-    "W-001"
+    "W-015",
+    "W-014"
   ],
   "order": [
     "W-013",
+    "W-015",
+    "W-014",
     "W-012",
     "W-011",
     "W-001",
@@ -32,17 +34,10 @@
       "color": "#2F5663"
     },
     {
-      "name": "心性哲思",
-      "collections": [
-        "佛学与觉察",
-        "古典哲思",
-        "生命省思"
-      ]
-    },
-    {
       "name": "小说连载",
       "collections": [
         "现实主义",
+        "都市言情",
         "浪漫主义",
         "乡土纪实"
       ]
@@ -51,8 +46,17 @@
       "name": "短篇小说",
       "collections": [
         "折痕集",
+        "浪漫主义",
         "春水集",
         "器物志"
+      ]
+    },
+    {
+      "name": "心性哲思",
+      "collections": [
+        "佛学与觉察",
+        "古典哲思",
+        "生命省思"
       ]
     },
     {
@@ -141,9 +145,23 @@
     "W-013": {
       "listed": true,
       "auto_write": false,
-      "badge": "新书",
+      "badge": "完结",
       "genre": "社会观察",
       "collection": "世界见闻"
+    },
+    "W-014": {
+      "listed": true,
+      "auto_write": true,
+      "badge": "新书",
+      "genre": "短篇小说",
+      "collection": "浪漫主义"
+    },
+    "W-015": {
+      "listed": true,
+      "auto_write": true,
+      "badge": "新书",
+      "genre": "短篇小说",
+      "collection": "折痕集"
     }
   }
 }

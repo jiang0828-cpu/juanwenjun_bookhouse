@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 23:48",
+  "updated_at": "2026-12-12 01:02",
   "masters": {
     "luyao-fiction": {
       "weight": 1.16,
@@ -48,7 +48,19 @@
       "avg_rating": 9.1,
       "feedback_count": 0,
       "status": "boosted"
+    },
+    "romantic-fiction": {
+      "weight": 1.24,
+      "avg_rating": 9.2,
+      "feedback_count": 0,
+      "status": "boosted"
+    },
+    "oldtimes-fiction": {
+      "weight": 1.26,
+      "avg_rating": 9.3,
+      "feedback_count": 0,
+      "status": "boosted"
     }
   },
-  "next_issue_focus": "同一颗星球上，人为什么这样活"
+  "next_issue_focus": "同一颗星球上的人间契约与旧账春水里的微光"
 }

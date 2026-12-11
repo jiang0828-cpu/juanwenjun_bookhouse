@@ -16,6 +16,10 @@
       "name": "知止（心性哲思 · 哲学讲席）",
       "soul_hash": "e68899d4318b"
     },
+    "oldtimes-fiction": {
+      "name": "怀砚（往事旧闻 · 时代折痕短篇小说）",
+      "soul_hash": "b2ea1c3f89b2"
+    },
     "philosophy-prose": {
       "name": "负暄（哲思与生命散文）",
       "soul_hash": "7bc0dd74c307"
@@ -23,6 +27,10 @@
     "poetry-drama": {
       "name": "弦外生（诗词与戏剧）",
       "soul_hash": "5ad060c2d869"
+    },
+    "romantic-fiction": {
+      "name": "晚舟（浪漫主义 · 诗意短篇小说）",
+      "soul_hash": "3d15ec0dd692"
     },
     "social-practice": {
       "name": "履尘（社会观察与实践纪实）",
@@ -35,9 +43,9 @@
   },
   "shelves": [
     "社会观察:世界见闻,区域深描,结构解剖,实践手记",
+    "小说连载:现实主义,都市言情,浪漫主义,乡土纪实",
+    "短篇小说:折痕集,浪漫主义,春水集,器物志",
     "心性哲思:佛学与觉察,古典哲思,生命省思",
-    "小说连载:现实主义,浪漫主义,乡土纪实",
-    "短篇小说:折痕集,春水集,器物志",
     "散文随笔:灯下随笔,山河手记",
     "文摘杂志:街角"
   ],
@@ -760,6 +768,60 @@
           "title": "总跋：六份契约，同一盏灯",
           "words": 4388,
           "hash": "52f0d30b20e4"
+        }
+      }
+    },
+    "W-014": {
+      "title": "春水集",
+      "genre": "短篇小说",
+      "collection": "浪漫主义",
+      "author": "晚舟",
+      "cover": "assets/cover_w014.jpg",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "d5623552bb1b",
+      "chapters": {
+        "01": {
+          "title": "第1篇 雾锁渡口时的那盏马灯",
+          "words": 4187,
+          "hash": "9a118348c580"
+        },
+        "02": {
+          "title": "第2篇 钟楼修表匠的第七场春雪",
+          "words": 4456,
+          "hash": "b87adc446b41"
+        },
+        "03": {
+          "title": "第3篇 寄往乌苏里江的蓝墨水信",
+          "words": 4004,
+          "hash": "d69104cdee69"
+        }
+      }
+    },
+    "W-015": {
+      "title": "折痕集",
+      "genre": "短篇小说",
+      "collection": "折痕集",
+      "author": "怀砚",
+      "cover": "assets/cover_w015.jpg",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "dc8271a72f46",
+      "chapters": {
+        "01": {
+          "title": "第1篇 琉璃厂修书匠的空白册页",
+          "words": 4713,
+          "hash": "f9d40478c1a6"
+        },
+        "02": {
+          "title": "第2篇 一九八九年的锅炉房象棋王",
+          "words": 4789,
+          "hash": "3d50a737f5ba"
+        },
+        "03": {
+          "title": "第3篇 南门茶馆里的说书盲先生",
+          "words": 4349,
+          "hash": "2dbd23a49306"
         }
       }
     }
