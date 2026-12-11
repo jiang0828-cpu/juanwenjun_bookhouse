@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 01:02",
+  "updated_at": "2026-12-12 01:18",
   "masters": {
     "luyao-fiction": {
       "weight": 1.16,
@@ -60,7 +60,13 @@
       "avg_rating": 9.3,
       "feedback_count": 0,
       "status": "boosted"
+    },
+    "urban-romance": {
+      "weight": 1.26,
+      "avg_rating": 9.3,
+      "feedback_count": 0,
+      "status": "boosted"
     }
   },
-  "next_issue_focus": "同一颗星球上的人间契约与旧账春水里的微光"
+  "next_issue_focus": "玻璃幕墙与老弄堂灯火之间，成年人的体面与破防"
 }
