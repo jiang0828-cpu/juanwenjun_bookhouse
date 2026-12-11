@@ -36,6 +36,18 @@ class MobileLayoutTest(unittest.TestCase):
                      'matchMedia("(max-width: 600px)")'):
             self.assertIn(hook, HTML)
 
+    def test_no_horizontal_overflow_blowout_on_mobile(self):
+        # 防止 .wooden-notice / moreLeads 中的长摘要把 grid track (1fr = minmax(auto,1fr)) 横向撑破到 750px+
+        self.assertIn("overflow-x: clip;", HTML)
+        self.assertIn(".storefront-hero { grid-template-columns: minmax(0, 1fr); }", HTML)
+        self.assertIn(".reader-wrap { grid-template-columns: minmax(0, 1fr); }", HTML)
+        self.assertRegex(HTML, r"\.hero-right\s*\{[^}]*min-width:\s*0;[^}]*max-width:\s*100%;")
+        self.assertRegex(HTML, r"\.wooden-notice\s*\{[^}]*min-width:\s*0;[^}]*overflow:\s*hidden;")
+        self.assertNotIn("text-overflow:ellipsis; white-space:nowrap;", HTML)
+        css = self.mobile_css()
+        self.assertIn(".grid-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }", css)
+
+
 
 if __name__ == "__main__":
     unittest.main()

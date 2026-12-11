@@ -201,6 +201,28 @@ class HardeningTest(unittest.TestCase):
         self.assertIn('b.startsWith("### ")', html)
         self.assertIn("function drawWrapped(", html)
 
+    def test_dual_mode_share_and_top_placement(self) -> None:
+        html = (ROOT / "public" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-share-mode="book"', html)
+        self.assertIn('data-share-mode="chapter"', html)
+        self.assertIn('id="btnCopyLinkOnly"', html)
+        self.assertIn('id="btnShareChapterBottom"', html)
+        self.assertIn('document.execCommand("copy")', html)
+        # Share banner must sit near top right under readerToolbar (before readerFrontispiece)
+        self.assertLess(html.index('id="shareBanner"'), html.index('id="readerFrontispiece"'))
+
+    def test_philosophy_works_clean_endings_and_preface_title(self) -> None:
+        w011 = ROOT / "works" / "W-011_awakening-in-the-world" / "chapters"
+        preface_first = (w011 / "01.md").read_text(encoding="utf-8").splitlines()[0].strip()
+        self.assertEqual(preface_first, "# 重走这条两千五百年的思想之路")
+        for idx in range(2, 10):
+            txt = (w011 / f"{idx:02d}.md").read_text(encoding="utf-8")
+            self.assertIn("**佛学寄语：**", txt, f"W-011 {idx:02d}.md missing 佛学寄语")
+            self.assertNotIn("本章核心", txt, f"W-011 {idx:02d}.md still has 本章核心")
+        for md in sorted((ROOT / "works" / "W-012_zhuangzi-night-talks" / "chapters").glob("*.md")):
+            self.assertNotIn("本章核心", md.read_text(encoding="utf-8"), f"W-012 {md.name} still has 本章核心")
+
+
 
 if __name__ == "__main__":
     unittest.main()

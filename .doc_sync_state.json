@@ -14,7 +14,7 @@
     },
     "mind-philosophy": {
       "name": "知止（心性哲思 · 哲学讲席）",
-      "soul_hash": "cf7d56cfb2a7"
+      "soul_hash": "e68899d4318b"
     },
     "philosophy-prose": {
       "name": "负暄（哲思与生命散文）",
@@ -423,49 +423,49 @@
       "summary_hash": "dad9269a3747",
       "chapters": {
         "01": {
-          "title": "序：为什么我们今天，还要重走这条两千五百年的思想之路",
+          "title": "重走这条两千五百年的思想之路",
           "words": 693,
           "hash": "c3f663fa27c8"
         },
         "02": {
           "title": "第一章 无始无名——一切故事的起点",
-          "words": 857,
-          "hash": "6058a6515dfc"
+          "words": 834,
+          "hash": "21486ef6431a"
         },
         "03": {
           "title": "第二章 无明缘起——那个多余的“知”",
-          "words": 1393,
-          "hash": "8c11b8b8cc79"
+          "words": 1252,
+          "hash": "51d657eaf073"
         },
         "04": {
           "title": "第三章 三毒六尘——风暴从六个口子灌进来",
-          "words": 1673,
-          "hash": "f29a5d2cc636"
+          "words": 1529,
+          "hash": "c9a6179fcbc4"
         },
         "05": {
           "title": "第四章 业力轮回——你一遍一遍上演的旧剧本",
-          "words": 1674,
-          "hash": "f546d42057a9"
+          "words": 1512,
+          "hash": "3ce744c407b6"
         },
         "06": {
           "title": "第五章 十二因缘——拆解苦的完整因果链",
-          "words": 1579,
-          "hash": "8dc9d432b51d"
+          "words": 1398,
+          "hash": "d472ff48bd74"
         },
         "07": {
           "title": "第六章 四法印——穿透幻象的四重真相",
-          "words": 1966,
-          "hash": "e790b36a05bd"
+          "words": 1789,
+          "hash": "a4aacfc0d37d"
         },
         "08": {
           "title": "第七章 般若空性——破执的智慧",
-          "words": 1593,
-          "hash": "8d57655dca56"
+          "words": 1427,
+          "hash": "6fd6d07ecd5e"
         },
         "09": {
           "title": "第八章 明心见性——世间觉",
-          "words": 1615,
-          "hash": "412903d92c35"
+          "words": 1454,
+          "hash": "bbc070910c39"
         },
         "10": {
           "title": "后记：写这本书时，我在和自己说话",
@@ -486,13 +486,13 @@
       "chapters": {
         "01": {
           "title": "第一章 鲲鹏之困——你羡慕的自由，可能只是另一种高度的焦虑",
-          "words": 1423,
-          "hash": "a9ba3af14933"
+          "words": 1331,
+          "hash": "a77bae6d6f01"
         },
         "02": {
           "title": "第二章 丧我之吹——把那个死死攥住的“我”松开半寸",
-          "words": 1432,
-          "hash": "7871f3da04c7"
+          "words": 1339,
+          "hash": "0be947bdcd69"
         }
       }
     }
