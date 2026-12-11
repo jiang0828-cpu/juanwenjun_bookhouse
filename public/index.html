@@ -1668,6 +1668,20 @@
         ${renderAdminFeedbackCard()}
 
         <div class="mg-card">
+          <h3>资深文学鉴赏家「枕书」· 创作品鉴与实时扶正手记</h3>
+          <div class="mg-sub" style="margin-bottom:8px;">护苗不折枝，扶正不夺笔——新作动笔前预审初稿框架，单章更新时实时把控艺术写法、语言表述、情节推进与整体架构逻辑缜密性，在创作过程中温和纠偏扶正。</div>
+          <div class="mg-log">${((DATA.critic_log || []).slice(0, 24).map(c => `
+            <div style="padding:6px 0;border-bottom:1px dashed var(--border);">
+              <span style="color:var(--brand);font-weight:700;">[${esc(c.action || "审读扶正")}]</span>
+              ${esc(c.date || "")} ${esc(c.time || "")} · <b>《${esc(c.title || c.work)}》</b>（${esc(c.author || "")}${c.mode === "framework_precheck" ? " · 框架品鉴" : ` · 第 ${esc(c.chapter)} 章/篇`}）
+              ${c.praise ? `<div class="mg-sub" style="color:var(--ink);margin-top:2px;">见美：${esc(c.praise)}</div>` : ""}
+              ${c.advice ? `<div class="mg-sub">把控与扶正：${esc(c.advice)}</div>` : ""}
+              ${c.next_focus ? `<div class="mg-sub" style="color:var(--teal);">下章嘱托：${esc(c.next_focus)}</div>` : ""}
+            </div>
+          `).join("")) || `<div class="mg-sub">暂无品鉴扶正手记。</div>`}</div>
+        </div>
+
+        <div class="mg-card">
           <h3>最近云端续写记录</h3>
           <div class="mg-log">${logRows}</div>
         </div>

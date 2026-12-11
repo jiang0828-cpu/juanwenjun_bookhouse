@@ -33,6 +33,7 @@ from pathlib import Path
 
 import bookhouse_cli as cli
 import publishing_guard as pg
+import literary_critic as lc
 
 ROOT = Path(__file__).resolve().parent
 BJT = dt.timezone(dt.timedelta(hours=8))
@@ -417,11 +418,13 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
                 f"可独立成篇、不重复前文。以 `# 第{next_num}篇 标题` 开头。")
     ledger_file = Path(work["dir"]) / "LEDGER.md"
     ledger_excerpt = ledger_file.read_text(encoding="utf-8")[:1400] if ledger_file.exists() else ""
+    critic_notes = lc.load_critic_guidance(Path(work["dir"]), 950)
     user_prompt = (
         f"{task}\n篇幅：{target}（汉字）。只输出正文 Markdown，不要任何解释。\n\n"
         f"【作品简介】\n{meta.get('summary', '')}\n\n"
         + (f"【人物与设定（必须遵守，不得改写）】\n{meta['story_bible']}\n\n" if meta.get("story_bible") else "")
         + (f"【连续性账本（LEDGER.md，前后场景/器物/时间不得冲突）】\n{ledger_excerpt}\n\n" if ledger_excerpt else "")
+        + (f"【驻馆资深文学鉴赏家「枕书」创作前扶正嘱托（动笔必遵）】\n{critic_notes}\n\n" if critic_notes else "")
         + f""
         f"【耻辱录（绝不可重犯）】\n{read('SHAME_LOG.md', 800)}\n\n"
         f"【创作基因库（高赞技法）】\n{read('gene_bank.md', 700)}\n\n"
@@ -473,15 +476,27 @@ def write_next_chapter(work: dict, providers: list[dict], dry_run: bool = False)
             raw, model = generate(fix_prompt, system_prompt, providers)
             draft = strip_fences(raw)
 
-        ok, reason, scan = validate_draft(
-            draft,
-            min_chars,
-            max_chars,
-            sensitive,
-            meta=work["meta"],
-            last_tail=last_tail,
-            existing_titles=existing_titles,
-        )
+        def _validate_with_ctx(txt: str, lo: int, hi: int, sens: list[str]):
+            return validate_draft(
+                txt,
+                lo,
+                hi,
+                sens,
+                meta=work["meta"],
+                last_tail=last_tail,
+                existing_titles=existing_titles,
+            )
+
+        ok, reason, scan = _validate_with_ctx(draft, min_chars, max_chars, sensitive)
+        critic_action = ""
+        if ok and os.environ.get("LLM_CRITIC_REVIEW", "").strip() == "1":
+            draft, critic_entry = lc.review_and_right_chapter(
+                work, next_num, draft, last_tail, providers, generate, _validate_with_ctx,
+                min_chars, max_chars, sensitive, root=ROOT,
+            )
+            scan = cli.scan_text(draft)
+            critic_action = critic_entry.get("action", "")
+
         officer_verdict = "static_pass" if ok else "static_blocked"
         if ok and llm_editorial:
             ok, draft, rev_info = pg.run_llm_safety_review(
@@ -506,12 +521,14 @@ def write_next_chapter(work: dict, providers: list[dict], dry_run: bool = False)
         entry = {"date": today_bjt(), "time": dt.datetime.now(BJT).strftime("%H:%M"), "work": book_dir.name,
                  "chapter": next_num, "attempt": attempt, "model": model,
                  "chars": scan["cjk_chars"], "ai_tells": scan["tells_per_1k"],
-                 "safety_audit": officer_verdict}
+                 "safety_audit": officer_verdict,
+                 **({"critic": critic_action} if critic_action else {})}
         if ok:
             next_file.write_text(draft + "\n", encoding="utf-8")
             append_log({**entry, "result": "published"})
+            critic_tag = f", 枕书审读={critic_action}" if critic_action else ""
             print(f"{book_dir.name}: published {next_file.name} ({scan['cjk_chars']} chars, "
-                  f"AI tells={scan['tells_per_1k']}/1k, safety={officer_verdict}, attempt {attempt}/{attempts})")
+                  f"AI tells={scan['tells_per_1k']}/1k, safety={officer_verdict}{critic_tag}, attempt {attempt}/{attempts})")
             return next_file
         if master_dir.is_dir():
             with (master_dir / "SHAME_LOG.md").open("a", encoding="utf-8") as f:

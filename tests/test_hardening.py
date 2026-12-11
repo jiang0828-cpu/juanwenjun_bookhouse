@@ -338,18 +338,23 @@ class HardeningTest(unittest.TestCase):
         self.assertEqual(meta["author_display"], "阑珊")
         self.assertEqual(meta["genre"], "小说连载")
         self.assertEqual(meta["collection"], "都市言情")
-        self.assertTrue(meta["auto_write"]["enabled"])
+        self.assertEqual(meta["status"], "completed")
+        self.assertFalse(meta["auto_write"]["enabled"])
         self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
 
         chapters = sorted((w016 / "chapters").glob("*.md"), key=cli.chapter_sort_key)
-        self.assertEqual(len(chapters), 5)
+        self.assertEqual(len(chapters), 36)
+        total_cjk = 0
         for ch_path in chapters:
             txt = ch_path.read_text(encoding="utf-8")
-            self.assertGreaterEqual(cli.count_cjk(txt), 3400, f"{ch_path.name} too short")
+            n = cli.count_cjk(txt)
+            total_cjk += n
+            self.assertGreaterEqual(n, 3400, f"{ch_path.name} too short")
             scan = cli.scan_text(txt)
             self.assertEqual(scan["tells_per_1k"], 0.0, f"{ch_path.name} has AI tells: {scan}")
             for yr in ("2024年", "2025年", "2026年"):
                 self.assertNotIn(yr, txt)
+        self.assertGreaterEqual(total_cjk, 135000)
 
     def test_qingdengke_folklore_master_and_qiyun_serial(self) -> None:
         specs = cli.load_masters_spec()
@@ -398,9 +403,9 @@ class HardeningTest(unittest.TestCase):
             self.assertFalse(w_obj["listed"])
             self.assertFalse(w_obj["auto_write"])
 
-        # Production daily schedule plan check: morning (8 works) + evening (7 works) = 15 chapters >= 10 chapters
+        # Production daily schedule plan check: morning (7+ works) + evening (7+ works) >= 14 chapters (>= 10 target)
         prod_works = cw.load_works()
-        self.assertGreaterEqual(len(prod_works), 8)
+        self.assertGreaterEqual(len(prod_works), 7)
         morning_plan = cw.plan_run(prod_works, [], "2026-12-12", 15, 2, cw.load_priority(ROOT / "write_priority.json"))
         morning_log = [{"date": "2026-12-12", "time": "05:15", "result": "published", "work": w["name"]} for w in morning_plan]
         evening_plan = cw.plan_run(prod_works, morning_log, "2026-12-12", 15, 2, cw.load_priority(ROOT / "write_priority.json"))

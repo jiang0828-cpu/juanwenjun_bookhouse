@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 01:55:00",
+  "updated_at": "2026-12-12 02:28:00",
   "featured": [
     "W-018",
     "W-017",
@@ -169,8 +169,8 @@
     },
     "W-016": {
       "listed": true,
-      "auto_write": true,
-      "badge": "新书",
+      "auto_write": false,
+      "badge": "完结",
       "genre": "小说连载",
       "collection": "都市言情"
     },

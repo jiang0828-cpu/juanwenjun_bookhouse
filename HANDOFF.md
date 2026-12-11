@@ -4,13 +4,13 @@
 
 ---
 
-## 一、当前项目状态快照（截至 2026-12-12 · v3.45）
+## 一、当前项目状态快照（截至 2026-12-12 · v3.46）
 
 - **权威源（以它为准）**：GitHub 公开仓库 `https://github.com/jiang0828-cpu/juanwenjun_bookhouse`（`main` 分支）。GitHub Actions 机器人会定时提交，任何修改前先拉取最新 `origin/main`。
 - **四端协同工作区**：
   - **云端 AI 开发台（`13.214.60.169`）**：采用**临时下拉模式**（拉取至 `/home/ubuntu/Market/_tmp_juanwenjun_bookhouse` 并软链 `/home/ubuntu/Market/juanwenjun_bookhouse` 供 `cloud` 远程拉取，修改提交并推送后**自动删除临时目录**，不留陈旧副本）。
   - **本地 Windows 发布端**：`C:\Users\admin\juanwenjun_bookhouse`（保管 GitHub 推送凭据，从 `cloud` 拉取线性提交后推送 `origin/main`）。
-- **技能依赖**：`.agents/skills/wenjun-bookhouse/SKILL.md`、`.agents/skills/wenjun-publishing-safety-officer/SKILL.md`（总编审兼作品安全官「衡文」三审三校五维把关）及各流派大师专属技能。
+- **技能依赖**：`.agents/skills/wenjun-bookhouse/SKILL.md`、`.agents/skills/wenjun-literary-connoisseur/SKILL.md`（资深文学鉴赏家「枕书」生成前框架预审与创作中四维扶正）、`.agents/skills/wenjun-publishing-safety-officer/SKILL.md`（总编审兼作品安全官「衡文」三审三校五维把关）及各流派大师专属技能。
 - **线上地址**：
 
 | 地址 | 角色 | 更新方式 |
@@ -19,10 +19,10 @@
 | `https://jiang0828-cpu.github.io/juanwenjun_bookhouse/` | 备用站（纯静态） | Actions 发布到 `gh-pages` 分支 |
 | `https://gitee.com/xinghancanlan2026/juanwenjun_bookhouse` | Gitee 私有镜像备份 | Actions `Mirror to Gitee` 在 push / 自动发布后全分支自动同步 |
 
-- **馆藏现状**：**13** 位驻馆笔名作家、**15** 部馆藏作品（其中 **11** 部在架、**4** 部典藏停更；另 3 部早期短篇 `W-002`/`W-008`/`W-010` 已归档移除，「短篇小说」书架仅保留《春水集》与《折痕集》，实时节数与字数以 `PROJECT_HANDBOOK.md` 自动快照为准）：
-  - `W-018` 《毫厘江山》（小说连载 · 历史权谋，**弈微**，50 节在架完结，明隆庆六年—万历二年灰账脑洞与庙堂阳谋长篇巨著，全书约 24.2 万字零 AI 腔，配水墨铜壶红珠算盘专属书封；全卷架构见 `works/W-018_haoli-jiangshan/BLUEPRINT.md`）
-  - `W-017` 《栖云镇守夜规条》（小说连载 · 民俗悬疑，**青灯客**，中式民俗 + 规则怪谈/轻悬疑五卷 46 章长篇连载，全书蓝图见 `works/W-017_qiyun-night-rules/BLUEPRINT.md`，已首发试写前 3 章共 1.32 万字，配水墨夜雨古祠红线专属书封）
-  - `W-016` 《暮色过江》（小说连载 · 都市言情，**阑珊**，四卷 36 章架构总纲见 `works/W-016_dusk-crosses-river/BLUEPRINT.md`，已首发前 5 章共 1.97 万字并开启每日定时自动连载，配水墨江岸红砖露台专属书封）
+- **馆藏现状**：**14** 位驻馆大师（13 位执笔先生 + 1 位驻馆资深文学鉴赏家**「枕书」**，另设总编审兼安全官**「衡文」**）、**15** 部馆藏作品（其中 **11** 部在架、**4** 部典藏停更；另 3 部早期短篇 `W-002`/`W-008`/`W-010` 已归档移除，「短篇小说」书架仅保留《春水集》与《折痕集》，实时节数与字数以 `PROJECT_HANDBOOK.md` 自动快照为准）：
+  - `W-018` 《毫厘江山》（小说连载 · 历史权谋，**弈微**，50 节在架完结，明隆庆六年—万历二年灰账脑洞与庙堂阳谋长篇巨著，全书约 24.2 万字零 AI 腔，配水墨铜壶红珠算盘专属书封；全卷架构见 `works/W-018_haoli-jiangshan/BLUEPRINT.md`，品鉴笺见 `CRITIC_NOTES.md`）
+  - `W-017` 《栖云镇守夜规条》（小说连载 · 民俗悬疑，**青灯客**，中式民俗 + 规则怪谈/轻悬疑五卷 46 章长篇连载，全书蓝图见 `works/W-017_qiyun-night-rules/BLUEPRINT.md`，已首发前 3 章共 1.32 万字并经「枕书」首轮品鉴扶正，配水墨夜雨古祠红线专属书封）
+  - `W-016` 《暮色过江》（小说连载 · 都市言情，**阑珊**，36 节在架完结，四卷 36 章共约 14.3 万字零 AI 腔完结全稿，架构总纲见 `works/W-016_dusk-crosses-river/BLUEPRINT.md`，品鉴笺见 `CRITIC_NOTES.md`，配水墨江岸红砖露台专属书封）
   - `W-015` 《折痕集》（短篇小说 · 折痕集，**怀砚**，往事旧闻与历史见闻独立短篇小说总集，已开启 `anthology` 定期自动更新，首发三篇不同年代主题新作，配水墨雨窗煤油灯折纸专属书封）
   - `W-014` 《春水集》（短篇小说 · 春水集，**晚舟**，浪漫主义独立短篇小说总集，已开启 `anthology` 定期自动更新，首发三篇不同主题新作，配水墨桃花夜舟专属书封）
   - `W-013` 《他们这样活着》（社会观察 · 世界见闻，**履尘**，50 节在架完结，《人为什么这样活》五书系第一册，冰岛/日本/印度/阿根廷/肯尼亚/德国六国六卷、每国 8 篇 4–5 万字深描，全书约 27.9 万字，配专属水墨夜路书封；五书系总纲见 `masters/social-practice/SERIES_CHARTER.md`）
@@ -38,7 +38,7 @@
   - **书屋管理免输密码一键确认（v3.42）**：馆长进入「书屋管理」后，每部作品右侧直接提供**「下架 / 上架」**与**「删除」**按钮，点击后行内出现**「确认 / 取消」**，点「确认」即通过 `POST /api/curation` 同步落库并立即生效（已删除作品移入底部折叠归档），**全程无需再次输入馆长密码、无需打开或登录 GitHub**。
 - **云端续写与反馈进化双闭环已开启**：
   - 每日定时（**周一除外**）：北京时间**周二至周日早 `05:00–06:00`（`05:11 / 05:31 / 05:49` 三重防丢单）与晚 `19:00–20:00`（即晚 7–8 点，`19:11 / 19:31 / 19:49` 三重防丢单）** GitHub Actions 自动运行（配半日达标幂等锁 `LLM_SLOT_DEDUP` + `LLM_SLOT_MIN_CHAPTERS=5` + 代码级周一休刊锁 `LLM_SKIP_MONDAY=1` + 阿里云 `05:52 / 19:52` 看门狗 `deploy/trigger_auto_publish.py`）。
-  - 公网反馈、总编审「衡文」把关与日更产能：主站 `deploy/feedback_server.py` 持久化收集读者反馈（`/api/feedback`）与馆长书架配置（`/api/curation`）；定时任务先运行 `feedback_evolve.py`（修订稿须过「衡文」五维复审），再运行 `cloud_auto_write.py`（开启 `EDITORIAL_LLM_REVIEW=1`，每章初稿先后通过 `publishing_guard.py` 五维静态硬闸与**总编审兼作品安全官「衡文」**独立 LLM 二审精修，对全馆 8 部在更作品执行早晚双轮续写，每日目标 **15 章 / 约 4.5–5 万字，保底 ≥10 章**），最后通过 `python3 bookhouse_cli.py audit --fail-on-error` 终检放行发布。
+  - 公网反馈、「枕书 + 衡文」双审护航与日更产能：主站 `deploy/feedback_server.py` 持久化收集读者反馈（`/api/feedback`）与馆长书架配置（`/api/curation`）；定时任务先运行 `feedback_evolve.py`（修订稿须过「衡文」五维复审），再运行 `cloud_auto_write.py`（同时开启 `LLM_CRITIC_REVIEW=1` 与 `EDITORIAL_LLM_REVIEW=1`：写前自动注入「枕书」`CRITIC_NOTES.md` 框架扶正嘱托，写中先由**资深文学鉴赏家「枕书」**围绕艺术写法、表述、情节与架构逻辑实时审读扶正，再经 `publishing_guard.py` 五维静态硬闸与**总编审「衡文」**独立二审终检，对全馆 7 部在更作品执行早晚双轮续写，每日目标 **14 章 / 约 4.5 万字，保底 ≥10 章**），最后通过 `python3 bookhouse_cli.py audit --fail-on-error` 终检放行发布。
 
 ---
 
@@ -66,13 +66,14 @@
 
 ## 三、日常更新与创作铁律（Claude / Codex 必须遵守）
 
-1. **笔名铁律**：所有作家必须使用中文笔名创作与对外署名（**石耕、兰台旧吏、负暄、问津人、弦外生、市声斋主、知止、履尘、晚舟、怀砚、阑珊、青灯客、弈微**）；新增大师必须执行：
+1. **笔名铁律**：所有作家与鉴赏家必须使用中文笔名创作与对外署名（**石耕、兰台旧吏、负暄、问津人、弦外生、市声斋主、知止、履尘、晚舟、怀砚、阑珊、青灯客、弈微、枕书**，另设总编审**衡文**）；新增大师必须执行：
    ```bash
    python3 bookhouse_cli.py new-master --id <id> --pen-name "<笔名>" --school "<流派>" --genre "<体裁>" --tagline "<宣言>" --craft "<铁律>"
    ```
-2. **先自省、再动笔**：写新章前必须先读取对应大师 `masters/<id>/MASTER_SOUL.md`、`SHAME_LOG.md`、`pain_map.md` 与 `pleasure_map.md`，并更新作品 `LEDGER.md` 四账本。
-3. **总编审「衡文」五维质量与安全熔断（新作 + 连载更新必跑）**：无论是新书立项样章还是日常连载续写，每篇新稿必须先运行：
+2. **先自省与框架品鉴、再动笔**：新作立项前必须先由资深文学鉴赏家「枕书」运行 `python3 bookhouse_cli.py appraise --work <ID> --mode framework` 生成 `CRITIC_NOTES.md` 初稿框架品鉴笺；写新章前必须先读取对应大师 `masters/<id>/MASTER_SOUL.md`、`SHAME_LOG.md`、`pain_map.md`、`pleasure_map.md` 与作品 `CRITIC_NOTES.md`，并更新作品 `LEDGER.md` 四账本。
+3. **「枕书」艺术扶正 +「衡文」五维质量与安全熔断（新作 + 连载更新必跑）**：无论是新书立项样章还是日常连载续写，每篇新稿必须先运行：
    ```bash
+   python3 bookhouse_cli.py appraise --work <ID> --mode chapter
    python3 bookhouse_cli.py audit <work_dir_or_chapter.md> --fail-on-error
    python3 bookhouse_cli.py scan <chapter_file.md>
    ```

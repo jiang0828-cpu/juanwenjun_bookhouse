@@ -27,6 +27,7 @@ FEEDBACK_FILE = ROOT / "feedback.json"
 WEIGHTS_FILE = ROOT / "platform_weights.json"
 CURATION_FILE = ROOT / "curation.json"
 WRITE_LOG_FILE = ROOT / "cloud_write_log.json"
+CRITIC_LOG_FILE = ROOT / "critic_review_log.json"
 BADGES = ("", "新书", "推荐", "限时", "完结")
 MAX_FEATURED = 3  # 首页主推最多 3 部
 
@@ -199,6 +200,13 @@ MASTERS_SPEC = {
         "genre": "小说连载",
         "tagline": "执算珠入史隙，于毫厘见江山；以最冷的边角灰账拆解庙堂阳谋，以最热的市井烟火护住账册下的活人",
         "craft": "融汇《大明王朝1566》《长安的荔枝》《显微镜下的大明》《胡雪岩全传》《雍正王朝》《张居正》《万历十五年》《琅琊榜》《红拂夜奔》《赘婿》《家园》《狼厅》十二部历史权谋与脑洞名作基因；从真实制度缝隙大开历史脑洞（灰档边角料推演朝局、仓钞飞票阳谋对冲、市井牌价小报破天变舆情）；庙堂冷隽留白、算学紧凑推演、衙门冷面幽默、市井茶酒醇厚四调多元切换；严守五账本与零AI腔铁律。",
+    },
+    "literary-connoisseur": {
+        "pen_name": "枕书",
+        "name": "枕书（文学品鉴 · 审读与创作扶正）",
+        "genre": "文学品鉴",
+        "tagline": "灯下温茶看初稿，护苗不折枝，扶正不夺笔——在落墨前看清骨架，在连载中守住气脉与逻辑",
+        "craft": "融汇刘勰《文心雕龙·知音/镕裁》、李渔《闲情偶寄》立主脑密针线、叶圣陶替作者设身处地审稿观与麦克斯·珀金斯《天才的编辑》护航哲学；新作动笔前必审初稿框架与人物账本，单章更新时实时把控艺术写法、语言表述、情节推进与整体架构逻辑缜密性；有温度、重人情、讲真话，顺着每位先生本色当场扶正纠偏。",
     },
 }
 
@@ -481,6 +489,11 @@ def load_all_data() -> dict:
     curation = load_curation()
     works = apply_curation(works, curation)
     write_log = full_log[:300]
+    try:
+        raw_critic = json.loads(CRITIC_LOG_FILE.read_text(encoding="utf-8")) if CRITIC_LOG_FILE.exists() else []
+        critic_log = raw_critic[:60] if isinstance(raw_critic, list) else []
+    except (OSError, ValueError):
+        critic_log = []
     set_last_updated(works, full_log)
 
     import publishing_guard as pg
@@ -525,6 +538,7 @@ def load_all_data() -> dict:
         "changelog": changelog,
         "curation": curation,
         "write_log": write_log,
+        "critic_log": critic_log,
     }
 
 
@@ -620,7 +634,7 @@ def public_data(data: dict) -> dict:
         mid: {"weight": w.get("weight", 1.0)}
         for mid, w in ((data.get("weights") or {}).get("masters") or {}).items()
     }
-    drop = ("masters", "weights", "feedback", "handbook", "changelog", "write_log", "curation", "safety_officer")
+    drop = ("masters", "weights", "feedback", "handbook", "changelog", "write_log", "critic_log", "curation", "safety_officer")
     out = {k: v for k, v in data.items() if k not in drop}
     works = [w for w in data["works"] if w.get("listed", True)]
     so = data.get("safety_officer")
@@ -630,7 +644,7 @@ def public_data(data: dict) -> dict:
         if isinstance(so, dict) and k in so
     } if isinstance(so, dict) else {}
     out.update(masters=masters, works=works, weights={"masters": weights}, feedback=[], handbook="", changelog="",
-               write_log=[], curation={}, **({"safety_officer": pub_so} if pub_so else {}))
+               write_log=[], critic_log=[], curation={}, **({"safety_officer": pub_so} if pub_so else {}))
     return out
 
 
@@ -1088,6 +1102,13 @@ def main() -> int:
     p_audit.set_defaults(strict=True)
     p_audit.add_argument("--fail-on-error", action="store_true", help="Exit 1 when any P0/P1 blocking error is detected")
     p_audit.set_defaults(func=cmd_audit)
+    p_app = sub.add_parser("appraise", help="Run senior literary connoisseur (枕书) framework or chapter review")
+    p_app.add_argument("--work", required=True, help="Work ID, folder name, or title")
+    p_app.add_argument("--mode", choices=["framework", "chapter"], default="framework")
+    p_app.add_argument("--chapter", default="")
+    p_app.set_defaults(func=lambda a: __import__("literary_critic").main(
+        [a.mode, "--work", a.work] + (["--chapter", a.chapter] if a.chapter else [])
+    ))
     args = ap.parse_args()
     return args.func(args)
 
