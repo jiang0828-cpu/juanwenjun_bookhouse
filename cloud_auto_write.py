@@ -367,6 +367,20 @@ def build_prompts(work: dict, next_num: int, last_tail: str, column: dict | None
         task = (f"请按《{title}》全书思想大纲继续撰写第{cn}章，以 `# 第{cn}章 核心概念——副标题` 开头（章号用中文数字）。"
                 "严格遵循你的五步成章法：①开头以 `>` 引用一则真实可查的原典短句/偈语并注明出处；②切入现代人深夜或日常的切肤处境，以平视的“你/我”促膝对谈；"
                 "③用大白话和生活比喻把本章核心哲学概念层层剥壳；④诚实剖白自己的卡点，不装通透、不说教；⑤章末用 `---` 分隔后附上寄语（引一句原典短句 + 两三句温和余韵白话），不要列“本章核心”要点清单。")
+    elif meta.get("anthology"):
+        existing_titles = []
+        ch_dir = Path(work["dir"]) / "chapters"
+        if ch_dir.is_dir():
+            for f in sorted(ch_dir.glob("*.md"), key=cli.chapter_sort_key)[-12:]:
+                first_line = f.read_text(encoding="utf-8").lstrip().split("\n", 1)[0].lstrip("# ").strip()
+                if first_line:
+                    existing_titles.append(first_line)
+        prev_list = "、".join(f"〈{t}〉" for t in existing_titles) or "无"
+        task = (
+            f"请为浪漫主义独立短篇小说集《{title}》创作第 {next_num} 篇全新独立短篇小说，以 `# 第{next_num}篇 诗意具体标题` 开头（阿拉伯数字篇号）。\n"
+            f"已收录篇目：{prev_list}。本篇必须切换**全新的主题维度**（在「青春与擦肩的清白悸动」「对抗功利的孤绝匠心与守诺」「陌生人之间的温柔代偿与救赎」「岁月重逢的物哀与故园微光」四大浪漫主义维度中轮换）、"
+            "全新的时代年份（2023年及以前）、全新的地域节令风物、全新的人物姓名与核心信物，绝不沿用前篇人物或重复前篇题材！"
+        )
     elif meta.get("status") == "serializing" or genre == "小说连载":
         cn = cn_num(next_num)
         task = (f"请继续创作长篇连载《{title}》第{cn}章，紧接上一章情节推进。以 `# 第{cn}章 章节名` 开头（章号用中文数字）。"
@@ -479,7 +493,7 @@ def main(argv: list[str] | None = None) -> int:
         print("LLM_API_KEY / LLM_FALLBACK_API_KEY not set; skipping cloud draft (existing works remain untouched).")
         return 0
 
-    site_cap = env_int("LLM_DAILY_LIMIT", 10)
+    site_cap = env_int("LLM_DAILY_LIMIT", 15)
     work_max = env_int("LLM_WORK_DAILY_MAX", 2)
     day = today_bjt()
     log = load_log()

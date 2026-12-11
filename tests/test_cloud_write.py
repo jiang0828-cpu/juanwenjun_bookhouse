@@ -132,15 +132,24 @@ class FlowTest(SandboxCase):
         with mock.patch.dict(os.environ, KEY), mock.patch.object(cw, "call_llm", return_value=GOOD):
             cw.main([])  # morning: one chapter for every work
             self.assertEqual(self.total(), self.base + self.n_works)
-            cw.main([])  # evening: fill up to the site cap of 10
-            self.assertEqual(len(self.published()), 10)
+            cw.main([])  # evening: fill up to the site cap of 15
+            self.assertEqual(len(self.published()), 15)
             cw.main([])  # cap reached: nothing more
-            self.assertEqual(len(self.published()), 10)
+            self.assertEqual(len(self.published()), 15)
         per_work = {}
         for e in self.published():
             per_work[e["work"]] = per_work.get(e["work"], 0) + 1
         self.assertTrue(all(1 <= n <= 2 for n in per_work.values()))
         self.assertEqual(len(per_work), self.n_works)
+
+    def test_anthology_prompt_enforces_fresh_standalone_story(self) -> None:
+        works = {w["name"]: w for w in cw.load_works()}
+        self.assertIn("W-014_chunshuiji", works)
+        w14 = works["W-014_chunshuiji"]
+        sys_p, usr_p = cw.build_prompts(w14, 4, "上一篇结尾")
+        self.assertIn("晚舟", sys_p)
+        self.assertIn("全新独立短篇小说", usr_p)
+        self.assertIn("绝不沿用前篇人物", usr_p)
 
     def test_per_work_max_two(self) -> None:
         with mock.patch.dict(os.environ, {**KEY, "LLM_DAILY_LIMIT": "99"}), \

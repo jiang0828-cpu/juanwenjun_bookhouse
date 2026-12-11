@@ -232,6 +232,33 @@ class HardeningTest(unittest.TestCase):
         for md in sorted((ROOT / "works" / "W-012_zhuangzi-night-talks" / "chapters").glob("*.md")):
             self.assertNotIn("本章核心", md.read_text(encoding="utf-8"), f"W-012 {md.name} still has 本章核心")
 
+    def test_wanzhou_romantic_master_and_chunshuiji_anthology(self) -> None:
+        specs = cli.load_masters_spec()
+        self.assertIn("romantic-fiction", specs)
+        self.assertEqual(specs["romantic-fiction"]["pen_name"], "晚舟")
+
+        w014 = ROOT / "works" / "W-014_chunshuiji"
+        meta = json.loads((w014 / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["title"], "春水集")
+        self.assertEqual(meta["author_display"], "晚舟")
+        self.assertEqual(meta["collection"], "浪漫主义")
+        self.assertTrue(meta["anthology"])
+        self.assertTrue(meta["auto_write"]["enabled"])
+        self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
+
+        prio = cw.load_priority(ROOT / "write_priority.json")
+        self.assertIn("W-014", prio)
+
+        chapters = sorted((w014 / "chapters").glob("*.md"), key=cli.chapter_sort_key)
+        self.assertGreaterEqual(len(chapters), 3)
+        for ch_path in chapters[:3]:
+            txt = ch_path.read_text(encoding="utf-8")
+            self.assertGreaterEqual(cli.count_cjk(txt), 3200, f"{ch_path.name} too short")
+            scan = cli.scan_text(txt)
+            self.assertEqual(scan["tells_per_1k"], 0.0, f"{ch_path.name} has AI tells: {scan}")
+            for yr in ("2024年", "2025年", "2026年"):
+                self.assertNotIn(yr, txt)
+
 
 
 if __name__ == "__main__":

@@ -49,7 +49,7 @@ jobs:
           LLM_FALLBACK_API_KEY: ${{ secrets.LLM_FALLBACK_API_KEY }}
           LLM_FALLBACK_BASE_URL: ${{ vars.LLM_FALLBACK_BASE_URL || secrets.LLM_FALLBACK_BASE_URL }}
           LLM_FALLBACK_MODEL: ${{ vars.LLM_FALLBACK_MODEL || secrets.LLM_FALLBACK_MODEL }}
-          LLM_DAILY_LIMIT: ${{ vars.LLM_DAILY_LIMIT || '10' }}  # 全站每天最多 10 章
+          LLM_DAILY_LIMIT: ${{ vars.LLM_DAILY_LIMIT || '15' }}  # 全站每天最多 15 章
           LLM_WORK_DAILY_MAX: ${{ vars.LLM_WORK_DAILY_MAX || '2' }}  # 每部作品每天最多 2 章
           LLM_SLOT_DEDUP: ${{ github.event_name == 'schedule' && '1' || '0' }}  # 防止延迟到达的定时任务与看门狗重复消耗半日额度
           LLM_MAX_ATTEMPTS: ${{ vars.LLM_MAX_ATTEMPTS }}
