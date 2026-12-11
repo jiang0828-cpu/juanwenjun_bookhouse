@@ -234,6 +234,9 @@
     .reader-wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; align-items: start; }
     aside.reader-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 14px; }
     .side-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    #rToc { max-height: 62vh; overflow-y: auto; padding-right: 4px; }
+    .toc-vol-head { font-size: 12px; font-weight: 700; color: var(--brand); background: var(--surface-soft); padding: 6px 8px; margin: 10px 0 2px; border-left: 3px solid var(--brand); border-radius: 3px; display: flex; justify-content: space-between; align-items: center; }
+    .toc-vol-head:first-child { margin-top: 2px; }
     .toc-btn { width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--ink); padding: 9px 6px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
     .toc-btn.active { color: var(--brand); font-weight: 700; }
     article.prose-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 34px 42px; max-width: 760px; }
@@ -679,12 +682,13 @@
     let currentRole = null;
 
     // 默认书架分类与合集；书屋管理（curation.json 的 shelves）可增删改，加载时覆盖
-    let GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "心性哲思", "历史特稿", "社会学", "诗词戏剧", "文摘杂志"];
+    let GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "心性哲思", "社会观察", "历史特稿", "社会学", "诗词戏剧", "文摘杂志"];
     let GENRE_COLLECTIONS = {
       "小说连载": ["现实主义", "浪漫主义", "乡土纪实"],
       "短篇小说": ["折痕集", "春水集", "器物志"],
       "散文随笔": ["灯下随笔", "山河手记"],
       "心性哲思": ["佛学与觉察", "古典哲思", "生命省思"],
+      "社会观察": ["世界见闻", "区域深描", "结构解剖", "实践手记"],
       "历史特稿": ["微观史考", "朝野账册"],
       "社会学":   ["田野切片", "县域观察"],
       "诗词戏剧": ["行旅诗抄", "独幕世相"],
@@ -695,6 +699,7 @@
       "短篇小说": { color: "#A85D2C", bg: "linear-gradient(135deg, #3E2A1D 0%, #684126 100%)", code: "短篇" },
       "散文随笔": { color: "#3C544E", bg: "linear-gradient(135deg, #24332F 0%, #374E48 100%)", code: "散文" },
       "心性哲思": { color: "#5E6B3A", bg: "linear-gradient(135deg, #272E1C 0%, #445030 100%)", code: "哲思" },
+      "社会观察": { color: "#2F5663", bg: "linear-gradient(135deg, #1D2D33 0%, #2F4D58 100%)", code: "纪实" },
       "历史特稿": { color: "#8C6239", bg: "linear-gradient(135deg, #35291C 0%, #58432D 100%)", code: "史笔" },
       "社会学":   { color: "#354B54", bg: "linear-gradient(135deg, #212E34 0%, #334A54 100%)", code: "田野" },
       "诗词戏剧": { color: "#6B3A45", bg: "linear-gradient(135deg, #311D22 0%, #542E38 100%)", code: "诗剧" },
@@ -1929,11 +1934,36 @@
         </div>
       `;
 
-      document.getElementById("rToc").innerHTML = w.chapters.map((c, idx) => `
-        <button class="toc-btn ${idx === currentChIdx ? "active" : ""}" data-open-work="${esc(w.id)}" data-ch-idx="${idx}">
-          <span>${esc(c.title)}</span><span>${c.words} 字</span>
-        </button>
-      `).join("");
+      const volStats = {};
+      w.chapters.forEach(c => {
+        const vm = (c.title || "").match(/^([^·｜]{2,8})·[^｜]+｜/);
+        if (vm) {
+          const vn = vm[1].trim();
+          if (!volStats[vn]) volStats[vn] = { count: 0, words: 0 };
+          volStats[vn].count += 1;
+          volStats[vn].words += (c.words || 0);
+        }
+      });
+      let lastVol = "";
+      document.getElementById("rToc").innerHTML = w.chapters.map((c, idx) => {
+        const vm = (c.title || "").match(/^([^·｜]{2,8})·([^｜]+｜.+)$/);
+        let headHtml = "";
+        let label = c.title || "";
+        if (vm) {
+          const vn = vm[1].trim();
+          label = vm[2].trim();
+          if (vn !== lastVol) {
+            lastVol = vn;
+            const vs = volStats[vn];
+            headHtml = `<div class="toc-vol-head"><span>${esc(vn)}卷（${vs.count} 篇）</span><span>${vs.words.toLocaleString()} 字</span></div>`;
+          }
+        } else {
+          lastVol = "";
+        }
+        return `${headHtml}<button class="toc-btn ${idx === currentChIdx ? "active" : ""}" data-open-work="${esc(w.id)}" data-ch-idx="${idx}">
+          <span>${esc(label)}</span><span style="white-space:nowrap;">${(c.words || 0).toLocaleString()} 字</span>
+        </button>`;
+      }).join("");
       document.getElementById("tocLabel").textContent = `卷目索引 · 第 ${currentChIdx + 1} / ${w.chapters.length} 节`;
       document.getElementById("tocBox").classList.remove("open");
       document.getElementById("fbBox").open = false;  // 读后手记默认折叠，每次换章重新收起

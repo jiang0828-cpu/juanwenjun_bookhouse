@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 11:07",
+  "updated_at": "2026-12-11 23:48",
   "masters": {
     "luyao-fiction": {
       "weight": 1.16,
@@ -42,7 +42,13 @@
       "avg_rating": 9.1,
       "feedback_count": 0,
       "status": "boosted"
+    },
+    "social-practice": {
+      "weight": 1.22,
+      "avg_rating": 9.1,
+      "feedback_count": 0,
+      "status": "boosted"
     }
   },
-  "next_issue_focus": "2026 普通人的体面与微光"
+  "next_issue_focus": "同一颗星球上，人为什么这样活"
 }

@@ -232,6 +232,45 @@ class HardeningTest(unittest.TestCase):
         for md in sorted((ROOT / "works" / "W-012_zhuangzi-night-talks" / "chapters").glob("*.md")):
             self.assertNotIn("本章核心", md.read_text(encoding="utf-8"), f"W-012 {md.name} still has 本章核心")
 
+    def test_lvchen_master_series_charter_and_w013_six_bone_structure(self) -> None:
+        specs = cli.load_masters_spec()
+        self.assertIn("social-practice", specs)
+        self.assertEqual(specs["social-practice"]["pen_name"], "履尘")
+        charter = (ROOT / "masters" / "social-practice" / "SERIES_CHARTER.md").read_text(encoding="utf-8")
+        for book_title in ("他们这样活着", "馕与国境线", "看不见的结构", "我怎么看人", "时间经过他们"):
+            self.assertIn(book_title, charter)
+
+        w013 = ROOT / "works" / "W-013_how-they-live"
+        meta = json.loads((w013 / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["author_display"], "履尘")
+        self.assertEqual(meta["genre"], "社会观察")
+        self.assertEqual(meta["status"], "completed")
+        self.assertFalse(meta["auto_write"]["enabled"])
+        self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
+
+        chapters = sorted((w013 / "chapters").glob("*.md"), key=cli.chapter_sort_key)
+        self.assertEqual(len(chapters), 50)
+        stiff_labels = ("## 一、土地", "## 二、历史", "## 三、社会", "## 四、三代人", "## 五、信仰", "## 六、人")
+        country_totals = {c: 0 for c in ("冰岛", "日本", "印度", "阿根廷", "肯尼亚", "德国")}
+        country_counts = {c: 0 for c in country_totals}
+        for ch_path in chapters:
+            txt = ch_path.read_text(encoding="utf-8")
+            scan = cli.scan_text(txt)
+            self.assertLessEqual(scan["tells_per_1k"], 0.5, f"{ch_path.name} AI腔超标: {scan}")
+            for yr in ("2024年", "2025年", "2026年"):
+                self.assertNotIn(yr, txt, f"{ch_path.name} contains forbidden year {yr}")
+            for lbl in stiff_labels:
+                self.assertNotIn(lbl, txt, f"{ch_path.name} still uses stiff textbook heading {lbl}")
+            head = txt.lstrip().splitlines()[0].lstrip("# ").strip()
+            for cname in country_totals:
+                if head.startswith(f"{cname}·"):
+                    country_totals[cname] += scan["cjk_chars"]
+                    country_counts[cname] += 1
+        for cname, total in country_totals.items():
+            self.assertEqual(country_counts[cname], 8, f"{cname} should have 8 chapters")
+            self.assertGreaterEqual(total, 40000, f"{cname} total words {total} < 40,000")
+            self.assertLessEqual(total, 52000, f"{cname} total words {total} > 52,000")
+
 
 
 if __name__ == "__main__":

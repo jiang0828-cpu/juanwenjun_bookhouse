@@ -1,11 +1,12 @@
 {
-  "updated_at": "2026-12-11 11:04",
+  "updated_at": "2026-12-11 23:55",
   "featured": [
-    "W-001",
+    "W-013",
     "W-011",
-    "W-012"
+    "W-001"
   ],
   "order": [
+    "W-013",
     "W-012",
     "W-011",
     "W-001",
@@ -20,6 +21,24 @@
     "W-007"
   ],
   "shelves": [
+    {
+      "name": "社会观察",
+      "collections": [
+        "世界见闻",
+        "区域深描",
+        "结构解剖",
+        "实践手记"
+      ],
+      "color": "#2F5663"
+    },
+    {
+      "name": "心性哲思",
+      "collections": [
+        "佛学与觉察",
+        "古典哲思",
+        "生命省思"
+      ]
+    },
     {
       "name": "小说连载",
       "collections": [
@@ -41,14 +60,6 @@
       "collections": [
         "灯下随笔",
         "山河手记"
-      ]
-    },
-    {
-      "name": "心性哲思",
-      "collections": [
-        "佛学与觉察",
-        "古典哲思",
-        "生命省思"
       ]
     },
     {
@@ -116,7 +127,7 @@
     "W-011": {
       "listed": true,
       "auto_write": false,
-      "badge": "新书",
+      "badge": "完结",
       "genre": "心性哲思",
       "collection": "佛学与觉察"
     },
@@ -126,6 +137,13 @@
       "badge": "新书",
       "genre": "心性哲思",
       "collection": "古典哲思"
+    },
+    "W-013": {
+      "listed": true,
+      "auto_write": false,
+      "badge": "新书",
+      "genre": "社会观察",
+      "collection": "世界见闻"
     }
   }
 }
