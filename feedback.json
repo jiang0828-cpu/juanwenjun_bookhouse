@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": 1,
+    "work_id": "W-001",
+    "chapter_idx": 1,
+    "chapter_title": "第一章 四百三十块",
+    "issue_type": "",
+    "reader": "书屋常客",
+    "rating": 9,
+    "tags": [],
+    "comment": "挺好的",
+    "time": "2026-12-11 10:30",
+    "processed": true,
+    "remote_id": 1
+  }
+]
