@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-14",
+    "time": "19:46",
+    "critic": "枕书",
+    "mode": "framework_precheck",
+    "work_id": "W-020",
+    "work": "W-020_last-spotlight-north-hall",
+    "title": "北礼堂的最后一盏追光",
+    "author": "幕白",
+    "chapter": 0,
+    "action": "框架品鉴立嘱",
+    "praise": "已立《全书架构总纲》（BLUEPRINT.md），分卷脉络与主导戏剧引擎清晰。；已建连载防穿帮台账（LEDGER.md），器物、时间与人物知情账可据以核验。；meta.json 已配置 story_bible 核心人物与进度锚点。",
+    "advice": "整体骨架端正，注意在分章推进中保持细节密度与伏笔回收节奏。",
+    "next_focus": "动笔与续更时先核对四本账，首屏以具象器物与动作破题，结尾留白不作说教。",
+    "model": ""
+  },
+  {
     "date": "2026-12-13",
     "time": "17:54",
     "critic": "枕书",

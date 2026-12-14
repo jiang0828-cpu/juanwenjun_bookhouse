@@ -1,0 +1,19 @@
+{
+  "desktop_notification": true,
+  "feishu_webhook": "",
+  "wecom_webhook": "",
+  "smtp": {
+    "host": "",
+    "port": 465,
+    "user": "",
+    "password": "",
+    "from": "",
+    "to": ""
+  },
+  "schedule_defaults": {
+    "window_days": 14,
+    "min_buffer_chapters": 20,
+    "daily_times_bjt": ["07:30", "19:30"],
+    "completion_daily_batch": 28
+  }
+}

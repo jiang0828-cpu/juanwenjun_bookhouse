@@ -226,6 +226,29 @@ def sanitize_curation(raw: object, stamp: str | None = None) -> dict | None:
             item["genre"] = genre
         if "collection" in cfg and isinstance(cfg.get("collection"), str):
             item["collection"] = clean_plain(cfg.get("collection"), 12)
+        raw_syn = cfg.get("syndication")
+        if isinstance(raw_syn, dict):
+            ext_url = clean_plain(raw_syn.get("external_url"), 240)
+            if ext_url and not ext_url.startswith(("https://", "http://")):
+                ext_url = ""
+            try:
+                prev_n = max(1, min(50, int(raw_syn.get("preview_chapters") or 3)))
+            except (TypeError, ValueError):
+                prev_n = 3
+            syn_clean: dict = {
+                "enabled": raw_syn.get("enabled") is True,
+                "platform": clean_plain(raw_syn.get("platform"), 24) or "番茄小说",
+                "preview_chapters": prev_n,
+            }
+            if ext_url:
+                syn_clean["external_url"] = ext_url
+            for int_key in ("full_chapter_count", "full_total_words"):
+                if raw_syn.get(int_key) is not None:
+                    try:
+                        syn_clean[int_key] = max(0, int(raw_syn[int_key]))
+                    except (TypeError, ValueError):
+                        pass
+            item["syndication"] = syn_clean
         works[w] = item
         if w not in order:
             order.append(w)

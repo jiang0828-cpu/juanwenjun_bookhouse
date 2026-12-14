@@ -85,6 +85,25 @@ def apply_curation(works: list[dict], cur: dict) -> list[dict]:
         w["badge"] = badge if badge in BADGES else ""
         w["featured"] = False
         w["featured_rank"] = 0
+        syn = f.get("syndication")
+        if isinstance(syn, dict) and syn.get("enabled") is True:
+            preview_n = max(1, int(syn.get("preview_chapters") or 3))
+            full_chs = list(w.get("chapters") or [])
+            full_words = int(w.get("total_words") or sum(c.get("words", 0) for c in full_chs))
+            platform = str(syn.get("platform") or "番茄小说").strip() or "番茄小说"
+            ext_url = str(syn.get("external_url") or "").strip()
+            w["syndication"] = {
+                "enabled": True,
+                "platform": platform,
+                "preview_chapters": preview_n,
+                "external_url": ext_url,
+                "full_chapter_count": int(syn.get("full_chapter_count") or len(full_chs)),
+                "full_total_words": int(syn.get("full_total_words") or full_words),
+            }
+            if len(full_chs) > preview_n:
+                kept = [dict(c) for c in full_chs[:preview_n]]
+                w["chapters"] = kept
+                w["total_words"] = sum(int(c.get("words", 0)) for c in kept)
     listed = [w for w in out if w["listed"]]
     leads = [w for w in listed if w.get("id") in feat][:MAX_FEATURED]  # 主推顺序跟随陈列顺序
     if not leads and listed:
@@ -200,6 +219,20 @@ MASTERS_SPEC = {
         "genre": "小说连载",
         "tagline": "执算珠入史隙，于毫厘见江山；以最冷的边角灰账拆解庙堂阳谋，以最热的市井烟火护住账册下的活人",
         "craft": "融汇《大明王朝1566》《长安的荔枝》《显微镜下的大明》《胡雪岩全传》《雍正王朝》《张居正》《万历十五年》《琅琊榜》《红拂夜奔》《赘婿》《家园》《狼厅》十二部历史权谋与脑洞名作基因；从真实制度缝隙大开历史脑洞（灰档边角料推演朝局、仓钞飞票阳谋对冲、市井牌价小报破天变舆情）；庙堂冷隽留白、算学紧凑推演、衙门冷面幽默、市井茶酒醇厚四调多元切换；严守五账本与零AI腔铁律。",
+    },
+    "crime-detective": {
+        "pen_name": "烛照",
+        "name": "烛照（刑侦罪案 · 司法悬疑长篇）",
+        "genre": "小说连载",
+        "tagline": "口供会顺风改口，报纸会看钱说话，唯独骨殖创口与卷宗墨痕永远诚实——以最冷的物证铁链钉死罪恶，替无名枯骨讨回真名",
+        "craft": "融汇宋慈《洗冤集录》、阿加莎《罗杰疑案》、钱德勒《漫长的告别》、松本清张《砂器》、麦克班恩《第八十七分局》、陀思妥耶夫斯基《罪与罚》、卡波特《冷血》、图罗《无罪的罪人》、紫金陈《长夜难明》与埃科《玫瑰的名字》十部古今中外刑侦罪案经典；坚持现场物证第一性、检警司法程序硬咬合、脚板摸排连接时代病灶、审讯攻心与法庭质证双高潮；冷硬白描配市井早茶烟火，严守五账本与零AI腔铁律。",
+    },
+    "stage-playwright": {
+        "pen_name": "幕白",
+        "name": "幕白（戏剧剧本 · 多幕话剧与影视剧作）",
+        "genre": "戏剧剧本",
+        "tagline": "大幕未启皆是暗涌，追光落处只留真言——不用旁白替人心做注，仅凭三丈舞台的走位、器物与潜台词，剖开体面底下的滚烫灵魂",
+        "craft": "融汇索福克勒斯《俄狄浦斯王》、莎士比亚《哈姆雷特》、王实甫《西厢记》、汤显祖《牡丹亭》、易卜生《玩偶之家》、契诃夫《海鸥》、曹禺《雷雨》、老舍《茶馆》、阿瑟·米勒《推销员之死》与阿伦·索金《社交网络》十部中外戏剧经典；严循七阶剧作工程（两难立桩→心理冰山→锁闭时钟→电荷翻转→三层潜台词→砌末流转→动作收光），舞台提示只写物理动作与声光调度，零旁白说教、零AI腔。",
     },
     "literary-connoisseur": {
         "pen_name": "枕书",

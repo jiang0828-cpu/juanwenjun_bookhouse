@@ -1259,6 +1259,7 @@
           collection,
         };
         if (deleted) entry.deleted = true;
+        if (f.syndication && typeof f.syndication === "object") entry.syndication = f.syndication;
         works[id] = entry;
       });
       // 书架分类：配置里的在前，作品用到但没登记的分类/合集自动补上，保证不丢书
@@ -2154,12 +2155,25 @@
         if (/^\*\*[^*]{1,16}[:：]\*\*$/.test(b)) return `<p style="text-indent:0;margin:16px 0 8px;">${inl(b)}</p>`;
         return `<p>${inl(b).replace(/\n/g, "<br>")}</p>`;
       }).join("");
+      if (w.syndication && w.syndication.enabled && currentChIdx >= w.chapters.length - 1) {
+        const plat = esc(w.syndication.platform || "番茄小说");
+        const fullCh = Number(w.syndication.full_chapter_count || w.chapters.length);
+        const fullWd = Number(w.syndication.full_total_words || w.total_words || 0).toLocaleString();
+        const linkHtml = w.syndication.external_url
+          ? `<div style="margin-top:10px;"><a class="btn primary" href="${esc(w.syndication.external_url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block;">前往${plat}阅读全本 →</a></div>`
+          : "";
+        bodyEl.innerHTML += `<div style="margin-top:28px;padding:16px 18px;border:1px dashed var(--brand);border-radius:8px;background:rgba(143,67,36,0.06);text-indent:0;font-size:14.5px;line-height:1.8;">
+          <strong style="color:var(--brand);">【本馆试读提示】</strong>《${esc(w.title)}》全本（共 ${fullCh} 节 · ${fullWd} 字）已独家授权上架<strong>「${plat}」</strong>，本馆仅保留前 ${w.chapters.length} 节供书友试读品鉴。${linkHtml}
+        </div>`;
+      }
 
       const prev = document.getElementById("btnPrevCh");
       const next = document.getElementById("btnNextCh");
       prev.disabled = currentChIdx <= 0;
       next.disabled = currentChIdx >= w.chapters.length - 1;
-      next.textContent = next.disabled ? "已是最新一章（静候下回）" : "下一章 →";
+      next.textContent = next.disabled
+        ? (w.syndication && w.syndication.enabled ? `试读结束（请至${w.syndication.platform || "番茄小说"}读全本）` : "已是最新一章（静候下回）")
+        : "下一章 →";
       document.getElementById("rPageInfo").textContent = `第 ${currentChIdx + 1} / ${w.chapters.length} 节`;
 
       renderFeedbackList();

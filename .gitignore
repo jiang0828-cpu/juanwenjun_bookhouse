@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 .vercel/
 dist/.*.tmp
+vault/
+.fanqie_profile/
+syndication/runtime/
+syndication/config.local.json
+

@@ -343,7 +343,7 @@ class HardeningTest(unittest.TestCase):
         self.assertTrue((ROOT / "public" / meta["cover_image"]).is_file())
 
         chapters = sorted((w016 / "chapters").glob("*.md"), key=cli.chapter_sort_key)
-        self.assertEqual(len(chapters), 36)
+        self.assertEqual(len(chapters), 40)
         total_cjk = 0
         for ch_path in chapters:
             txt = ch_path.read_text(encoding="utf-8")
@@ -354,7 +354,7 @@ class HardeningTest(unittest.TestCase):
             self.assertEqual(scan["tells_per_1k"], 0.0, f"{ch_path.name} has AI tells: {scan}")
             for yr in ("2024年", "2025年", "2026年"):
                 self.assertNotIn(yr, txt)
-        self.assertGreaterEqual(total_cjk, 135000)
+        self.assertGreaterEqual(total_cjk, 155000)
 
     def test_qingdengke_folklore_master_and_qiyun_serial(self) -> None:
         specs = cli.load_masters_spec()
