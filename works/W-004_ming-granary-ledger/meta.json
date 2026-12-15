@@ -10,5 +10,8 @@
   "status": "published",
   "issue": "ISS-2026-01",
   "published_at": "2026-12-09",
-  "collection": "微观史考"
+  "collection": "微观史考",
+  "cover_image": "assets/cover_w004.jpg",
+  "cover_short_title": "一张崇祯十六年的麦账",
+  "cover_subtitle": "明末义仓残账里的微观史考"
 }

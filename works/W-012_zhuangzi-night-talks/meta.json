@@ -11,5 +11,8 @@
   "gate_score": 91.8,
   "status": "serializing",
   "issue": "ISS-2026-02",
-  "published_at": "2026-12-11"
+  "published_at": "2026-12-11",
+  "cover_image": "assets/cover_w012.jpg",
+  "cover_short_title": "庄子夜讲",
+  "cover_subtitle": "从困局到逍遥的深夜读书笔记"
 }

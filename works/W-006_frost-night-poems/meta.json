@@ -10,5 +10,8 @@
   "status": "published",
   "issue": "ISS-2026-01",
   "published_at": "2026-12-09",
-  "collection": "行旅诗抄"
+  "collection": "行旅诗抄",
+  "cover_image": "assets/cover_w006.jpg",
+  "cover_short_title": "霜降夜行诗抄",
+  "cover_subtitle": "写给深夜赶路人的三首短诗"
 }

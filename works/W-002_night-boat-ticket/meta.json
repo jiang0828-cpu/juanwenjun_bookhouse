@@ -10,5 +10,8 @@
   "status": "published",
   "issue": "ISS-2026-01",
   "published_at": "2026-12-04",
-  "collection": "折痕集"
+  "collection": "折痕集",
+  "cover_image": "assets/cover_w002.jpg",
+  "cover_short_title": "夜航船上的旧票根",
+  "cover_subtitle": "停航江轮与三十年未剪口的守望"
 }

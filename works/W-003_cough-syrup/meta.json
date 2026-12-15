@@ -11,5 +11,8 @@
   "status": "published",
   "issue": "ISS-2026-01",
   "published_at": "2026-12-04",
-  "collection": "灯下随笔"
+  "collection": "灯下随笔",
+  "cover_image": "assets/cover_w003.jpg",
+  "cover_short_title": "半瓶止咳糖浆",
+  "cover_subtitle": "寻常器物与四季微痛散文集"
 }
