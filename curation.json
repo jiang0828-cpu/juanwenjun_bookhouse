@@ -1,11 +1,15 @@
 {
-  "updated_at": "2026-12-14 19:58:00",
+  "updated_at": "2026-12-15 10:50:00",
   "featured": [
-    "W-019",
-    "W-018",
-    "W-017"
+    "W-023",
+    "W-024",
+    "W-022"
   ],
   "order": [
+    "W-023",
+    "W-024",
+    "W-022",
+    "W-021",
     "W-019",
     "W-020",
     "W-018",
@@ -31,6 +35,8 @@
     {
       "name": "小说连载",
       "collections": [
+        "人性世相",
+        "科幻未来",
         "刑侦罪案",
         "历史权谋",
         "民俗悬疑",
@@ -62,6 +68,7 @@
     {
       "name": "短篇小说",
       "collections": [
+        "众生相",
         "春水集",
         "折痕集"
       ]
@@ -213,6 +220,34 @@
       "badge": "完结",
       "genre": "戏剧剧本",
       "collection": "校园剧作"
+    },
+    "W-021": {
+      "listed": true,
+      "auto_write": false,
+      "badge": "完结",
+      "genre": "小说连载",
+      "collection": "科幻未来"
+    },
+    "W-022": {
+      "listed": true,
+      "auto_write": false,
+      "badge": "完结",
+      "genre": "小说连载",
+      "collection": "刑侦罪案"
+    },
+    "W-023": {
+      "listed": true,
+      "auto_write": false,
+      "badge": "完结",
+      "genre": "小说连载",
+      "collection": "人性世相"
+    },
+    "W-024": {
+      "listed": true,
+      "auto_write": false,
+      "badge": "完结",
+      "genre": "短篇小说",
+      "collection": "众生相"
     }
   }
 }

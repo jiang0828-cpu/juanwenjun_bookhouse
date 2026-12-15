@@ -1,0 +1,25 @@
+{
+  "id": "W-024",
+  "slug": "human-panorama-stories",
+  "title": "众生相",
+  "cover_image": "assets/cover_w024.jpg",
+  "cover_short_title": "众生相",
+  "cover_subtitle": "照夜人性洞察短篇小说集",
+  "genre": "短篇小说",
+  "collection": "众生相",
+  "era_profile": "contemporary",
+  "anthology": true,
+  "master_id": "human-nature",
+  "author_display": "照夜",
+  "summary": "六扇不同年代与街巷的窗，写尽世间极精、极善、极坏、极恶、极蠢的众生面孔。精算一辈子的会计师输给一碗没入账的凉茶；守了三十七把钥匙的老门卫在猜忌里独自退场；借条反噬吸血的中间人；愚蠢盲从酿成荒诞悲剧；慈善冷灶在旧底单前崩塌；暴雪小站半碗饺子照出五人同席的真实底色。",
+  "story_bible": "独立短篇小说集《众生相》（共6篇，每篇3,300–4,200纯汉字，时代均锚定2023年及以前，严禁2024–2026年份与AI腔）：第1篇《精算师的最后一张发票》（极精）；第2篇《好人老陈的三十七把钥匙》（极善）；第3篇《哑巴账房的借条》（极坏）；第4篇《暴雨夜的救生圈》（极蠢）；第5篇《善堂里的冷灶》（极恶）；第6篇《除夕夜的半碗饺子》（五种人性暴雪小站同席大碰撞）。",
+  "auto_write": {
+    "enabled": false,
+    "min_chars": 2600,
+    "max_chars": 5200
+  },
+  "gate_score": 95.3,
+  "status": "completed",
+  "issue": "ISS-2026-02",
+  "published_at": "2026-12-15"
+}
