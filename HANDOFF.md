@@ -4,13 +4,13 @@
 
 ---
 
-## 一、当前项目状态快照（截至 2026-12-15 · v3.56）
+## 一、当前项目状态快照（截至 2026-12-15 · v3.58）
 
 - **权威源（以它为准）**：GitHub 公开仓库 `https://github.com/jiang0828-cpu/juanwenjun_bookhouse`（`main` 分支）。GitHub Actions 机器人会定时提交，任何修改前先拉取最新 `origin/main`。
 - **四端协同工作区**：
   - **云端 AI 开发台（`13.214.60.169`）**：采用**临时下拉模式**（拉取至 `/home/ubuntu/Market/_tmp_juanwenjun_bookhouse` 并软链 `/home/ubuntu/Market/juanwenjun_bookhouse` 供 `cloud` 远程拉取，修改提交并推送后**自动删除临时目录**，不留陈旧副本）。
   - **本地 Windows 发布端**：`C:\Users\admin\juanwenjun_bookhouse`（保管 GitHub 推送凭据，从 `cloud` 拉取线性提交后推送 `origin/main`）。
-- **技能依赖**：`.agents/skills/wenjun-bookhouse/SKILL.md`、`.agents/skills/wenjun-literary-connoisseur/SKILL.md`（资深文学鉴赏家「枕书」生成前框架预审与创作中四维扶正）、`.agents/skills/wenjun-publishing-safety-officer/SKILL.md`（总编审兼作品安全官「衡文」三审三校五维把关）及各流派大师专属技能。
+- **技能依赖**：`.agents/skills/wenjun-precreation-brief/SKILL.md`（**通用铁律**：任何新作动笔前必须先向馆长发送目的、框架、人物与情节简报并获确认）、`.agents/skills/wenjun-bookhouse/SKILL.md`、`.agents/skills/wenjun-literary-connoisseur/SKILL.md`（资深文学鉴赏家「枕书」生成前框架预审与创作中四维扶正）、`.agents/skills/wenjun-publishing-safety-officer/SKILL.md`（总编审兼作品安全官「衡文」三审三校五维把关）及各流派大师专属技能。
 - **线上地址**：
 
 | 地址 | 角色 | 更新方式 |
