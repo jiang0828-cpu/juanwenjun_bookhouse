@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文隽书屋说明书 (v11)</title>
+  <style>
+    :root { --bg: #F8F4EC; --card: #FFFDF9; --ink: #241C16; --muted: #6C5D50; --brand: #8F4324; --border: #E4DAC8; }
+    body { margin: 0; padding: 32px 18px; background: var(--bg); color: var(--ink); font-family: "Noto Serif SC", "Songti SC", "Microsoft YaHei", serif; line-height: 1.78; }
+    main { max-width: 960px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 36px 42px; box-shadow: 0 6px 24px rgba(36,28,22,0.05); }
+    h1 { font-size: 28px; color: var(--brand); border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-top: 0; }
+    h2 { font-size: 20px; color: var(--brand); margin-top: 30px; border-left: 4px solid var(--brand); padding-left: 10px; }
+    h3 { font-size: 16.5px; margin-top: 20px; }
+    blockquote { margin: 14px 0; padding: 10px 16px; background: rgba(143,67,36,0.06); border-left: 3px solid var(--brand); color: var(--muted); }
+    code { background: rgba(36,28,22,0.07); padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.92em; }
+    pre { background: #231D19; color: #F5EFE6; padding: 14px 18px; border-radius: 8px; overflow-x: auto; line-height: 1.55; }
+    pre code { background: none; padding: 0; color: inherit; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 8px 11px; text-align: left; vertical-align: top; }
+    th { background: rgba(143,67,36,0.08); font-weight: 700; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 26px 0; }
+    a { color: var(--brand); }
+  </style>
+</head>
+<body>
+  <main>
+<h1>文隽书屋说明书</h1>
+<ul><li><strong>文档版本</strong>：v11</li><li><strong>更新时间</strong>：2026-12-15</li><li><strong>项目路径</strong>：<code>wenjun_bookhouse</code></li><li><strong>项目类型</strong>：<code>mixed</code>（多大师文学创作平台 + 双审质检引擎 + 番茄作家工作台智能化投送与持续运行系统）</li></ul>
+<hr />
+<h2>一、 初衷与原则</h2>
+<ul><li><strong>创作初衷</strong>：以世俗生活打底，向外推窗见更宽的人间与世界，向内推窗与深夜的自己诚实对话。所有馆藏作品坚持“自己深夜翻开愿意读下去、零 AI 腔、有硬核考据与人间温度”。</li><li><strong>三大工程原则</strong>：</li><li><strong>双审护航、宁缺毋滥</strong>：资深文学鉴赏家「枕书」负责框架预审与原声口艺术扶正，总编审兼作品安全官「衡文」负责出版业三审三校五维红线拦截。</li><li><strong>自动化双缓冲、不断更零容忍</strong>：书屋自有连载采用早晚三重错峰定时与看门狗兜底；对外投送番茄作家工作台采用「本地持久化浏览器工作站 + 番茄云端定时发布箱 14 天滑动缓冲池」，即使本地关机断网数日亦不发生断更。</li><li><strong>安全合规与数据闭环</strong>：严禁任何破解私有接口或绕过验证码行为；通过公网前 3 章试读截断与私有 <code>vault/</code> 母本库消除独家签约查重冲突，并将读者真实完读率与评论数据回流反哺十四位驻馆先生档案进化。</li></ul>
+<hr />
+<h2>二、 功能清单（带状态）</h2>
+<table><thead><tr><th>模块分类</th><th>功能项</th><th>状态</th><th>核心实现文件</th></tr></thead><tbody>
+<tr><td><strong>书屋核心与双审</strong></td><td>十九位中文笔名驻馆大师（含传记大师「青史」、人性洞察大师「照夜」、科幻大师「星槎」、刑侦大师「烛照」、戏剧大师「幕白」与鉴赏家「枕书」）协同创作与进化</td><td>已上线</td><td><code>bookhouse_cli.py</code>, <code>masters/biography/</code>, <code>masters/human-nature/</code>, <code>masters/scifi-future/</code>, <code>masters/crime-detective/</code>, <code>masters/stage-playwright/</code></td></tr>
+<tr><td><strong>书屋核心与双审</strong></td><td>「枕书」框架预审与更新中四维扶正 + 「衡文」五维安全硬闸</td><td>已上线</td><td><code>literary_critic.py</code>, <code>publishing_guard.py</code></td></tr>
+<tr><td><strong>书屋核心与双审</strong></td><td>馆长免密行内确认上下架/删除直存 SQLite (<code>/api/curation</code>)</td><td>已上线</td><td><code>deploy/feedback_server.py</code>, <code>public/index.html</code></td></tr>
+<tr><td><strong>番茄投送·版权隔离</strong></td><td>私有 <code>vault/</code> 母本 SHA-256 备份恢复与公网前 3 章试读一键切换</td><td>已上线</td><td><code>syndication/vault_manager.py</code>, <code>bookhouse_cli.py</code></td></tr>
+<tr><td><strong>番茄投送·智能适配</strong></td><td>完本/连载签约字数缺口诊断与 4500→2150 字语义卡点智能拆章</td><td>已上线</td><td><code>syndication/fanqie_adapter.py</code></td></tr>
+<tr><td><strong>番茄投送·智能适配</strong></td><td>Markdown 零残留纯文本净化、导流禁词拦截、<code>600×800</code> 竖封与 CTR 包装包</td><td>已上线</td><td><code>syndication/fanqie_guard.py</code>, <code>syndication/fanqie_adapter.py</code></td></tr>
+<tr><td><strong>番茄投送·持续运行</strong></td><td>SQLite 排期状态机、完本分批直发 / 连载 14 天滑动定时补仓、Playwright 持久化工作站</td><td>已上线</td><td><code>syndication/fanqie_publisher.py</code>, <code>syndication/fanqie_cli.py</code></td></tr>
+<tr><td><strong>番茄投送·告警与回流</strong></td><td>Windows 原生桌面通知 + 飞书/企微/SMTP 告警 + 留存断崖诊断反哺先生进化</td><td>已上线</td><td><code>syndication/fanqie_notifier.py</code>, <code>syndication/fanqie_analytics.py</code>, <code>syndication/run_daily_patrol.ps1</code></td></tr>
+</tbody></table>
+<hr />
+<h2>三、 系统架构</h2>
+<ul><li><strong>创作与质检层</strong>：<code>masters/&lt;id&gt;/</code> 先生档案驱动创作 → <code>literary_critic.py</code>（枕书）审读气脉 → <code>publishing_guard.py</code>（衡文）执行合规、时代截断（≤2023）、逻辑账本、器物风俗与零 AI 腔五维终检。</li><li><strong>版权隔离与多端编译层</strong>：</li><li>公网展示端：通过 <code>curation.json</code> 中作品的 <code>syndication.enabled</code> 开关，使 <code>bookhouse_cli.py build-static</code> 自动将独家签约作品截断为前 3 章试读并展示番茄阅读引导卡；全量母本安全存放于本地 <code>.gitignore</code> 保护的 <code>vault/works/</code>。</li><li>番茄适配端：<code>syndication/fanqie_adapter.py</code> 优先从 <code>vault/works/</code> 读取完整母本，输出 <code>vault/packages/&lt;work&gt;/</code>（含 <code>001.txt..NNN.txt</code> 纯文本黄金章、<code>cover_600x800.jpg</code>、<code>fanqie_package.json</code> 及建书速查卡）。</li><li><strong>持续运行与回流层</strong>：Windows 计划任务每日调用 <code>syndication/run_daily_patrol.ps1</code> → <code>fanqie_publisher.py</code> 核查 <code>fanqie_state.sqlite</code> 与番茄云端定时缓冲余量（不足 20 章自动补满 14 天排期；完本签约模式按安全日上限分批上传并在达标时桌面弹窗提醒 APP 签约）→ <code>fanqie_analytics.py</code> 诊断完读率断崖并回灌 <code>feedback.json</code> 触发先生进化。</li></ul>
+<hr />
+<h2>四、 技术路径（选型理由 + 里程碑）</h2>
+<h3>1. 技术选型理由</h3>
+<ul><li><strong>Python 标准库 + SQLite 为底座</strong>：主站编译、五维审校、智能卡点拆章评分器与排期状态机全部采用零外部服务依赖的 Python 3 + SQLite，保证跨 Windows/Linux 十年稳定可重跑。</li><li><strong>Pillow (<code>PIL</code>) 本地封面重构</strong>：利用 Lanczos 超采样、暗角对比度增强与本地中文字体渲染，离线秒级生成符合番茄 <code>&lt;5MB</code>、<code>600×800</code> 规范的双版本竖封（带字成品封 + 纯底图）。</li><li><strong>Playwright 持久化 Profile + 番茄官方「定时发表」双缓冲</strong>：番茄工作台无公开个人发书 API。放弃脆弱易封号的接口逆向破解，改用人工一次扫码登录 <code>.fanqie_profile/</code> + 预排未来 14 天官方云端定时队列，兼具零违规安全性与关机不断更的高可用性。</li></ul>
+<h3>2. 里程碑</h3>
+<ul><li><strong>M1（已完成）</strong>：十四位驻馆大师、枕书+衡文双审总闸、阿里云主站免密书架直存体系上线。</li><li><strong>M2（已完成 · v1）</strong>：落地 <code>syndication/</code> 番茄自动化·智能化·持续运行全链路套件；《暮色过江》（<code>W-016</code>）补齐番外卷跨过女频 15.5 万字完本签约线并导出全套拆章与封面资产包。</li><li><strong>M3（下一阶段）</strong>：《暮色过江》在番茄工作台完成 Lv.0 首书完本签约破冰，升级账号连载权限后启动《毫厘江山》（<code>W-018</code>）与完结后的《栖云镇守夜规条》（<code>W-017</code>）14 天滑动定时连载。</li></ul>
+<hr />
+<h2>五、 安全、隐私与合规</h2>
+<ul><li><strong>严守平台风控与反爬红线</strong>：<code>fanqie_publisher.py</code> 内置 <code>detect_security_challenge</code> 硬熔断器——一旦检测到登录态过期跳转或任何滑块/图形验证码，立即停止自动化操作并发出桌面/Webhook 通知由人工接管，<strong>绝不绕过、点击或破解任何验证码与访问控制</strong>。</li><li><strong>凭据与私有书稿零外泄</strong>：<code>.gitignore</code> 硬性排除 <code>.fanqie_profile/</code>（浏览器登录会话）、<code>vault/</code>（独家签约全量母本与拆章包）、<code>syndication/runtime/</code>（本地运行库与日志）及 <code>syndication/config.local.json</code>（Webhook 密钥），不读取或打印任何 <code>.env</code> 与明文口令，不自动执行 <code>git push</code>。</li><li><strong>内容合规与 AI 标识规范</strong>：全章强制通过「衡文」五维审校（严禁 2024–2026 近三年时事、严禁未脱敏隐私、严禁外链导流禁词、零 AI 腔）；建书速查卡明确提示作者按平台最新规则如实勾选辅助声明并自主管理协议授权。</li></ul>
+<hr />
+<h2>六、 关键决策记录</h2>
+<table><thead><tr><th>决策项</th><th>最终决策</th><th>决策原因</th><th>放弃的备选方案</th></tr></thead><tbody>
+<tr><td><strong>Lv.0 新号首投策略</strong></td><td>首选《暮色过江》补齐番外至 15.5 万字+ 走女频完本签约破冰</td><td>距女频 15 万字线仅差约 1 万字，补写 4 章番外即可快速拿签升级账号，避免男频首书 30 万字长周期门槛</td><td>直接拿 14.3 万字原稿硬投（必因字数未达标拒签）或无签约裸更长篇</td></tr>
+<tr><td><strong>防全网查重隔离方式</strong></td><td>预置 <code>syndication</code> 前 3 章试读开关与 <code>vault/</code> 备份，待建书前一键开启</td><td>兼顾当前书屋完整展示与提交番茄独家审核前的全网查重安全性，且 SHA-256 校验确保零丢稿风险</td><td>直接物理删除原稿（违反安全备份原则）或全文公开同时投独家签约（必被查重拒签）</td></tr>
+<tr><td><strong>持续不断更实现机制</strong></td><td>本地每日巡检 + 番茄云端「定时发表」14 天滑动窗口</td><td>番茄官方服务器准点发章，彻底消除本地电脑关机、断网或临时登录失效导致的断更掉首秀风险</td><td>本地脚本每天 07:30/19:30 卡点点“立即发布”（单点故障极易断更）或逆向私有接口（高封号风险）</td></tr>
+<tr><td><strong>长章拆分策略</strong></td><td>语义悬念评分卡点拆章（4000字→两章 ~2100字）+ 自动独立拟题</td><td>契合番茄碎片阅读、听书 TTS 切片与完读率漏斗，同时保持原作者文学气脉与引号闭合</td><td>按固定 2000 字机械硬切（劈断对话与场景，阅读体验极差）</td></tr>
+</tbody></table>
+<hr />
+<h2>七、 更改日志（最新在上）</h2>
+<h3>[v6 · 2026-12-15] 刑侦罪案大师「烛照」推出都市犯罪系列长篇《盲区证词》（W-022 · 四卷 24 章完结）</h3>
+<ul><li><strong>改了什么</strong>：</li><li>复用 <code>.agents/skills/wenjun-crime-detective/SKILL.md</code> 与「烛照」十部刑侦经典基因库，创作并上线 2022–2023 都市犯罪系列完结长篇 <code>works/W-022_silent-witness-2022/</code>（《盲区证词》，含 <code>BLUEPRINT.md</code>、<code>LEDGER.md</code>、<code>CRITIC_NOTES.md</code>、四卷 24 章正文及都市雨夜书封 <code>public/assets/cover_w022.jpg</code>）；</li><li>更新 <code>curation.json</code>、<code>CHANGELOG.md</code>（<code>v3.52</code>）与 <code>HANDOFF.md</code>，将本作挂入「小说连载 · 刑侦罪案」合集并列为首页主推。</li><li><strong>为什么</strong>：在民国公案《金陵暗证》之后进一步拓展当代都市刑侦、电子取证与司法庭审博弈版图。</li><li><strong>要点</strong>：四重反转严丝合缝，全书 24 章通过「枕书」品鉴与「衡文」五维审校（<code>0.0/千字</code> AI 腔、0 阻断错误、0 告警）。</li></ul>
+<h3>[v5 · 2026-12-15] 新增科幻未来大师「星槎」及「科幻未来」合集，上线 2050 长篇《2050：硅基方舟》</h3>
+<ul><li><strong>改了什么</strong>：</li><li>深度研习古今中外 10 部科幻经典，创建专属技能 <code>.agents/skills/wenjun-scifi-future/SKILL.md</code> 与驻馆大师档案 <code>masters/scifi-future/</code>（笔名：<strong>星槎</strong>）；</li><li>在 <code>bookhouse_cli.py</code>（<code>MASTERS_SPEC</code>）、<code>platform_weights.json</code> 与 <code>curation.json</code> 注册「星槎」并在「小说连载」下新增「科幻未来」合集；</li><li>创作并上线 2050 科幻完结长篇 <code>works/W-021_2050-silicon-ark/</code>（《2050：硅基方舟》，含 <code>BLUEPRINT.md</code>、<code>LEDGER.md</code>、<code>CRITIC_NOTES.md</code>、四卷 20 章正文及水墨深空晶簇书封 <code>public/assets/cover_w021.jpg</code>）。</li><li><strong>为什么</strong>：完善书屋未来科技、AI 演进、硅基生命延续与深空外星文明硬核科幻矩阵。</li><li><strong>要点</strong>：全书 20 章严守光速延迟、热力学散热与 2050 工程逻辑，全章通过「枕书」品鉴与「衡文」五维审校（<code>0.0/千字</code> AI 腔、0 阻断错误、0 告警）。</li></ul>
+<h3>[v4 · 2026-12-14] 完结上架中式民俗规则轻悬疑长篇《栖云镇守夜规条》（五卷 46 章 · 184,344 字）</h3>
+<ul><li><strong>改了什么</strong>：</li><li>按既定五卷 46 章总蓝图续写完成 <code>works/W-017_qiyun-night-rules/</code> 第 7 章至第 46 章全部正文（全书 46 章共 184,344 纯汉字），完整闭环百工祠、青龙义渡、敦本堂喜丧、息水洞盲眼碑与冬至蓄水前夜回音石笼总收网；</li><li>同步更新完结版 <code>BLUEPRINT.md</code>、<code>LEDGER.md</code>、「枕书」封卷品鉴手记 <code>CRITIC_NOTES.md</code>、<code>meta.json</code>（<code>status = completed</code>、<code>auto_write.enabled = false</code>）与 <code>curation.json</code>（「完结」角标），重编译 <code>dist/index.html</code> 与 <code>dist/data.json</code>。</li><li><strong>为什么</strong>：响应馆长指令将《栖云镇守夜规条》按原有计划和框架完整更完封卷，锁定完结保护防止定时任务超写。</li><li><strong>要点</strong>：全书 46 章严守 2019 年秋冬 49 天蓄水倒计时日历刻度，全章通过「枕书」跨卷接缝精修与「衡文」五维审校（<code>0.0/千字</code> AI 腔、0 阻断硬伤、0 挑剔提示）。</li></ul>
+<h3>[v3 · 2026-12-14] 新增刑侦罪案与司法悬疑大师「烛照」及「刑侦罪案」合集，上线民国南京四卷 24 章完结长篇《金陵暗证》</h3>
+<ul><li><strong>改了什么</strong>：</li><li>深度研习古今中外 10 部侦探、刑侦、法医与法庭推理名作，创建专属技能 <code>.agents/skills/wenjun-crime-detective/SKILL.md</code> 与驻馆大师档案 <code>masters/crime-detective/</code>（笔名：<strong>烛照</strong>，确立“物证诚实、程序护弱、替无名者讨回真名”三大价值追求与八大技法）；</li><li>在 <code>bookhouse_cli.py</code>（<code>MASTERS_SPEC</code>）、<code>platform_weights.json</code> 与 <code>curation.json</code> 注册「烛照」并在「小说连载」下新增「刑侦罪案」合集；</li><li>创作并上线民国二十四年（1935）南京刑侦法庭完结长篇 <code>works/W-019_jinling-silent-evidence/</code>（《金陵暗证》，锁定 <code>era_profile = republican</code>，含 <code>BLUEPRINT.md</code>、<code>LEDGER.md</code>、<code>CRITIC_NOTES.md</code>、四卷 24 章完整正文共 93,769 纯汉字及水墨雨夜勘验书封 <code>public/assets/cover_w019.jpg</code>）。</li><li><strong>为什么</strong>：建立兼具一线刑侦法医实证质感、严谨司法程序逻辑与历史时代厚度的罪案文学脉络，丰富书屋长篇小说矩阵。</li><li><strong>要点</strong>：全书 24 章严守 1935 年真实法医理化与民国司法官制边界，全章通过「枕书」品鉴与「衡文」民国五维审校（<code>0.0/千字</code> AI 腔、0 阻断错误、0 告警）。</li></ul>
+<h3>[v2 · 2026-12-14] 新增戏剧与剧本创作大师「幕白」及「戏剧剧本」一级书架，上线六幕完结大学校园话剧《北礼堂的最后一盏追光》</h3>
+<ul><li><strong>改了什么</strong>：</li><li>创建戏剧剧本专属技能 <code>.agents/skills/wenjun-stage-drama/SKILL.md</code> 与驻馆大师档案 <code>masters/stage-playwright/</code>（笔名：<strong>幕白</strong>，研习古今中外 10 部戏剧经典并落地七阶剧作工程流程）；</li><li>在 <code>bookhouse_cli.py</code>（<code>MASTERS_SPEC</code>）、<code>cloud_auto_write.py</code>（<code>GENRE_RULES[&quot;戏剧剧本&quot;]</code>）、<code>platform_weights.json</code> 与 <code>curation.json</code> 注册「幕白」及新建「戏剧剧本 · 校园剧作」书架；</li><li>创作并上线六幕完结大学校园话剧文学剧本 <code>works/W-020_last-spotlight-north-hall/</code>（《北礼堂的最后一盏追光》，含 <code>BLUEPRINT.md</code>、<code>LEDGER.md</code>、<code>CRITIC_NOTES.md</code>、6 幕正文共 26,404 字及专属水墨追光封面 <code>public/assets/cover_w020.jpg</code>）。</li><li><strong>为什么</strong>：拓展文隽书屋在标准多幕文学剧本与青年校园精神命题领域的原创版图，实现舞台空间调度、三层潜台词对白与书屋双审零 AI 腔体系的深度融合。</li><li><strong>要点</strong>：全剧 6 幕通过「枕书」品鉴与「衡文」五维审校（全幕 <code>0.0/千字</code> AI 腔、0 阻断错误、0 告警）。</li></ul>
+<h3>[v1 · 2026-12-14] 建立番茄作家工作台智能化投送与持续运行体系，扩充《暮色过江》番外卷达标完本签约线</h3>
+<ul><li><strong>改了什么</strong>：</li><li>新增 <code>syndication/</code> 全套自动化模块（<code>fanqie_guard.py</code>、<code>fanqie_adapter.py</code>、<code>vault_manager.py</code>、<code>fanqie_publisher.py</code>、<code>fanqie_analytics.py</code>、<code>fanqie_notifier.py</code>、<code>fanqie_cli.py</code>、<code>run_daily_patrol.ps1</code>、<code>config.example.json</code>）；</li><li>升级 <code>bookhouse_cli.py</code>、<code>deploy/feedback_server.py</code> 与 <code>public/index.html</code> 支持 <code>syndication</code> 公网试读截断与引流提示卡，更新 <code>.gitignore</code> 隔离私有母本与会话目录；</li><li>为 <code>W-016</code>《暮色过江》续写第 37–40 章（番外卷四章），使全书纯汉字跨过 15.5 万字女频完本签约线，并导出 <code>W-016</code> 与 <code>W-018</code> 番茄标准纯文本拆章包与 <code>600×800</code> 竖版封面；</li><li>新增全链路单元测试 <code>tests/test_fanqie_syndication.py</code> 及本动态程序说明书与 HTML 导出脚本 <code>scripts/export_docs.py</code>。</li><li><strong>为什么</strong>：解决文隽书屋完结精品长篇向番茄作家工作台输出时的“公网查重冲突、4500 字大章不适配番茄 2100 字算法漏斗、无官方 API 下长期稳定不断更排期、市场留存数据回流进化”四大核心问题。</li><li><strong>要点</strong>：全模块具备类型注解、docstring 与异常路径单测；内置反验证码硬熔断保护；默认启用 Windows 桌面通知与本地状态看板，预留飞书/企微/SMTP Webhook。</li></ul>
+<hr />
+<h2>八、 维护方式</h2>
+<ul><li><strong>一键诊断与导出拆章包</strong>：</li></ul>
+<pre data-lang="powershell"><code>   python syndication/fanqie_cli.py diagnose --work ALL --level lv0
+   python syndication/fanqie_cli.py adapt --work W-016 --level lv0</code></pre>
+<ul><li><strong>建书前开启公网防查重隔离（前 3 章试读 + 全文迁入私有 Vault）</strong>：</li></ul>
+<pre data-lang="powershell"><code>   python syndication/fanqie_cli.py preview-toggle --work W-016 --enable --preview-chapters 3 --move-public-files --rebuild-static</code></pre>
+<ul><li><strong>首次扫码登录、绑定书籍 ID 与注册每日自动巡检计划任务</strong>：</li></ul>
+<pre data-lang="powershell"><code>   python syndication/fanqie_cli.py login-init
+   python syndication/fanqie_cli.py import-db --work W-016 --mode completion_sign
+   python syndication/fanqie_cli.py bind-book --work W-016 --book-id &quot;&lt;番茄后台书籍数字ID&gt;&quot;
+   powershell -NoProfile -ExecutionPolicy Bypass -File syndication/run_daily_patrol.ps1 -RegisterScheduledTask</code></pre>
+<ul><li><strong>文档同步与导出</strong>：每次修改代码或架构后，更新本说明书并将版本号 <code>+1</code>，运行 <code>python scripts/export_docs.py</code> 生成新版 HTML，同时运行 <code>python bookhouse_cli.py auto-cycle --note &quot;...&quot;</code> 同步书屋全景手册。</li></ul>
+<hr />
+<h2>九、 待办与风险</h2>
+<ul><li><strong>待办事项</strong>：</li><li>馆长使用 <code>login-init</code> 完成首次番茄作家工作台扫码登录，按 <code>vault/packages/W-016_dusk-crosses-river/FANQIE_SUBMISSION_CARD.md</code> 建书并填入 Book ID；</li><li>待《栖云镇守夜规条》（<code>W-017</code>）全书 46 章连载完结后，执行 <code>fanqie_cli.py adapt --work W-017 --level lv2</code> 接入 14 天滑动连载队列。</li><li><strong>已知风险与应对</strong>：</li><li><strong>番茄后台前端 DOM 改版风险</strong>：若番茄网页版编辑器更新按钮类名，Playwright 选择器会超时安全中止并桌面告警；因云端已有 14 天定时存稿缓冲，可在不发生断更的前提下从容更新选择器。</li><li><strong>公网查重时间窗风险</strong>：若已提交 GitHub 公开库的作品开启 <code>preview-toggle --move-public-files</code> 同步公网后，搜索引擎缓存可能仍有数日残留；建书签约时若遇查重提示，可在后台上传文隽书屋原创底稿/Git 提交历史作为本人原创权属证明申诉通过。</li></ul>
+  </main>
+</body>
+</html>

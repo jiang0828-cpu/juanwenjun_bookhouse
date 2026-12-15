@@ -194,10 +194,11 @@
       transform: perspective(600px) rotateY(-4deg) scale(1.02);
       box-shadow: 8px 12px 22px rgba(24, 18, 12, 0.34);
     }
-    .book-card-cover-wrap .cover-kicker { font-size: 8.5px; letter-spacing: 0.08em; }
-    .book-card-cover-wrap .cover-title { font-size: 14px; line-height: 1.28; margin-top: 3px; }
+    .book-card-cover-wrap .cover-kicker { font-size: 8px; letter-spacing: 0.10em; opacity: 0.9; }
+    .book-card-cover-wrap .cover-title { font-size: 13.5px; line-height: 1.26; margin-top: 2px; }
+    .book-card-cover-wrap .cover-title.is-long { font-size: 11.5px; line-height: 1.24; }
     .book-card-cover-wrap .cover-sub { display: none; }
-    .book-card-cover-wrap .cover-author { font-size: 9.5px; padding-top: 4px; }
+    .book-card-cover-wrap .cover-author { font-size: 9px; padding-top: 3px; opacity: 0.88; }
     .book-card-body { padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; }
     .card-meta-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 3px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
@@ -239,63 +240,64 @@
     }
     .book-cover-art.has-img::before {
       content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, rgba(14, 18, 16, 0.45) 0%, rgba(14, 18, 16, 0.04) 36%, rgba(14, 18, 16, 0.06) 60%, rgba(14, 18, 16, 0.78) 100%);
+      background: linear-gradient(180deg, rgba(14, 18, 16, 0.24) 0%, rgba(14, 18, 16, 0.0) 32%, rgba(14, 18, 16, 0.04) 58%, rgba(14, 18, 16, 0.82) 100%);
     }
     .book-cover-art.has-img > * { position: relative; z-index: 1; }
-    .cover-sub { font-size: 10.5px; line-height: 1.35; color: rgba(250, 244, 230, 0.92); margin-top: 4px; font-weight: 400; }
-    .cover-kicker { font-size: 9.5px; letter-spacing: 0.12em; color: #E8CBA8; font-weight: 600; }
-    .cover-title { font-size: 17px; font-family: var(--font-serif); font-weight: 700; line-height: 1.28; text-shadow: 0 2px 8px rgba(0,0,0,0.65); }
-    .cover-author { font-size: 10.5px; color: #F2E8D5; border-top: 1px solid rgba(255,255,255,0.22); padding-top: 5px; letter-spacing: 0.04em; }
+    .cover-sub { font-size: 10px; line-height: 1.4; color: rgba(250, 244, 230, 0.90); margin-top: 3px; font-weight: 400; }
+    .cover-kicker { font-size: 9px; letter-spacing: 0.14em; color: #E8CBA8; font-weight: 600; }
+    .cover-title { font-size: 16px; font-family: var(--font-serif); font-weight: 700; line-height: 1.28; text-shadow: 0 2px 8px rgba(0,0,0,0.68); }
+    .cover-title.is-long { font-size: 13.5px; line-height: 1.25; }
+    .cover-author { font-size: 10px; color: rgba(244, 235, 218, 0.92); padding-top: 4px; letter-spacing: 0.06em; }
 
-    /* 6种依题材定制的书封排版系统 */
+    /* 6种依题材定制的书封排版系统（中心留白、比例协调、自然融图） */
     .book-cover-art.theme-vertical { padding: 10px; justify-content: flex-end; }
-    .book-cover-art.theme-vertical::before { background: linear-gradient(180deg, rgba(12,14,12,0.06) 0%, rgba(12,14,12,0.02) 60%, rgba(12,14,12,0.58) 100%); }
+    .book-cover-art.theme-vertical::before { background: linear-gradient(180deg, rgba(12,14,12,0.02) 0%, rgba(12,14,12,0.0) 64%, rgba(12,14,12,0.62) 100%); }
     .cover-cartouche {
-      position: absolute !important; top: 10px; right: 10px;
+      position: absolute !important; top: 9px; right: 9px;
       writing-mode: vertical-rl; text-orientation: upright;
-      background: rgba(248, 241, 225, 0.93); color: #241912;
-      border: 1px solid #9E3224; outline: 2px solid rgba(248, 241, 225, 0.75);
+      background: rgba(250, 244, 232, 0.94); color: #241912;
+      border: 1px solid rgba(158, 50, 36, 0.78);
       padding: 7px 5px; border-radius: 2px;
-      font-family: var(--font-serif); font-weight: 700; font-size: 13px; letter-spacing: 0.14em;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.28); max-height: 76%; overflow: hidden;
+      font-family: var(--font-serif); font-weight: 700; font-size: 12px; letter-spacing: 0.12em;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-height: 76%; overflow: hidden;
     }
-    .book-card-cover-wrap .cover-cartouche { font-size: 11.5px; padding: 6px 4px; top: 8px; right: 8px; }
+    .cover-cartouche.is-long { font-size: 10.5px; letter-spacing: 0.06em; padding: 6px 4px; }
+    .book-card-cover-wrap .cover-cartouche { font-size: 11px; padding: 6px 4px; top: 8px; right: 8px; }
+    .book-card-cover-wrap .cover-cartouche.is-long { font-size: 9.5px; letter-spacing: 0.04em; }
     .cover-seal-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .cover-chop { display: inline-block; background: #A32A1F; color: #FAF4E6; font-size: 9px; padding: 2px 4px; border-radius: 2px; font-family: var(--font-serif); letter-spacing: 0.08em; }
+    .cover-chop { display: inline-block; background: #A32A1F; color: #FAF4E6; font-size: 8.5px; padding: 1.5px 4px; border-radius: 2px; font-family: var(--font-serif); letter-spacing: 0.06em; }
 
     .book-cover-art.theme-noir { justify-content: flex-end; padding: 0; }
-    .book-cover-art.theme-noir::before { background: linear-gradient(180deg, rgba(10,12,16,0.08) 0%, rgba(10,12,16,0.18) 52%, rgba(10,12,16,0.90) 100%); }
-    .cover-noir-band {
-      padding: 10px 12px 11px; border-left: 3px solid #D9483B; margin: 0 0 8px 8px;
-      background: linear-gradient(90deg, rgba(14,16,22,0.82), rgba(14,16,22,0.25));
-    }
-    .cover-noir-band .cover-kicker { color: #F08A7E; font-size: 8.5px; letter-spacing: 0.16em; }
+    .book-cover-art.theme-noir::before { background: linear-gradient(180deg, rgba(10,12,16,0.02) 0%, rgba(10,12,16,0.08) 52%, rgba(10,12,16,0.92) 100%); }
+    .cover-noir-band { padding: 10px 11px 10px 10px; }
+    .cover-noir-title-wrap { border-left: 2.5px solid #D9483B; padding-left: 7px; }
+    .cover-noir-band .cover-kicker { color: #F08A7E; font-size: 8px; letter-spacing: 0.14em; margin-bottom: 2px; }
 
     .book-cover-art.theme-scifi { padding: 10px; justify-content: space-between; }
-    .book-cover-art.theme-scifi::before { background: linear-gradient(180deg, rgba(6,14,24,0.42) 0%, rgba(6,14,24,0.02) 45%, rgba(6,14,24,0.86) 100%); }
+    .book-cover-art.theme-scifi::before { background: linear-gradient(180deg, rgba(6,14,24,0.34) 0%, rgba(6,14,24,0.0) 45%, rgba(6,14,24,0.88) 100%); }
     .book-cover-art.theme-scifi::after {
-      content: ""; position: absolute; inset: 7px; border: 1px solid rgba(125, 226, 255, 0.34); pointer-events: none; border-radius: 2px;
+      content: ""; position: absolute; inset: 6px; border: 1px solid rgba(125, 226, 255, 0.28); pointer-events: none; border-radius: 2px;
     }
-    .book-cover-art.theme-scifi .cover-kicker { color: #8CE4FF; font-family: monospace; letter-spacing: 0.16em; }
-    .book-cover-art.theme-scifi .cover-title { font-family: var(--font-sans); letter-spacing: 0.06em; }
+    .book-cover-art.theme-scifi .cover-kicker { color: #8CE4FF; font-family: monospace; letter-spacing: 0.14em; }
+    .book-cover-art.theme-scifi .cover-title { font-family: var(--font-sans); letter-spacing: 0.05em; }
 
     .book-cover-art.theme-poetic { padding: 0; justify-content: flex-end; }
-    .book-cover-art.theme-poetic::before { background: linear-gradient(180deg, rgba(255,250,242,0.04) 0%, rgba(30,22,16,0.12) 100%); }
+    .book-cover-art.theme-poetic::before { background: none; }
     .cover-poetic-band {
-      background: rgba(252, 247, 238, 0.91); backdrop-filter: blur(3px);
-      color: #2A1F17; padding: 9px 11px; border-top: 2px solid rgba(163, 74, 48, 0.45);
+      background: linear-gradient(180deg, rgba(252,248,240,0) 0%, rgba(252,248,240,0.86) 28%, rgba(252,248,240,0.97) 100%);
+      color: #2A1F17; padding: 18px 11px 9px;
     }
-    .cover-poetic-band .cover-kicker { color: #8F4324; font-size: 8.5px; }
+    .cover-poetic-band .cover-kicker { color: #8F4324; font-size: 8px; }
     .cover-poetic-band .cover-title { color: #241912; text-shadow: none; }
     .cover-poetic-band .cover-sub { color: #5C4B3E; text-shadow: none; }
-    .cover-poetic-band .cover-author { color: #7A6352; border-top-color: rgba(42,31,23,0.14); margin-top: 4px; padding-top: 4px; }
+    .cover-poetic-band .cover-author { color: #7A6352; padding-top: 3px; }
 
-    .book-cover-art.theme-stage { padding: 12px 11px; justify-content: space-between; text-align: center; }
-    .book-cover-art.theme-stage::before { background: linear-gradient(180deg, rgba(16,12,10,0.68) 0%, rgba(16,12,10,0.06) 44%, rgba(16,12,10,0.82) 100%); }
-    .cover-stage-mid { border-top: 1px solid rgba(232,203,168,0.45); border-bottom: 1px solid rgba(232,203,168,0.45); padding: 6px 2px; }
+    .book-cover-art.theme-stage { padding: 10px 11px; justify-content: space-between; text-align: center; }
+    .book-cover-art.theme-stage::before { background: linear-gradient(180deg, rgba(16,12,10,0.45) 0%, rgba(16,12,10,0.0) 36%, rgba(16,12,10,0.06) 56%, rgba(16,12,10,0.88) 100%); }
+    .cover-stage-bot { border-top: 1px solid rgba(232,203,168,0.38); padding-top: 6px; }
 
     .book-cover-art.theme-digest { padding: 10px 11px; justify-content: space-between; }
-    .book-cover-art.theme-digest .cover-mast { border-bottom: 1px solid rgba(255,255,255,0.36); padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .book-cover-art.theme-digest .cover-mast { display: flex; justify-content: space-between; align-items: center; }
     .fp-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin: 8px 0 12px; }
     .fp-summary { font-size: 14.5px; line-height: 1.75; color: var(--ink); margin: 0; }
 
@@ -892,6 +894,96 @@
       try { document.getElementById("worksGrid").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
     }
 
+    function pickCoverTheme(w) {
+      const id = w.id || "";
+      if (["W-004", "W-011", "W-012", "W-018", "W-025"].includes(id)) return "theme-vertical";
+      if (["W-017", "W-019", "W-022"].includes(id)) return "theme-noir";
+      if (id === "W-021" || w.collection === "科幻未来") return "theme-scifi";
+      if (["W-003", "W-006", "W-008", "W-010", "W-014", "W-016"].includes(id)) return "theme-poetic";
+      if (["W-007", "W-020", "W-023", "W-024"].includes(id)) return "theme-stage";
+      return "theme-digest";
+    }
+
+    function renderCoverArt(w, size = "card") {
+      const st = GENRE_STYLE[w.genre] || { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519, #5B3522)", code: "藏书" };
+      const rawTitle = w.cover_short_title || w.title || "";
+      const longCls = rawTitle.length > 7 ? " is-long" : "";
+      const title = esc(rawTitle);
+      const sub = (size === "front" && w.cover_subtitle) ? `<div class="cover-sub">${esc(w.cover_subtitle)}</div>` : "";
+      const author = esc(w.author_display);
+      if (!w.cover_image) {
+        return `<div class="book-cover-art" style="background:${st.bg};border-left-color:${st.color};">
+          <div class="cover-kicker">${esc(st.code)}</div>
+          <div class="cover-title${longCls}">《${esc(w.title)}》</div>
+          <div class="cover-author">${author}</div>
+        </div>`;
+      }
+      const theme = pickCoverTheme(w);
+      const bg = `background-image:url('${esc(w.cover_image)}');`;
+      if (theme === "theme-vertical") {
+        return `<div class="book-cover-art has-img theme-vertical" style="${bg}">
+          <div class="cover-cartouche${longCls}">${title}</div>
+          <div class="cover-seal-row">
+            <span class="cover-chop">文隽</span>
+            <span class="cover-author" style="padding-top:0;">${author}</span>
+          </div>
+        </div>`;
+      }
+      if (theme === "theme-noir") {
+        return `<div class="book-cover-art has-img theme-noir" style="${bg}">
+          <div class="cover-noir-band">
+            <div class="cover-noir-title-wrap">
+              <div class="cover-kicker">${esc(w.collection || st.code)}</div>
+              <div class="cover-title${longCls}">${title}</div>
+              ${sub}
+            </div>
+            <div class="cover-author">${author}</div>
+          </div>
+        </div>`;
+      }
+      if (theme === "theme-scifi") {
+        return `<div class="book-cover-art has-img theme-scifi" style="${bg}">
+          <div class="cover-kicker">2050 · ${esc(w.collection || st.code)}</div>
+          <div>
+            <div class="cover-title${longCls}">${title}</div>
+            ${sub}
+            <div class="cover-author">${author}</div>
+          </div>
+        </div>`;
+      }
+      if (theme === "theme-poetic") {
+        return `<div class="book-cover-art has-img theme-poetic" style="${bg}">
+          <div class="cover-poetic-band">
+            <div class="cover-kicker">${esc(w.collection || st.code)}</div>
+            <div class="cover-title${longCls}">${title}</div>
+            ${sub}
+            <div class="cover-author">${author}</div>
+          </div>
+        </div>`;
+      }
+      if (theme === "theme-stage") {
+        return `<div class="book-cover-art has-img theme-stage" style="${bg}">
+          <div class="cover-kicker">${esc(w.collection || st.code)}</div>
+          <div class="cover-stage-bot">
+            <div class="cover-title${longCls}">${title}</div>
+            ${sub}
+            <div class="cover-author">${author}</div>
+          </div>
+        </div>`;
+      }
+      return `<div class="book-cover-art has-img theme-digest" style="${bg}">
+        <div class="cover-mast">
+          <span class="cover-kicker">${esc(w.collection || st.code)}</span>
+          <span class="cover-chop">刊</span>
+        </div>
+        <div>
+          <div class="cover-title${longCls}">${title}</div>
+          ${sub}
+          <div class="cover-author">${author}</div>
+        </div>
+      </div>`;
+    }
+
     function renderLibrary() {
       const fBar = document.getElementById("genreFilters");
       fBar.innerHTML = `<span style="font-size:13px;color:var(--muted);margin-right:4px;">书架分类：</span>`;
@@ -958,91 +1050,6 @@
         grid.innerHTML = `<div style="color:var(--muted);font-size:14px;padding:18px 0;">该合集暂无已上架作品，驻馆先生正在灯下赶稿中……</div>`;
         return;
       }
-    function pickCoverTheme(w) {
-      const id = w.id || "";
-      if (["W-004", "W-011", "W-012", "W-018", "W-025"].includes(id)) return "theme-vertical";
-      if (["W-017", "W-019", "W-022"].includes(id)) return "theme-noir";
-      if (id === "W-021" || w.collection === "科幻未来") return "theme-scifi";
-      if (["W-003", "W-006", "W-008", "W-010", "W-014", "W-016"].includes(id)) return "theme-poetic";
-      if (["W-007", "W-020", "W-023", "W-024"].includes(id)) return "theme-stage";
-      return "theme-digest";
-    }
-
-    function renderCoverArt(w, size = "card") {
-      const st = GENRE_STYLE[w.genre] || { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519, #5B3522)", code: "藏书" };
-      const title = esc(w.cover_short_title || w.title);
-      const sub = (size === "front" && w.cover_subtitle) ? `<div class="cover-sub">${esc(w.cover_subtitle)}</div>` : "";
-      const author = esc(w.author_display);
-      if (!w.cover_image) {
-        return `<div class="book-cover-art" style="background:${st.bg};border-left-color:${st.color};">
-          <div class="cover-kicker">${esc(st.code)}</div>
-          <div class="cover-title">《${esc(w.title)}》</div>
-          <div class="cover-author">${author}</div>
-        </div>`;
-      }
-      const theme = pickCoverTheme(w);
-      const bg = `background-image:url('${esc(w.cover_image)}');`;
-      if (theme === "theme-vertical") {
-        return `<div class="book-cover-art has-img theme-vertical" style="${bg}">
-          <div class="cover-cartouche">${title}</div>
-          <div class="cover-seal-row">
-            <span class="cover-chop">文隽</span>
-            <span class="cover-author" style="border-top:0;padding-top:0;">${author} 著</span>
-          </div>
-        </div>`;
-      }
-      if (theme === "theme-noir") {
-        return `<div class="book-cover-art has-img theme-noir" style="${bg}">
-          <div class="cover-noir-band">
-            <div class="cover-kicker">CASE · ${esc(w.collection || st.code)}</div>
-            <div class="cover-title" style="margin-top:2px;">${title}</div>
-            ${sub}
-            <div class="cover-author" style="margin-top:4px;padding-top:4px;">${author}</div>
-          </div>
-        </div>`;
-      }
-      if (theme === "theme-scifi") {
-        return `<div class="book-cover-art has-img theme-scifi" style="${bg}">
-          <div class="cover-kicker">2050 · ${esc(w.collection || st.code)}</div>
-          <div>
-            <div class="cover-title">${title}</div>
-            ${sub}
-            <div class="cover-author" style="margin-top:5px;">${author} 著</div>
-          </div>
-        </div>`;
-      }
-      if (theme === "theme-poetic") {
-        return `<div class="book-cover-art has-img theme-poetic" style="${bg}">
-          <div class="cover-poetic-band">
-            <div class="cover-kicker">${esc(w.collection || st.code)}</div>
-            <div class="cover-title" style="margin-top:2px;">${title}</div>
-            ${sub}
-            <div class="cover-author">${author}</div>
-          </div>
-        </div>`;
-      }
-      if (theme === "theme-stage") {
-        return `<div class="book-cover-art has-img theme-stage" style="${bg}">
-          <div class="cover-kicker">文隽 · ${esc(w.collection || st.code)}</div>
-          <div class="cover-stage-mid">
-            <div class="cover-title">${title}</div>
-            ${sub}
-          </div>
-          <div class="cover-author" style="border-top:0;padding-top:0;">${author} 著</div>
-        </div>`;
-      }
-      return `<div class="book-cover-art has-img theme-digest" style="${bg}">
-        <div class="cover-mast">
-          <span class="cover-kicker">${esc(w.collection || st.code)}</span>
-          <span class="cover-chop">刊</span>
-        </div>
-        <div>
-          <div class="cover-title">${title}</div>
-          ${sub}
-          <div class="cover-author" style="margin-top:4px;">${author}</div>
-        </div>
-      </div>`;
-    }
 
       grid.innerHTML = list.map(w => {
         const st = GENRE_STYLE[w.genre] || { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519, #5B3522)", code: "藏书" };
