@@ -755,9 +755,10 @@
     let currentRole = null;
 
     // 默认书架分类与合集；书屋管理（curation.json 的 shelves）可增删改，加载时覆盖
-    let GENRES = ["全部", "小说连载", "短篇小说", "散文随笔", "心性哲思", "社会观察", "历史特稿", "社会学", "诗词戏剧", "文摘杂志"];
+    let GENRES = ["全部", "小说连载", "人物传记", "短篇小说", "散文随笔", "心性哲思", "社会观察", "历史特稿", "社会学", "诗词戏剧", "文摘杂志"];
     let GENRE_COLLECTIONS = {
-      "小说连载": ["民俗悬疑", "都市言情", "现实主义", "浪漫主义", "乡土纪实"],
+      "小说连载": ["人性世相", "科幻未来", "刑侦罪案", "民俗悬疑", "都市言情", "现实主义", "浪漫主义", "乡土纪实"],
+      "人物传记": ["文化人物", "政治人物", "经济人物", "帝王将相"],
       "短篇小说": ["春水集", "折痕集"],
       "散文随笔": ["灯下随笔", "山河手记"],
       "心性哲思": ["佛学与觉察", "古典哲思", "生命省思"],
@@ -769,6 +770,7 @@
     };
     const GENRE_STYLE = {
       "小说连载": { color: "#8F4324", bg: "linear-gradient(135deg, #3A2519 0%, #5B3522 100%)", code: "长篇连载" },
+      "人物传记": { color: "#7B3E2E", bg: "linear-gradient(135deg, #2E1B16 0%, #593125 100%)", code: "人物大传" },
       "短篇小说": { color: "#A85D2C", bg: "linear-gradient(135deg, #3E2A1D 0%, #684126 100%)", code: "短篇" },
       "散文随笔": { color: "#3C544E", bg: "linear-gradient(135deg, #24332F 0%, #374E48 100%)", code: "散文" },
       "心性哲思": { color: "#5E6B3A", bg: "linear-gradient(135deg, #272E1C 0%, #445030 100%)", code: "哲思" },
@@ -958,7 +960,7 @@
       }
     function pickCoverTheme(w) {
       const id = w.id || "";
-      if (["W-004", "W-011", "W-012", "W-018"].includes(id)) return "theme-vertical";
+      if (["W-004", "W-011", "W-012", "W-018", "W-025"].includes(id)) return "theme-vertical";
       if (["W-017", "W-019", "W-022"].includes(id)) return "theme-noir";
       if (id === "W-021" || w.collection === "科幻未来") return "theme-scifi";
       if (["W-003", "W-006", "W-008", "W-010", "W-014", "W-016"].includes(id)) return "theme-poetic";

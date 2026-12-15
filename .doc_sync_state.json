@@ -1,5 +1,9 @@
 {
   "masters": {
+    "biography": {
+      "name": "青史（人物传记 · 帝王/政经/文化名士大传）",
+      "soul_hash": "ee6c7b7f2a7e"
+    },
     "crime-detective": {
       "name": "烛照（刑侦罪案 · 司法悬疑长篇）",
       "soul_hash": "b962dccef2cc"
@@ -73,15 +77,7 @@
       "soul_hash": "80a0305c650a"
     }
   },
-  "shelves": [
-    "小说连载:人性世相,科幻未来,刑侦罪案,历史权谋,民俗悬疑,都市言情,现实主义,浪漫主义,乡土纪实",
-    "戏剧剧本:校园剧作,世相多幕剧,历史剧作",
-    "社会观察:世界见闻,区域深描,结构解剖,实践手记",
-    "短篇小说:众生相,春水集,折痕集",
-    "心性哲思:佛学与觉察,古典哲思,生命省思",
-    "散文随笔:灯下随笔,山河手记",
-    "文摘杂志:街角"
-  ],
+  "shelves": [],
   "works": {
     "W-001": {
       "title": "北坡的灯",
@@ -171,8 +167,8 @@
       "collection": "折痕集",
       "author": "石耕",
       "cover": "assets/cover_w002.jpg",
-      "listed": false,
-      "auto_write": false,
+      "listed": true,
+      "auto_write": true,
       "summary_hash": "8aeb65d1efe4",
       "chapters": {
         "01": {
@@ -240,8 +236,8 @@
       "collection": "微观史考",
       "author": "兰台旧吏",
       "cover": "assets/cover_w004.jpg",
-      "listed": false,
-      "auto_write": false,
+      "listed": true,
+      "auto_write": true,
       "summary_hash": "8083bb254fca",
       "chapters": {
         "01": {
@@ -262,8 +258,8 @@
       "collection": "田野切片",
       "author": "问津人",
       "cover": "assets/cover_w005.jpg",
-      "listed": false,
-      "auto_write": false,
+      "listed": true,
+      "auto_write": true,
       "summary_hash": "b8c86e905c2a",
       "chapters": {
         "01": {
@@ -284,8 +280,8 @@
       "collection": "行旅诗抄",
       "author": "弦外生",
       "cover": "assets/cover_w006.jpg",
-      "listed": false,
-      "auto_write": false,
+      "listed": true,
+      "auto_write": true,
       "summary_hash": "edef50211b38",
       "chapters": {
         "01": {
@@ -306,8 +302,8 @@
       "collection": "独幕世相",
       "author": "弦外生",
       "cover": "assets/cover_w007.jpg",
-      "listed": false,
-      "auto_write": false,
+      "listed": true,
+      "auto_write": true,
       "summary_hash": "70eaf8bd1e58",
       "chapters": {
         "01": {
@@ -328,8 +324,8 @@
       "collection": "春水集",
       "author": "石耕",
       "cover": "assets/cover_w008.jpg",
-      "listed": false,
-      "auto_write": false,
+      "listed": true,
+      "auto_write": true,
       "summary_hash": "9dd86fb0b79f",
       "chapters": {
         "01": {
@@ -482,8 +478,8 @@
       "collection": "春水集",
       "author": "石耕",
       "cover": "assets/cover_w010.jpg",
-      "listed": false,
-      "auto_write": false,
+      "listed": true,
+      "auto_write": true,
       "summary_hash": "eda4a6780d75",
       "chapters": {
         "01": {
@@ -510,7 +506,7 @@
       "author": "知止",
       "cover": "assets/cover_w011.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "dad9269a3747",
       "chapters": {
         "01": {
@@ -609,7 +605,7 @@
       "author": "履尘",
       "cover": "assets/cover_w013.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "571feaec03e8",
       "chapters": {
         "01": {
@@ -955,7 +951,7 @@
       "author": "阑珊",
       "cover": "assets/cover_w016.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "dcce335993e3",
       "chapters": {
         "01": {
@@ -1167,7 +1163,7 @@
       "author": "青灯客",
       "cover": "assets/cover_w017.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "21e71df7424f",
       "chapters": {
         "01": {
@@ -1409,7 +1405,7 @@
       "author": "弈微",
       "cover": "assets/cover_w018.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "42ce9d6fce12",
       "chapters": {
         "01": {
@@ -1671,7 +1667,7 @@
       "author": "烛照",
       "cover": "assets/cover_w019.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "b06c9217a8cb",
       "chapters": {
         "01": {
@@ -1803,7 +1799,7 @@
       "author": "幕白",
       "cover": "assets/cover_w020.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "48892c7641dc",
       "chapters": {
         "01": {
@@ -1845,7 +1841,7 @@
       "author": "星槎",
       "cover": "assets/cover_w021.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "d9738f09e4ec",
       "chapters": {
         "01": {
@@ -1957,7 +1953,7 @@
       "author": "烛照",
       "cover": "assets/cover_w022.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "ef497d5c5e27",
       "chapters": {
         "01": {
@@ -2089,7 +2085,7 @@
       "author": "照夜",
       "cover": "assets/cover_w023.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "4480cef9cffd",
       "chapters": {
         "01": {
@@ -2201,7 +2197,7 @@
       "author": "照夜",
       "cover": "assets/cover_w024.jpg",
       "listed": true,
-      "auto_write": false,
+      "auto_write": true,
       "summary_hash": "60cdc160cdde",
       "chapters": {
         "01": {
@@ -2233,6 +2229,118 @@
           "title": "第6篇 除夕夜的半碗饺子",
           "words": 3659,
           "hash": "758defce334e"
+        }
+      }
+    },
+    "W-025": {
+      "title": "青莲行：李白传",
+      "genre": "人物传记",
+      "collection": "文化人物",
+      "author": "青史",
+      "cover": "assets/cover_w025.jpg",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "2ec9b29d6660",
+      "chapters": {
+        "01": {
+          "title": "第一章 碎叶风沙与青莲乡的书箱",
+          "words": 3277,
+          "hash": "c02a7144ae4e"
+        },
+        "02": {
+          "title": "第二章 大匡山上的剑气与奇书",
+          "words": 3212,
+          "hash": "6f12d78faf31"
+        },
+        "03": {
+          "title": "第三章 成都桥头见苏颋",
+          "words": 3102,
+          "hash": "6cbfd63e9875"
+        },
+        "04": {
+          "title": "第四章 辞亲远游出三峡",
+          "words": 2973,
+          "hash": "32a587e874a4"
+        },
+        "05": {
+          "title": "第五章 扬州一年散尽三十万金",
+          "words": 3252,
+          "hash": "689242c66285"
+        },
+        "06": {
+          "title": "第六章 白兆山下的倒插门女婿",
+          "words": 3065,
+          "hash": "941922b6aa17"
+        },
+        "07": {
+          "title": "第七章 一封《与韩荆州书》的卑微与骄傲",
+          "words": 3111,
+          "hash": "8e24a41cd980"
+        },
+        "08": {
+          "title": "第八章 东鲁移家与玉真公主的密荐",
+          "words": 3111,
+          "hash": "156071f6860d"
+        },
+        "09": {
+          "title": "第九章 天宝元年的待诏翰林",
+          "words": 3270,
+          "hash": "27bd7620aee1"
+        },
+        "10": {
+          "title": "第十章 高力士的靴与赐金放还",
+          "words": 3005,
+          "hash": "af6bfbb5a772"
+        },
+        "11": {
+          "title": "第十一章 洛阳酒肆遇见杜甫",
+          "words": 3144,
+          "hash": "4e83a1139094"
+        },
+        "12": {
+          "title": "第十二章 齐州紫极宫受道箓",
+          "words": 3031,
+          "hash": "012ee2cfcf33"
+        },
+        "13": {
+          "title": "第十三章 幽州台上的冷汗",
+          "words": 3204,
+          "hash": "75e147628766"
+        },
+        "14": {
+          "title": "第十四章 宣城敬亭山与汪伦的桃花潭",
+          "words": 3197,
+          "hash": "65620f958737"
+        },
+        "15": {
+          "title": "第十五章 渔阳鼙鼓动地来",
+          "words": 3207,
+          "hash": "0eb994f96161"
+        },
+        "16": {
+          "title": "第十六章 庐山屏风叠与永王的船",
+          "words": 3207,
+          "hash": "e1e9ae611a5a"
+        },
+        "17": {
+          "title": "第十七章 浔阳狱中的一纸自辩",
+          "words": 3410,
+          "hash": "d7215952dd62"
+        },
+        "18": {
+          "title": "第十八章 三峡逆水行与夜郎贬途",
+          "words": 3218,
+          "hash": "bde1d762d014"
+        },
+        "19": {
+          "title": "第十九章 朝辞白帝彩云间",
+          "words": 3220,
+          "hash": "7c789a4c4c06"
+        },
+        "20": {
+          "title": "第二十章 当涂青山下的《草堂集》",
+          "words": 3248,
+          "hash": "206dcdb99415"
         }
       }
     }
