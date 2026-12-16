@@ -13,8 +13,8 @@
       "soul_hash": "bd31d153fd58"
     },
     "field-reportage": {
-      "name": "在场（记录文学 · 现场采访/口述实录/深度非虚构）",
-      "soul_hash": "ba2867105a03"
+      "name": "纪尘（记录文学 · 现场采访/口述实录/深度非虚构）",
+      "soul_hash": "911c2ea1fab0"
     },
     "folklore-mystery": {
       "name": "青灯客（中式民俗 · 规则轻悬疑）",
@@ -2397,7 +2397,7 @@
       "title": "他者三年：人类文明田野实录",
       "genre": "社会观察",
       "collection": "区域深描",
-      "author": "在场",
+      "author": "纪尘",
       "cover": "assets/cover_w026.jpg",
       "listed": true,
       "auto_write": true,
