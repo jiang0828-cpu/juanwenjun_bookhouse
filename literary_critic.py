@@ -141,17 +141,21 @@ def diagnose_framework(book_dir: Path) -> dict:
 def diagnose_chapter_craft(work: dict, next_num: int, draft: str, last_tail: str = "") -> dict:
     """Four-pillar static craft check: artistic writing, phrasing, plot pacing, and logical rigor."""
     meta = work["meta"]
-    scan = cli.scan_text(draft)
+    lang = str(meta.get("language") or "zh").lower()
+    is_ru = lang == "ru"
+    scan = cli.scan_text(draft, language=lang)
     issues: list[str] = []
     strengths: list[str] = []
 
     paras = [p.strip() for p in draft.splitlines() if p.strip() and not p.strip().startswith("#")]
     if paras:
-        long_paras = [p for p in paras if cli.count_cjk(p) > 580]
+        para_limit = 260 if is_ru else 580
+        long_paras = [p for p in paras if cli.count_words(p, lang) > para_limit]
         if long_paras:
-            issues.append(f"存在 {len(long_paras)} 处超 580 字闷罐长段，影响阅读呼吸感，宜在动作转折处自然分节。")
-        first_window = "".join(paras[:2])[:260]
-        if cli.count_cjk(first_window) >= 80 and cli.scan_text(first_window)["anchors_per_1k"] == 0 and "“" not in first_window:
+            issues.append(f"存在 {len(long_paras)} 处超 {para_limit} {'词' if is_ru else '字'}闷罐长段，影响阅读呼吸感，宜在动作转折处自然分节。")
+        first_window = " ".join(paras[:2])[:420] if is_ru else "".join(paras[:2])[:260]
+        min_open = 30 if is_ru else 80
+        if cli.count_words(first_window, lang) >= min_open and cli.scan_text(first_window, language=lang)["anchors_per_1k"] == 0 and "“" not in first_window and "«" not in first_window and "—" not in first_window:
             issues.append("开篇前两段偏抽象铺垫，缺少立即可见的具体动作、时辰或器物切口。")
         else:
             strengths.append("开篇入画利落，三句内立住了具体情境与物象。")
@@ -166,7 +170,9 @@ def diagnose_chapter_craft(work: dict, next_num: int, draft: str, last_tail: str
     else:
         strengths.append("语言洁净克制，零 AI 腔套话。")
 
-    if meta.get("genre") in ("小说连载", "短篇小说", "散文随笔", "社会观察") and scan["cjk_chars"] >= 1500:
+    primary_len = scan.get("alpha_words", 0) if is_ru else scan["cjk_chars"]
+    min_anchor_len = 600 if is_ru else 1500
+    if meta.get("genre") in ("小说连载", "短篇小说", "散文随笔", "社会观察") and primary_len >= min_anchor_len:
         if scan["anchors_per_1k"] < 0.8:
             issues.append(f"具象物象与数量时间锚点偏稀（{scan['anchors_per_1k']}/千字），宜补实器物触感与生活细账。")
         else:

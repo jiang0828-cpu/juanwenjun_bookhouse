@@ -124,6 +124,19 @@ PREACHY_ENDING_RE = re.compile(
 )
 
 VALID_TERMINAL_CHARS = set("。！？…”’》）)】—~`*_>")
+RU_TERMINAL_CHARS = VALID_TERMINAL_CHARS | set(".!?»\"'”)]")
+
+RU_ERA_FORBIDDEN_RE = re.compile(r"(?<!\d)202[4-9](?!\d)")
+RU_META_LEAK_RE = re.compile(
+    r"(?:как\s+языковая\s+модель|искусственн(?:ый|ого|ому|ым)\s+интеллект|ChatGPT|DeepSeek|Claude"
+    r"|конец\s+главы|продолжение\s+следует|в\s+заключение\s+следует\s+отметить)",
+    re.IGNORECASE,
+)
+RU_AI_CLICHE_RE = re.compile(
+    r"(?:воздух\s+словно\s+застыл|колесо\s+судьбы|время\s+—\s+неумолимая\s+река"
+    r"|в\s+вихре\s+(?:времени|перемен)|вот\s+в\s+чём\s+заключается\s+(?:истинный|главный)\s+смысл)",
+    re.IGNORECASE,
+)
 
 ERA_PROMPT_RULES = {
     "ancient": (
@@ -252,18 +265,21 @@ def audit_draft(
     if not stripped.startswith("#"):
         add_err("连续性与体例", "缺少章节标题（应以 # 开头）")
 
-    n = scan["cjk_chars"]
+    lang = str(meta.get("language") or "zh").lower()
+    is_ru = lang == "ru"
+    n = scan.get("alpha_words", 0) if is_ru else scan["cjk_chars"]
     if min_chars and n < min_chars:
         add_err("连续性与体例", f"字数 {n} 不在 {min_chars}–{max_chars} 范围内（偏短）")
     elif max_chars and n > max_chars:
         add_err("连续性与体例", f"字数 {n} 不在 {min_chars}–{max_chars} 范围内（超长）")
 
     # ── 1. 基本合规、时代红线、隐私与元叙事泄露 ──
-    era_hits = [m.group(0) for m in ERA_FORBIDDEN_RE.finditer(text)]
+    era_hits = [m.group(0) for m in (RU_ERA_FORBIDDEN_RE if is_ru else ERA_FORBIDDEN_RE).finditer(text)]
     if era_hits:
         add_err("基本合规与时代红线", f"触碰 2024–2026 时代禁区（命中：{'、'.join(dict.fromkeys(era_hits))}）", era_hits[0])
 
-    meta_hits = [m.group(0).strip() for m in META_LEAK_RE.finditer(text)]
+    meta_re = RU_META_LEAK_RE if is_ru else META_LEAK_RE
+    meta_hits = [m.group(0).strip() for m in meta_re.finditer(text)]
     if meta_hits:
         add_err("基本合规与时代红线", f"出现元叙事/出戏字眼（命中：{'、'.join(dict.fromkeys(meta_hits))}）", meta_hits[0])
 
@@ -319,8 +335,9 @@ def audit_draft(
 
     last_line = _last_nonempty_line(text)
     is_signoff_or_img = last_line.startswith(("——", "— ", "!["))
+    term_chars = RU_TERMINAL_CHARS if is_ru else VALID_TERMINAL_CHARS
     if last_line and not last_line.startswith("#") and not is_signoff_or_img and n >= 300:
-        if last_line[-1] not in VALID_TERMINAL_CHARS and meta.get("genre") != "诗词戏剧":
+        if last_line[-1] not in term_chars and meta.get("genre") != "诗词戏剧":
             add_err("前后场景与连续性", f"篇末疑似半句截断，未以完结标点收束（尾字：「{last_line[-12:]}」）", last_line[-20:])
 
     # ── 5. AI 味零容忍与篇末说教升华检测 ──
@@ -329,7 +346,8 @@ def audit_draft(
     elif strict and scan["tells_per_1k"] > 0.5:
         add_warn("AI味零容忍", f"存在轻度 AI 腔残留（{scan['tells_per_1k']}/千字），建议精修至 0.0/千字", json.dumps(scan["hits"], ensure_ascii=False))
 
-    ext_ai = [m.group(0) for m in EXTENDED_AI_CLICHE_RE.finditer(text)]
+    ext_re = RU_AI_CLICHE_RE if is_ru else EXTENDED_AI_CLICHE_RE
+    ext_ai = [m.group(0) for m in ext_re.finditer(text)]
     if ext_ai:
         uniq_ai = list(dict.fromkeys(ext_ai))
         add_err("AI味零容忍", f"命中典型网文/AI套话（{'、'.join(uniq_ai[:5])}）", uniq_ai[0])
@@ -503,6 +521,7 @@ def audit_work_dir(
             "file": cf.name,
             "title": first_line,
             "cjk_chars": rep["scan"]["cjk_chars"],
+            "words": rep["scan"]["alpha_words"] if str(meta.get("language") or "zh").lower() in ("ru", "en") else rep["scan"]["cjk_chars"],
             "tells_per_1k": rep["scan"]["tells_per_1k"],
             "era_profile": rep["era_profile"],
             "ok": rep["ok"],
@@ -521,6 +540,7 @@ def audit_work_dir(
         "id": meta.get("id", work_dir.name),
         "dir": work_dir.name,
         "title": meta.get("title", work_dir.name),
+        "language": str(meta.get("language") or "zh").lower(),
         "genre": meta.get("genre", ""),
         "author": meta.get("author_display", ""),
         "era_profile": detect_era_profile(meta),

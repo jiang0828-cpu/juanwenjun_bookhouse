@@ -322,7 +322,9 @@
     .prose-head { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
     .prose-head h1 { margin: 6px 0 8px; font-size: 27px; line-height: 1.3; }
     .prose-body { font-size: var(--fs-body); line-height: 1.92; }
+    .prose-body[lang="ru"] { font-family: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif; line-height: 1.78; text-align: left; }
     .prose-body p { margin: 0 0 1.2em; text-align: justify; }
+    .prose-body[lang="ru"] p { text-align: left; margin: 0 0 1.05em; }
     .prose-body.indent p { text-indent: 2em; }
     .prose-body h2 { font-size: 19px; margin: 1.6em 0 0.7em; color: var(--brand); }
     .prose-illust { margin: 22px auto 10px; max-width: min(440px, 100%); text-align: center; }
@@ -910,7 +912,7 @@
       if (["W-017", "W-019", "W-022"].includes(id)) return "theme-noir";
       if (id === "W-021" || w.collection === "科幻未来") return "theme-scifi";
       if (["W-003", "W-006", "W-008", "W-010", "W-014", "W-016"].includes(id)) return "theme-poetic";
-      if (["W-007", "W-020", "W-023", "W-024", "W-027"].includes(id)) return "theme-stage";
+      if (["W-007", "W-020", "W-023", "W-024", "W-027", "W-028"].includes(id)) return "theme-stage";
       return "theme-digest";
     }
 
@@ -1094,7 +1096,7 @@
                 <p>${esc(w.summary)}</p>
               </div>
               <div class="card-foot">
-                <span>${esc(w.author_display)} · ${w.chapters.length} 节 / ${w.total_words.toLocaleString()} 字</span>
+                <span>${esc(w.author_display)} · ${w.chapters.length} 节 / ${w.total_words.toLocaleString()} ${w.language === "ru" ? "词" : "字"}</span>
                 <span class="card-read-pill">翻开阅读 →</span>
               </div>
             </div>
@@ -2254,7 +2256,7 @@
           <h2 style="margin:8px 0 4px;font-size:22px;">《${esc(w.title)}》</h2>
           <div class="fp-meta">
             <span>作者：${esc(w.author_display)}</span>
-            <span>全书体量：${w.chapters.length} 节 · ${w.total_words.toLocaleString()} 字</span>
+            <span>全书体量：${w.chapters.length} 节 · ${w.total_words.toLocaleString()} ${w.language === "ru" ? "词" : "字"}</span>
           </div>
           <p class="fp-summary"><strong>藏书按语：</strong>${esc(w.summary)}</p>
         </div>
@@ -2281,13 +2283,16 @@
           if (vn !== lastVol) {
             lastVol = vn;
             const vs = volStats[vn];
-            headHtml = `<div class="toc-vol-head"><span>${esc(vn)}卷（${vs.count} 篇）</span><span>${vs.words.toLocaleString()} 字</span></div>`;
+            const volHead = /^Том\s/.test(vn) ? vn : `${vn}卷`;
+            const volUnit = w.language === "ru" ? "词" : "字";
+            headHtml = `<div class="toc-vol-head"><span>${esc(volHead)}（${vs.count} 篇）</span><span>${vs.words.toLocaleString()} ${volUnit}</span></div>`;
           }
         } else {
           lastVol = "";
         }
+        const chUnit = w.language === "ru" ? "词" : "字";
         return `${headHtml}<button class="toc-btn ${idx === currentChIdx ? "active" : ""}" data-open-work="${esc(w.id)}" data-ch-idx="${idx}">
-          <span>${esc(label)}</span><span style="white-space:nowrap;">${(c.words || 0).toLocaleString()} 字</span>
+          <span>${esc(label)}</span><span style="white-space:nowrap;">${(c.words || 0).toLocaleString()} ${chUnit}</span>
         </button>`;
       }).join("");
       document.getElementById("tocLabel").textContent = `卷目索引 · 第 ${currentChIdx + 1} / ${w.chapters.length} 节`;
@@ -2300,12 +2305,15 @@
 
       document.getElementById("rKicker").textContent = `《${w.title}》 · ${w.genre}`;
       document.getElementById("rChTitle").textContent = ch.title;
-      const readMins = Math.max(1, Math.round((ch.words || 0) / 450));
-      document.getElementById("rChMeta").textContent = `约 ${ch.words.toLocaleString()} 字 · 约 ${readMins} 分钟读完 · 抄录于 ${ch.updated}`;
+      const readRate = w.language === "ru" ? 180 : 450;
+      const readMins = Math.max(1, Math.round((ch.words || 0) / readRate));
+      const chWordUnit = w.language === "ru" ? "词" : "字";
+      document.getElementById("rChMeta").textContent = `约 ${ch.words.toLocaleString()} ${chWordUnit} · 约 ${readMins} 分钟读完 · 抄录于 ${ch.updated}`;
 
       const bodyEl = document.getElementById("rBody");
       const isPoemOrDrama = w.genre === "诗词戏剧";
-      bodyEl.className = "prose-body" + (isPoemOrDrama ? "" : " indent");
+      bodyEl.className = "prose-body" + (isPoemOrDrama || w.language === "ru" ? "" : " indent");
+      bodyEl.setAttribute("lang", w.language || "zh-CN");
       bodyEl.style.fontSize = fontSize + "px";
 
       const blocks = ch.content.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);

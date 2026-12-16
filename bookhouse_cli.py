@@ -114,6 +114,14 @@ def apply_curation(works: list[dict], cur: dict) -> list[dict]:
     return out
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+WORD_RE = re.compile(r"[A-Za-zА-Яа-яЁё0-9]+(?:[-'’][A-Za-zА-Яа-яЁё0-9]+)*")
+RU_ANCHOR_RE = re.compile(
+    r"(?:\b\d+\b|"
+    r"(?:год[ау]?|лет|верст[аы]?|километр(?:ов|а)?|метр(?:ов|а)?|пуд(?:а|ов)?|десятин[аы]?|"
+    r"рубл(?:ей|я|ь)|копеек|градус(?:ов|а)?|час(?:а|ов)?|минут[аы]?|"
+    r"кетмен(?:ь|ём|я)|арык[ае]?|рейк[аеу]|шлюз[ае]?|юрт[аыу]|чапан[ае]?|пиал[ау]))",
+    re.IGNORECASE,
+)
 
 TELLS_RE = {
     "preachy": r"(?:这一刻|此时此刻)[^。！？\n]{0,25}(?:终于明白|懂得了)|这(?:才是|就是)真正的(?:成长|生活|人生)|生活(?:就是|总是)这样",
@@ -336,6 +344,19 @@ def count_cjk(text: str) -> int:
     return len(CJK_RE.findall(cleaned))
 
 
+def count_alpha_words(text: str) -> int:
+    """Count Cyrillic/Latin/alphanumeric word tokens (ignoring markdown image syntax)."""
+    cleaned = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", text)
+    return len(WORD_RE.findall(cleaned))
+
+
+def count_words(text: str, language: str = "zh") -> int:
+    """Return length in CJK characters for Chinese works or word tokens for non-CJK works."""
+    if str(language or "zh").lower() in ("ru", "en"):
+        return count_alpha_words(text)
+    return count_cjk(text)
+
+
 def cmd_init(_args: argparse.Namespace) -> int:
     for d in (MASTERS_DIR, WORKS_DIR, ISSUES_DIR, PUBLIC_DIR, DIST_DIR):
         d.mkdir(parents=True, exist_ok=True)
@@ -376,9 +397,12 @@ def cmd_init(_args: argparse.Namespace) -> int:
     return 0
 
 
-def scan_text(text: str) -> dict:
+def scan_text(text: str, language: str = "zh") -> dict:
     cjk = count_cjk(text)
-    denom = max(cjk / 1000.0, 0.1)
+    alpha = count_alpha_words(text)
+    lang = str(language or "zh").lower()
+    primary_count = alpha if lang in ("ru", "en") or (cjk == 0 and alpha >= 20) else cjk
+    denom = max(primary_count / 1000.0, 0.1)
     hits = {}
     total = 0
     for k, pat in TELLS_RE.items():
@@ -386,9 +410,10 @@ def scan_text(text: str) -> dict:
         if found:
             hits[k] = found
             total += len(found)
-    anchors = len(ANCHOR_RE.findall(text))
+    anchors = len((RU_ANCHOR_RE if (lang == "ru" or (cjk == 0 and alpha >= 20)) else ANCHOR_RE).findall(text))
     return {
         "cjk_chars": cjk,
+        "alpha_words": alpha,
         "tells_per_1k": round(total / denom, 2),
         "anchors_per_1k": round(anchors / denom, 2),
         "hits": hits,
@@ -443,10 +468,12 @@ def cmd_audit(args: argparse.Namespace) -> int:
     if p.is_dir():
         rep = pg.audit_work_dir(p, max_ai_tells=max_tells, strict=strict)
         st = "PASS" if rep["ok"] else "FAIL"
+        unit = "词" if rep.get("language") in ("ru", "en") else "字"
         print(f"=== 「衡文」单书五维审校: 《{rep['title']}》 [{st}] (era={rep['era_profile']}, {rep['chapter_count']}节) ===")
         for ch in rep["chapters"]:
             cst = "OK" if ch["ok"] else "BLOCK"
-            print(f"  [{cst:5s}] {ch['file']} 〈{ch['title']}〉 | {ch['cjk_chars']}字 | AI腔 {ch['tells_per_1k']}/千字")
+            cnt = ch.get("words", ch["cjk_chars"])
+            print(f"  [{cst:5s}] {ch['file']} 〈{ch['title']}〉 | {cnt}{unit} | AI腔 {ch['tells_per_1k']}/千字")
             for e in ch["errors"]:
                 print(f"      [BLOCK] [{e['dimension']}] {e['message']}")
             for wn in ch["warnings"]:
@@ -461,6 +488,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
         sibs = sorted(p.parent.glob("*.md"), key=chapter_sort_key)
         if p in sibs and sibs.index(p) > 0:
             prev_tail = sibs[sibs.index(p) - 1].read_text(encoding="utf-8", errors="replace")[-1600:]
+    lang = str(meta.get("language") or "zh").lower()
     rep = pg.audit_draft(
         p.read_text(encoding="utf-8", errors="replace"),
         meta=meta,
@@ -470,7 +498,9 @@ def cmd_audit(args: argparse.Namespace) -> int:
         strict=strict,
     )
     st = "PASS" if rep["ok"] else "BLOCK"
-    print(f"File: {p.name} [{st}] | era={rep['era_profile']} | {rep['scan']['cjk_chars']}字 | AI腔: {rep['scan']['tells_per_1k']}/千字")
+    cnt = rep["scan"]["alpha_words"] if lang in ("ru", "en") else rep["scan"]["cjk_chars"]
+    unit = "词" if lang in ("ru", "en") else "字"
+    print(f"File: {p.name} [{st}] | era={rep['era_profile']} | {cnt}{unit} | AI腔: {rep['scan']['tells_per_1k']}/千字")
     for e in rep["errors"]:
         print(f"  [BLOCK] [{e['dimension']}] {e['message']}")
     for wn in rep["warnings"]:
@@ -523,6 +553,7 @@ def load_all_data() -> dict:
                 continue
             meta = json.loads(meta_p.read_text(encoding="utf-8"))
             wid = str(meta.get("id", ""))
+            lang = str(meta.get("language") or "zh").lower()
             fallback_upd = str(meta.get("updated_at") or meta.get("published_at") or "")
             chapters = []
             ch_dir = wdir / "chapters"
@@ -537,7 +568,7 @@ def load_all_data() -> dict:
                     chapters.append({
                         "id": cf.stem,
                         "title": ch_title,
-                        "words": count_cjk(body),
+                        "words": count_words(body, lang),
                         "updated": ch_upd or fallback_upd,
                         "content": body,
                     })
