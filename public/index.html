@@ -190,6 +190,7 @@
       width: 100%; height: auto; min-height: 152px; aspect-ratio: 3 / 4; padding: 11px 10px;
       transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
+    .book-card-cover-wrap .book-cover-art.ratio-9-16 { aspect-ratio: 9 / 16; }
     .book-card:hover .book-card-cover-wrap .book-cover-art {
       transform: perspective(600px) rotateY(-4deg) scale(1.02);
       box-shadow: 8px 12px 22px rgba(24, 18, 12, 0.34);
@@ -298,6 +299,14 @@
 
     .book-cover-art.theme-digest { padding: 10px 11px; justify-content: space-between; }
     .book-cover-art.theme-digest .cover-mast { display: flex; justify-content: space-between; align-items: center; }
+
+    .book-cover-art.theme-photo { padding: 10px 11px; justify-content: flex-end; }
+    .book-cover-art.theme-photo::before {
+      background: linear-gradient(180deg, rgba(10,12,14,0) 0%, rgba(10,12,14,0) 54%, rgba(10,12,14,0.86) 100%);
+    }
+    .book-cover-art.theme-photo .cover-kicker { color: rgba(232,226,214,0.85); font-size: 8px; letter-spacing: 0.14em; margin-bottom: 2px; }
+    .book-cover-art.theme-photo .cover-author { border-top: 1px solid rgba(255,255,255,0.22); margin-top: 5px; padding-top: 4px; }
+    .frontispiece .book-cover-art.ratio-9-16 { height: 248px; }
     .fp-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin: 8px 0 12px; }
     .fp-summary { font-size: 14.5px; line-height: 1.75; color: var(--ink); margin: 0; }
 
@@ -896,6 +905,7 @@
 
     function pickCoverTheme(w) {
       const id = w.id || "";
+      if (id === "W-026") return "theme-photo";
       if (["W-004", "W-011", "W-012", "W-018", "W-025"].includes(id)) return "theme-vertical";
       if (["W-017", "W-019", "W-022"].includes(id)) return "theme-noir";
       if (id === "W-021" || w.collection === "科幻未来") return "theme-scifi";
@@ -919,7 +929,18 @@
         </div>`;
       }
       const theme = pickCoverTheme(w);
+      const ratioCls = w.id === "W-026" ? " ratio-9-16" : "";
       const bg = `background-image:url('${esc(w.cover_image)}');`;
+      if (theme === "theme-photo") {
+        return `<div class="book-cover-art has-img theme-photo${ratioCls}" style="${bg}">
+          <div>
+            <div class="cover-kicker">2031–2034 · 田野实录</div>
+            <div class="cover-title${longCls}">${title}</div>
+            ${sub}
+            <div class="cover-author">${author} · 著</div>
+          </div>
+        </div>`;
+      }
       if (theme === "theme-vertical") {
         return `<div class="book-cover-art has-img theme-vertical" style="${bg}">
           <div class="cover-cartouche${longCls}">${title}</div>
