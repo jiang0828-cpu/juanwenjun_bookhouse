@@ -4499,6 +4499,58 @@
           "hash": "8e935985eaee"
         }
       }
+    },
+    "W-030": {
+      "title": "二次黎明",
+      "genre": "短篇小说",
+      "collection": "新文艺复兴",
+      "author": "星槎",
+      "cover": "assets/cover_w030.jpg",
+      "listed": true,
+      "auto_write": true,
+      "summary_hash": "e83bb39b143e",
+      "chapters": {
+        "01": {
+          "title": "第一篇｜活字与白纸",
+          "words": 5473,
+          "hash": "ac07419e44bd"
+        },
+        "02": {
+          "title": "第二篇｜消失的灭点",
+          "words": 5219,
+          "hash": "125415ea92e6"
+        },
+        "03": {
+          "title": "第三篇｜不被祝福的解剖刀",
+          "words": 5212,
+          "hash": "9412d04f6ad5"
+        },
+        "04": {
+          "title": "第四篇｜修道院的禁书单",
+          "words": 5694,
+          "hash": "4fd46dd71335"
+        },
+        "05": {
+          "title": "第五篇｜多出来的那双眼睛",
+          "words": 5883,
+          "hash": "7cb6b10838c8"
+        },
+        "06": {
+          "title": "第六篇｜旧神退场后的市场价",
+          "words": 5797,
+          "hash": "902ab362979b"
+        },
+        "07": {
+          "title": "第七篇｜航向没有海怪的地图",
+          "words": 5462,
+          "hash": "8ea781d8bcbc"
+        },
+        "08": {
+          "title": "第八篇｜同桌点灯",
+          "words": 5198,
+          "hash": "9592cb0df581"
+        }
+      }
     }
   }
 }
