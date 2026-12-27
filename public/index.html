@@ -966,7 +966,7 @@
       }
       if (theme === "theme-scifi") {
         return `<div class="book-cover-art has-img theme-scifi" style="${bg}">
-          <div class="cover-kicker">2050 · ${esc(w.collection || st.code)}</div>
+          <div class="cover-kicker">${w.id === "W-021" ? "2050 · " : ""}${esc(w.collection || st.code)}</div>
           <div>
             <div class="cover-title${longCls}">${title}</div>
             ${sub}
