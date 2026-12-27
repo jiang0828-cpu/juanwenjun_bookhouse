@@ -239,11 +239,14 @@
       background-size: cover !important; background-position: center !important;
       box-shadow: inset 4px 0 0 rgba(255,255,255,0.16), inset 10px 0 14px rgba(0,0,0,0.45), 5px 10px 22px rgba(24, 18, 12, 0.28);
     }
+    .book-cover-art.has-img > img.cover-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none;
+    }
     .book-cover-art.has-img::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
       background: linear-gradient(180deg, rgba(14, 18, 16, 0.24) 0%, rgba(14, 18, 16, 0.0) 32%, rgba(14, 18, 16, 0.04) 58%, rgba(14, 18, 16, 0.82) 100%);
     }
-    .book-cover-art.has-img > * { position: relative; z-index: 1; }
+    .book-cover-art.has-img > :not(.cover-bg-img) { position: relative; z-index: 2; }
     .cover-sub { font-size: 10px; line-height: 1.4; color: rgba(250, 244, 230, 0.90); margin-top: 3px; font-weight: 400; }
     .cover-kicker { font-size: 9px; letter-spacing: 0.14em; color: #E8CBA8; font-weight: 600; }
     .cover-title { font-size: 16px; font-family: var(--font-serif); font-weight: 700; line-height: 1.28; text-shadow: 0 2px 8px rgba(0,0,0,0.68); }
@@ -510,7 +513,7 @@
   <section id="authGate" class="auth-gate hidden" style="position:fixed;inset:0;z-index:90;background:rgba(23,20,17,0.72);">
     <div class="auth-card" style="position:relative;">
       <button type="button" class="btn" id="btnCloseAuth" style="position:absolute;top:14px;right:14px;padding:4px 10px;min-height:28px;">关闭</button>
-      <img class="auth-seal-img" src="assets/wenjun_storefront.jpg" alt="文隽书屋" />
+      <img class="auth-seal-img" src="assets/wenjun_storefront.jpg" alt="文隽书屋" loading="lazy" />
       <div class="brand-plaque" id="gatePlaque" style="display:inline-block;background:var(--walnut);color:#F6E6C9;margin-bottom:8px;cursor:default;">文隽书屋</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">字里藏山河 · 灯下见人心</div>
 
@@ -829,8 +832,39 @@
       } catch {}
     }
 
+    let extrasPromise = null;
+    async function ensureExtrasLoaded() {
+      if (!DATA || !DATA.extras_url || DATA._extrasLoaded) return;
+      if (!extrasPromise) {
+        extrasPromise = fetch(DATA.extras_url).then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(ex => {
+          if (ex && typeof ex === "object") {
+            if (Array.isArray(ex.masters) && ex.masters.length) DATA.masters = ex.masters;
+            if (typeof ex.handbook === "string") DATA.handbook = ex.handbook;
+            if (typeof ex.changelog === "string") DATA.changelog = ex.changelog;
+            if (Array.isArray(ex.write_log)) DATA.write_log = ex.write_log;
+            if (Array.isArray(ex.critic_log)) DATA.critic_log = ex.critic_log;
+            if (ex.safety_officer) DATA.safety_officer = ex.safety_officer;
+            DATA._extrasLoaded = true;
+          }
+        }).catch(() => { extrasPromise = null; });
+      }
+      await extrasPromise;
+    }
+
     function showView(name) {
       if (name === "manage") { renderManage(); loadAllFeedbackForAdmin(); }
+      if (name === "masters" || name === "docs" || name === "manage") {
+        if (DATA && DATA.extras_url && !DATA._extrasLoaded) {
+          ensureExtrasLoaded().then(() => {
+            if (name === "masters") renderMasters();
+            else if (name === "docs") renderDocs("handbook");
+            else if (name === "manage") renderManage();
+          });
+        }
+      }
       ["library", "magazine", "masters", "manage", "docs", "reader"].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
       });
@@ -932,9 +966,10 @@
       }
       const theme = pickCoverTheme(w);
       const ratioCls = w.id === "W-026" ? " ratio-9-16" : "";
-      const bg = `background-image:url('${esc(w.cover_image)}');`;
+      const bgImg = `<img class="cover-bg-img" src="${esc(w.cover_image)}" alt="" loading="lazy" decoding="async" />`;
       if (theme === "theme-photo") {
-        return `<div class="book-cover-art has-img theme-photo${ratioCls}" style="${bg}">
+        return `<div class="book-cover-art has-img theme-photo${ratioCls}">
+          ${bgImg}
           <div>
             <div class="cover-kicker">2031–2034 · 田野实录</div>
             <div class="cover-title${longCls}">${title}</div>
@@ -944,7 +979,8 @@
         </div>`;
       }
       if (theme === "theme-vertical") {
-        return `<div class="book-cover-art has-img theme-vertical" style="${bg}">
+        return `<div class="book-cover-art has-img theme-vertical">
+          ${bgImg}
           <div class="cover-cartouche${longCls}">${title}</div>
           <div class="cover-seal-row">
             <span class="cover-chop">文隽</span>
@@ -953,7 +989,8 @@
         </div>`;
       }
       if (theme === "theme-noir") {
-        return `<div class="book-cover-art has-img theme-noir" style="${bg}">
+        return `<div class="book-cover-art has-img theme-noir">
+          ${bgImg}
           <div class="cover-noir-band">
             <div class="cover-noir-title-wrap">
               <div class="cover-kicker">${esc(w.collection || st.code)}</div>
@@ -965,7 +1002,8 @@
         </div>`;
       }
       if (theme === "theme-scifi") {
-        return `<div class="book-cover-art has-img theme-scifi" style="${bg}">
+        return `<div class="book-cover-art has-img theme-scifi">
+          ${bgImg}
           <div class="cover-kicker">${w.id === "W-021" ? "2050 · " : ""}${esc(w.collection || st.code)}</div>
           <div>
             <div class="cover-title${longCls}">${title}</div>
@@ -975,7 +1013,8 @@
         </div>`;
       }
       if (theme === "theme-poetic") {
-        return `<div class="book-cover-art has-img theme-poetic" style="${bg}">
+        return `<div class="book-cover-art has-img theme-poetic">
+          ${bgImg}
           <div class="cover-poetic-band">
             <div class="cover-kicker">${esc(w.collection || st.code)}</div>
             <div class="cover-title${longCls}">${title}</div>
@@ -985,7 +1024,8 @@
         </div>`;
       }
       if (theme === "theme-stage") {
-        return `<div class="book-cover-art has-img theme-stage" style="${bg}">
+        return `<div class="book-cover-art has-img theme-stage">
+          ${bgImg}
           <div class="cover-kicker">${esc(w.collection || st.code)}</div>
           <div class="cover-stage-bot">
             <div class="cover-title${longCls}">${title}</div>
@@ -994,7 +1034,8 @@
           </div>
         </div>`;
       }
-      return `<div class="book-cover-art has-img theme-digest" style="${bg}">
+      return `<div class="book-cover-art has-img theme-digest">
+        ${bgImg}
         <div class="cover-mast">
           <span class="cover-kicker">${esc(w.collection || st.code)}</span>
           <span class="cover-chop">刊</span>
@@ -2206,7 +2247,30 @@
       });
     }
 
-    window.openWork = function(workId, chIdx = 0) {
+    const loadedChunks = new Map();
+    async function ensureChapterLoaded(w, chIdx) {
+      const ch = w && w.chapters && w.chapters[chIdx];
+      if (!ch || typeof ch.content === "string" || !ch.chunk) return true;
+      const url = ch.chunk;
+      if (!loadedChunks.has(url)) {
+        loadedChunks.set(url, fetch(url).then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        }).then(payload => {
+          const map = (payload && payload.contents) || {};
+          (w.chapters || []).forEach(c => {
+            if (c.chunk === url && typeof map[c.id] === "string") c.content = map[c.id];
+          });
+        }).catch(err => {
+          loadedChunks.delete(url);
+          throw err;
+        }));
+      }
+      await loadedChunks.get(url);
+      return typeof ch.content === "string";
+    }
+
+    window.openWork = async function(workId, chIdx = 0) {
       const pool = currentRole === "admin" ? (DATA.allWorks || DATA.works) : DATA.works;  // 馆长可预览已下架作品
       currentWork = pool.find(w => w.id === workId);
       if (!currentWork) return;
@@ -2233,6 +2297,24 @@
             - document.querySelector("header.topbar").offsetHeight - 6;
           window.scrollTo(0, Math.max(0, top));
         }, 0);
+      }
+      if (ch && typeof ch.content !== "string" && ch.chunk) {
+        const targetWorkId = currentWork.id;
+        const targetIdx = currentChIdx;
+        try {
+          await ensureChapterLoaded(currentWork, targetIdx);
+          if (currentWork && currentWork.id === targetWorkId && currentChIdx === targetIdx) {
+            renderReader();
+            const nextCh = currentWork.chapters[targetIdx + 1];
+            if (nextCh && typeof nextCh.content !== "string" && nextCh.chunk) {
+              ensureChapterLoaded(currentWork, targetIdx + 1).catch(() => {});
+            }
+          }
+        } catch {
+          if (currentWork && currentWork.id === targetWorkId && currentChIdx === targetIdx) {
+            document.getElementById("rBody").innerHTML = `<p style="color:var(--muted);text-indent:0;padding:24px 0;">章节内容加载较慢，请刷新或重新点击当前章节。</p>`;
+          }
+        }
       }
     };
     let lastReaderWorkId = null;
@@ -2316,30 +2398,34 @@
       bodyEl.setAttribute("lang", w.language || "zh-CN");
       bodyEl.style.fontSize = fontSize + "px";
 
-      const blocks = ch.content.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
-      const inl = s => esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      bodyEl.innerHTML = blocks.map(b => {
-        if (b.startsWith("### ")) return `<h3>${inl(b.slice(4))}</h3>`;
-        if (b.startsWith("## ")) return `<h2>${inl(b.slice(3))}</h2>`;
-        if (b === "---") return `<hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">`;
-        const imgM = b.match(/^!\[([^\]]*)\]\((assets\/[A-Za-z0-9_./-]+)\)$/);
-        if (imgM) {
-          const cap = imgM[1].trim();
-          return `<figure class="prose-illust"><img src="${esc(imgM[2])}" alt="${esc(cap)}" loading="lazy" /></figure>`;
-        }
-        if (b.startsWith("|")) return mdToHtml(b);  // 表格（如杂志栏目说明）
-        const lines = b.split("\n");
-        if (lines.some(l => /^\s*[-*] /.test(l))) {  // 列表，可带 > 导语行（杂志目录/章节核心要点）
-          return lines.map(l => {
-            if (/^\s*[-*] /.test(l)) return `<p style="margin:8px 0 2px;text-indent:0;">· ${inl(l.replace(/^\s*[-*] /, ""))}</p>`;
-            if (/^\s*> /.test(l)) return `<p style="margin:0 0 6px 1.2em;font-size:.88em;color:var(--muted);text-indent:0;">${inl(l.replace(/^\s*> /, ""))}</p>`;
-            return `<p style="margin:14px 0 4px;text-indent:0;">${inl(l)}</p>`;
-          }).join("");
-        }
-        if (lines.every(l => /^\s*> ?/.test(l))) return `<p style="color:var(--muted);border-left:3px solid var(--border);padding-left:14px;text-indent:0;">${lines.map(l => inl(l.replace(/^\s*> ?/, ""))).join("<br>")}</p>`;
-        if (/^\*\*[^*]{1,16}[:：]\*\*$/.test(b)) return `<p style="text-indent:0;margin:16px 0 8px;">${inl(b)}</p>`;
-        return `<p>${inl(b).replace(/\n/g, "<br>")}</p>`;
-      }).join("");
+      if (typeof ch.content !== "string") {
+        bodyEl.innerHTML = `<p style="color:var(--muted);text-indent:0;padding:24px 0;">正在轻翻书页……</p>`;
+      } else {
+        const blocks = ch.content.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+        const inl = s => esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        bodyEl.innerHTML = blocks.map(b => {
+          if (b.startsWith("### ")) return `<h3>${inl(b.slice(4))}</h3>`;
+          if (b.startsWith("## ")) return `<h2>${inl(b.slice(3))}</h2>`;
+          if (b === "---") return `<hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">`;
+          const imgM = b.match(/^!\[([^\]]*)\]\((assets\/[A-Za-z0-9_./-]+)\)$/);
+          if (imgM) {
+            const cap = imgM[1].trim();
+            return `<figure class="prose-illust"><img src="${esc(imgM[2])}" alt="${esc(cap)}" loading="lazy" /></figure>`;
+          }
+          if (b.startsWith("|")) return mdToHtml(b);  // 表格（如杂志栏目说明）
+          const lines = b.split("\n");
+          if (lines.some(l => /^\s*[-*] /.test(l))) {  // 列表，可带 > 导语行（杂志目录/章节核心要点）
+            return lines.map(l => {
+              if (/^\s*[-*] /.test(l)) return `<p style="margin:8px 0 2px;text-indent:0;">· ${inl(l.replace(/^\s*[-*] /, ""))}</p>`;
+              if (/^\s*> /.test(l)) return `<p style="margin:0 0 6px 1.2em;font-size:.88em;color:var(--muted);text-indent:0;">${inl(l.replace(/^\s*> /, ""))}</p>`;
+              return `<p style="margin:14px 0 4px;text-indent:0;">${inl(l)}</p>`;
+            }).join("");
+          }
+          if (lines.every(l => /^\s*> ?/.test(l))) return `<p style="color:var(--muted);border-left:3px solid var(--border);padding-left:14px;text-indent:0;">${lines.map(l => inl(l.replace(/^\s*> ?/, ""))).join("<br>")}</p>`;
+          if (/^\*\*[^*]{1,16}[:：]\*\*$/.test(b)) return `<p style="text-indent:0;margin:16px 0 8px;">${inl(b)}</p>`;
+          return `<p>${inl(b).replace(/\n/g, "<br>")}</p>`;
+        }).join("");
+      }
       if (w.syndication && w.syndication.enabled && currentChIdx >= w.chapters.length - 1) {
         const plat = esc(w.syndication.platform || "番茄小说");
         const fullCh = Number(w.syndication.full_chapter_count || w.chapters.length);

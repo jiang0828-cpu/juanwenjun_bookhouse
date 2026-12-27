@@ -85,7 +85,16 @@
       "soul_hash": "80a0305c650a"
     }
   },
-  "shelves": [],
+  "shelves": [
+    "小说连载:欧亚史诗,人性世相,科幻未来,刑侦罪案,历史权谋,民俗悬疑,都市言情,现实主义,浪漫主义,乡土纪实",
+    "人物传记:文化人物,政治人物,经济人物,帝王将相",
+    "戏剧剧本:校园剧作,世相多幕剧,历史剧作",
+    "社会观察:世界见闻,区域深描,结构解剖,实践手记",
+    "短篇小说:新文艺复兴,众生相,春水集,折痕集",
+    "心性哲思:佛学与觉察,古典哲思,生命省思",
+    "散文随笔:灯下随笔,山河手记",
+    "文摘杂志:街角"
+  ],
   "works": {
     "W-001": {
       "title": "北坡的灯",
@@ -180,8 +189,8 @@
       "collection": "折痕集",
       "author": "石耕",
       "cover": "assets/cover_w002.jpg",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "8aeb65d1efe4",
       "chapters": {
         "01": {
@@ -259,8 +268,8 @@
       "collection": "微观史考",
       "author": "兰台旧吏",
       "cover": "assets/cover_w004.jpg",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "8083bb254fca",
       "chapters": {
         "01": {
@@ -281,8 +290,8 @@
       "collection": "田野切片",
       "author": "问津人",
       "cover": "assets/cover_w005.jpg",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "b8c86e905c2a",
       "chapters": {
         "01": {
@@ -303,8 +312,8 @@
       "collection": "行旅诗抄",
       "author": "弦外生",
       "cover": "assets/cover_w006.jpg",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "edef50211b38",
       "chapters": {
         "01": {
@@ -325,8 +334,8 @@
       "collection": "独幕世相",
       "author": "弦外生",
       "cover": "assets/cover_w007.jpg",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "70eaf8bd1e58",
       "chapters": {
         "01": {
@@ -347,8 +356,8 @@
       "collection": "春水集",
       "author": "石耕",
       "cover": "assets/cover_w008.jpg",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "9dd86fb0b79f",
       "chapters": {
         "01": {
@@ -506,8 +515,8 @@
       "collection": "春水集",
       "author": "石耕",
       "cover": "assets/cover_w010.jpg",
-      "listed": true,
-      "auto_write": true,
+      "listed": false,
+      "auto_write": false,
       "summary_hash": "eda4a6780d75",
       "chapters": {
         "01": {
@@ -534,7 +543,7 @@
       "author": "知止",
       "cover": "assets/cover_w011.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "dad9269a3747",
       "chapters": {
         "01": {
@@ -638,7 +647,7 @@
       "author": "履尘",
       "cover": "assets/cover_w013.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "571feaec03e8",
       "chapters": {
         "01": {
@@ -994,7 +1003,7 @@
       "author": "阑珊",
       "cover": "assets/cover_w016.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "dcce335993e3",
       "chapters": {
         "01": {
@@ -1206,7 +1215,7 @@
       "author": "青灯客",
       "cover": "assets/cover_w017.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "21e71df7424f",
       "chapters": {
         "01": {
@@ -1448,7 +1457,7 @@
       "author": "弈微",
       "cover": "assets/cover_w018.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "42ce9d6fce12",
       "chapters": {
         "01": {
@@ -1710,7 +1719,7 @@
       "author": "烛照",
       "cover": "assets/cover_w019.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "b06c9217a8cb",
       "chapters": {
         "01": {
@@ -1842,7 +1851,7 @@
       "author": "幕白",
       "cover": "assets/cover_w020.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "48892c7641dc",
       "chapters": {
         "01": {
@@ -1884,7 +1893,7 @@
       "author": "星槎",
       "cover": "assets/cover_w021.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "d9738f09e4ec",
       "chapters": {
         "01": {
@@ -1996,7 +2005,7 @@
       "author": "烛照",
       "cover": "assets/cover_w022.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "ef497d5c5e27",
       "chapters": {
         "01": {
@@ -2128,7 +2137,7 @@
       "author": "照夜",
       "cover": "assets/cover_w023.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "4480cef9cffd",
       "chapters": {
         "01": {
@@ -2240,7 +2249,7 @@
       "author": "照夜",
       "cover": "assets/cover_w024.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "60cdc160cdde",
       "chapters": {
         "01": {
@@ -2327,7 +2336,7 @@
       "author": "青史",
       "cover": "assets/cover_w025.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "2ec9b29d6660",
       "chapters": {
         "01": {
@@ -2439,7 +2448,7 @@
       "author": "纪尘",
       "cover": "assets/cover_w026.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "3960e10ba32c",
       "chapters": {
         "01": {
@@ -2851,7 +2860,7 @@
       "author": "瀚海",
       "cover": "assets/cover_w027.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "a5625f17496c",
       "chapters": {
         "01": {
@@ -3613,7 +3622,7 @@
       "author": "瀚海 · Ханхай",
       "cover": "assets/cover_w028.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "e4c5a1722c32",
       "chapters": {
         "01": {
@@ -4375,7 +4384,7 @@
       "author": "照夜",
       "cover": "assets/cover_w029.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "2382e33fd225",
       "chapters": {
         "01": {
@@ -4507,7 +4516,7 @@
       "author": "星槎",
       "cover": "assets/cover_w030.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "e83bb39b143e",
       "chapters": {
         "01": {
@@ -4559,7 +4568,7 @@
       "author": "星槎",
       "cover": "assets/cover_w031.jpg",
       "listed": true,
-      "auto_write": true,
+      "auto_write": false,
       "summary_hash": "6ec3e3b5950b",
       "chapters": {
         "01": {

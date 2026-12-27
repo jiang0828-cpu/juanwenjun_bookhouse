@@ -773,6 +773,42 @@ def _strip_updated_at(d: dict) -> dict:
     return {k: v for k, v in d.items() if k != "updated_at"}
 
 
+CHAPTER_CHUNK_SIZE = 20
+
+
+def _write_text_if_changed(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return
+    tmp = path.parent / f".{path.name}.tmp"
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
+def _split_chapters_to_chunks(works: list[dict], chunk_size: int = CHAPTER_CHUNK_SIZE) -> tuple[list[dict], dict[str, str]]:
+    """Replace chapter bodies in works manifest with chunk paths and return {rel_path: json_text}."""
+    slim_works: list[dict] = []
+    chunk_files: dict[str, str] = {}
+    for w in works:
+        wid = str(w.get("id") or "work")
+        sw = {k: v for k, v in w.items() if k != "story_bible"}
+        chs = w.get("chapters") or []
+        slim_chs: list[dict] = []
+        buckets: dict[str, dict[str, str]] = {}
+        for idx, ch in enumerate(chs):
+            rel = f"chapters/{wid}/c{idx // chunk_size}.json"
+            sc = {k: v for k, v in ch.items() if k != "content"}
+            if "content" in ch:
+                sc["chunk"] = rel
+                buckets.setdefault(rel, {})[str(ch["id"])] = ch["content"]
+            slim_chs.append(sc)
+        sw["chapters"] = slim_chs
+        slim_works.append(sw)
+        for rel, contents in buckets.items():
+            chunk_files[rel] = json.dumps({"work_id": wid, "contents": contents}, ensure_ascii=False)
+    return slim_works, chunk_files
+
+
 def cmd_build_static(_args: argparse.Namespace) -> int:
     import base64
     import shutil
@@ -793,6 +829,41 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
     if safe:
         data = public_data(data)
 
+    chunk_files: dict[str, str] = {}
+    if not single_file:
+        slim_works, chunk_files = _split_chapters_to_chunks(data.get("works") or [])
+        slim_masters = [
+            {k: m[k] for k in PUBLIC_MASTER_FIELDS if k in m}
+            for m in (data.get("masters") or [])
+        ]
+        so_full = data.get("safety_officer") or {}
+        slim_so = {
+            k: v for k, v in so_full.items() if k not in ("charter", "works")
+        } if isinstance(so_full, dict) else {}
+        extras_payload = {
+            "masters": data.get("masters") or [],
+            "handbook": data.get("handbook") or "",
+            "changelog": data.get("changelog") or "",
+            "write_log": data.get("write_log") or [],
+            "critic_log": data.get("critic_log") or [],
+            "safety_officer": so_full,
+        }
+        _write_text_if_changed(
+            DIST_DIR / "extras.json",
+            json.dumps(extras_payload, ensure_ascii=False, separators=(",", ":")),
+        )
+        data = {
+            **data,
+            "works": slim_works,
+            "masters": slim_masters,
+            "handbook": "",
+            "changelog": "",
+            "write_log": [],
+            "critic_log": [],
+            "safety_officer": slim_so,
+            "extras_url": "extras.json",
+        }
+
     # 若内容数据未变化，复用旧 updated_at，避免空转重建污染 Git 历史
     data_file = DIST_DIR / "data.json"
     if data_file.exists():
@@ -803,11 +874,21 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
         except (OSError, ValueError):
             pass
 
+    if not single_file:
+        chapters_root = DIST_DIR / "chapters"
+        expected = {DIST_DIR / rel for rel in chunk_files}
+        for rel, ctext in chunk_files.items():
+            _write_text_if_changed(DIST_DIR / rel, ctext)
+        if chapters_root.is_dir():
+            for existing in list(chapters_root.rglob("*.json")):
+                if existing not in expected:
+                    existing.unlink(missing_ok=True)
+            for subdir in list(chapters_root.iterdir()):
+                if subdir.is_dir() and not any(subdir.iterdir()):
+                    subdir.rmdir()
+
     data_text = json.dumps(data, ensure_ascii=False, indent=2)
-    if not data_file.exists() or data_file.read_text(encoding="utf-8") != data_text:
-        data_tmp = DIST_DIR / ".data.json.tmp"
-        data_tmp.write_text(data_text, encoding="utf-8")
-        data_tmp.replace(data_file)
+    _write_text_if_changed(data_file, data_text)
 
     _sync_assets(PUBLIC_DIR / "assets", DIST_DIR / "assets")
 
@@ -822,7 +903,8 @@ def cmd_build_static(_args: argparse.Namespace) -> int:
         '<meta property="og:image" content="assets/wenjun_storefront.jpg" />',
         f'<meta property="og:image" content="{SITE_URL}/assets/wenjun_storefront.jpg" />',
     )
-    embedded_js = f"window.__BOOKHOUSE_DATA__ = {json.dumps(data, ensure_ascii=False)};"
+    embedded_json = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    embedded_js = f"window.__BOOKHOUSE_DATA__ = {embedded_json};"
     if single_file:
         img_path = PUBLIC_DIR / "assets" / "wenjun_storefront.jpg"
         if img_path.exists():

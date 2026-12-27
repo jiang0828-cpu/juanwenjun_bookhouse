@@ -4,7 +4,8 @@
 
 ---
 
-## 一、当前项目状态快照（截至 2026-12-27 · v3.68）
+## 一、当前项目状态快照（截至 2026-12-27 · v3.69 · 极速轻量化首屏上线）
+- **架构升级说明**：自 `v3.69` 起，默认静态构建把全馆正文按 20 章拆片输出至 `dist/chapters/<work_id>/cN.json`，把大师详档/手册日志拆入 `dist/extras.json`，并将 31 张书封改为 `loading="lazy"`；首页 `dist/index.html` 由 `14.99 MB` 瘦身至 **`361.2 KB`**，彻底解决手机端首屏卡死问题（显式 `--single-file` 离线打包模式仍保持单文件自包含）。
 
 - **权威源（以它为准）**：GitHub 公开仓库 `https://github.com/jiang0828-cpu/juanwenjun_bookhouse`（`main` 分支）。GitHub Actions 机器人会定时提交，任何修改前先拉取最新 `origin/main`。
 - **四端协同工作区**：
