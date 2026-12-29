@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-29 11:05",
+  "updated_at": "2026-12-29 11:24",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -178,13 +178,181 @@
       "四审时代器物与风俗：按古代王朝、清末民国、票证年代、当代(≤2023)四档锁死度量衡、器物与南北礼俗",
       "五审AI味零容忍手术：清零机械对举句、顿悟套话、网文神态词与篇末抽象说教升华尾段"
     ],
-    "works_audited": 26,
-    "chapters_audited": 870,
+    "works_audited": 27,
+    "chapters_audited": 890,
     "ok": true,
     "total_errors": 0,
     "total_warnings": 0
   },
   "works": [
+    {
+      "id": "W-034",
+      "slug": "huo-zhi-jian-wen-lu",
+      "title": "货殖见闻录",
+      "cover_image": "assets/cover_w034.jpg",
+      "cover_short_title": "货殖见闻录",
+      "cover_subtitle": "二十场真实商业交锋与底牌规则",
+      "genre": "短篇小说",
+      "collection": "商海见闻",
+      "era_profile": "contemporary",
+      "master_id": "business-finance",
+      "author_display": "计然",
+      "summary": "大商超九十天压款锁死五金厂现金流、同行冷链招投标拆穿最低价陷阱、农资行家反季节逆势吃货逼退空头、一级总代借阶梯返利偷偷跨区窜货、街角生鲜店拿五毛鸡蛋引流厮杀、创业者对赌大限前夜遭遇抽贷围猎、并购尽调夜审电表与地磅撕开三套假账……二十篇贴身商业纪实短篇，写尽从街头档口、产业园区到资本牌桌的真刀真枪。每桩生意落定，撕开表面热闹，把账期错配、博弈论、信息不对称与重复博弈等硬核规则摊在灯下细算。",
+      "auto_write": false,
+      "gate_score": 97.2,
+      "status": "serializing",
+      "issue": "ISS-2026-02",
+      "published_at": "2026-12-29",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "第一篇｜账期七十五天",
+          "words": 5459,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "02",
+          "title": "第二篇｜底标差五百",
+          "words": 5543,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "03",
+          "title": "第三篇｜反季节压仓",
+          "words": 5511,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "04",
+          "title": "第四篇｜三家分销与窜货线",
+          "words": 5120,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "05",
+          "title": "第五篇｜一条街的赔本买卖",
+          "words": 5433,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "06",
+          "title": "第六篇｜对赌协议里的九十九天",
+          "words": 5489,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "07",
+          "title": "第七篇｜写进免责声明里的字",
+          "words": 5407,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "08",
+          "title": "第八篇｜那家不打折的老铺",
+          "words": 4962,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "09",
+          "title": "第九篇｜并购尽调夜审三套账",
+          "words": 4830,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "10",
+          "title": "第十篇｜夜市收摊时的共赢",
+          "words": 4792,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "11",
+          "title": "第十一篇｜贴牌车间里的第三只印章",
+          "words": 5240,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "12",
+          "title": "第十二篇｜保函到期前十二小时",
+          "words": 5454,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "13",
+          "title": "第十三篇｜那张被撕掉的独家代理书",
+          "words": 4891,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "14",
+          "title": "第十四篇｜五万块买不来的会员名单",
+          "words": 4963,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "15",
+          "title": "第十五篇｜废铜价涨跌的那个下午",
+          "words": 4954,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "16",
+          "title": "第十六篇｜联合采购桌上的二五仔",
+          "words": 4876,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "17",
+          "title": "第十七篇｜把退货率压下两个点",
+          "words": 5253,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "18",
+          "title": "第十八篇｜老字号门面分股那晚",
+          "words": 4959,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "19",
+          "title": "第十九篇｜清仓甩卖时的第二柜",
+          "words": 5436,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        },
+        {
+          "id": "20",
+          "title": "第二十篇｜两条船的运费账",
+          "words": 5100,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-034/c0.json"
+        }
+      ],
+      "total_words": 103672,
+      "deleted": false,
+      "listed": true,
+      "badge": "",
+      "featured": true,
+      "featured_rank": 1,
+      "last_updated": "2026-12-29 00:00"
+    },
     {
       "id": "W-033",
       "slug": "xing-shang-ji",
@@ -378,7 +546,7 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 1,
+      "featured_rank": 2,
       "last_updated": "2026-12-29 00:00"
     },
     {
@@ -574,7 +742,7 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 2,
+      "featured_rank": 3,
       "last_updated": "2026-12-29 00:00"
     },
     {
@@ -741,8 +909,8 @@
       "deleted": false,
       "listed": true,
       "badge": "完结",
-      "featured": true,
-      "featured_rank": 3,
+      "featured": false,
+      "featured_rank": 0,
       "last_updated": "2026-12-27 00:00"
     },
     {
@@ -7510,13 +7678,14 @@
   "handbook": "",
   "changelog": "",
   "curation": {
-    "updated_at": "2026-12-29 11:05:00",
+    "updated_at": "2026-12-29 11:25:00",
     "featured": [
+      "W-034",
       "W-033",
-      "W-032",
-      "W-031"
+      "W-032"
     ],
     "order": [
+      "W-034",
       "W-033",
       "W-032",
       "W-031",
@@ -7598,6 +7767,7 @@
       {
         "name": "短篇小说",
         "collections": [
+          "商海见闻",
           "新文艺复兴",
           "众生相",
           "春水集",
@@ -7842,6 +8012,13 @@
         "badge": "完结",
         "genre": "小说连载",
         "collection": "商海风云"
+      },
+      "W-034": {
+        "listed": true,
+        "auto_write": false,
+        "badge": "连载",
+        "genre": "短篇小说",
+        "collection": "商海见闻"
       }
     }
   },
