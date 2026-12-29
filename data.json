@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-29 10:06",
+  "updated_at": "2026-12-29 11:05",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -151,6 +151,13 @@
       "tagline": "红头文件只有一页纸，纸背后面却排着十张椅子的次序、半句没说满的口风，和无数小人物吞进肚子里的凉水——看透廊檐下的权衡算计，依然写得出冷庙烧水、泥泞开路人的脊梁"
     },
     {
+      "id": "business-finance",
+      "pen_name": "计然",
+      "name": "计然（商海风云 · 金融资本与改革开放实业传奇）",
+      "genre": "小说连载",
+      "tagline": "利润只写在纸面上，现金流才握在手里；真正的商业版图，不是靠一笔横财撞出来，而是把供需错配、契约信用、成本曲线与周期胆识一寸一寸熬出来的"
+    },
+    {
       "id": "literary-connoisseur",
       "pen_name": "枕书",
       "name": "枕书（文学品鉴 · 审读与创作扶正）",
@@ -171,13 +178,209 @@
       "四审时代器物与风俗：按古代王朝、清末民国、票证年代、当代(≤2023)四档锁死度量衡、器物与南北礼俗",
       "五审AI味零容忍手术：清零机械对举句、顿悟套话、网文神态词与篇末抽象说教升华尾段"
     ],
-    "works_audited": 25,
-    "chapters_audited": 846,
+    "works_audited": 26,
+    "chapters_audited": 870,
     "ok": true,
     "total_errors": 0,
     "total_warnings": 0
   },
   "works": [
+    {
+      "id": "W-033",
+      "slug": "xing-shang-ji",
+      "title": "行商记",
+      "cover_image": "assets/cover_w033.jpg",
+      "cover_short_title": "行商记",
+      "cover_subtitle": "从帆布样本袋到交易所铜钟的二十二年商途",
+      "genre": "小说连载",
+      "collection": "商海风云",
+      "era_profile": "planned_era",
+      "master_id": "business-finance",
+      "author_display": "计然",
+      "summary": "1979年腊月，二十岁的县供销社编外业务员何镇海蹬着二八大杠，背着二十斤重的帆布样本袋挤上南下的绿皮火车，兜里只剩三块四毛钱和一张盖着红印的介绍信。那年月吃闭门羹要看门房脸色，凑货源要算清计划内外两套铜价账，九十年代初追一笔百万三角债得揣着白条蹲守跨省招待所，九七年一纸差两个标点的外贸信用证差点让三百名工人月底断炊。二十二年风霜起落，何镇海从挨家敲门卖铁皮水壶的小跑单员起步，熬过抽贷寒冬与合伙人反目，最终亲手把一间乡镇铜阀小厂送上证券交易所大厅。",
+      "auto_write": false,
+      "gate_score": 97.4,
+      "status": "completed",
+      "issue": "ISS-2026-02",
+      "published_at": "2026-12-29",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "第一卷·第一章｜三块四毛钱与二十斤水壶",
+          "words": 5328,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "02",
+          "title": "第一卷·第二章｜北边缺炉子，南边缺铝锅",
+          "words": 5636,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "03",
+          "title": "第一卷·第三章｜半夜加急电报与两张全国粮票",
+          "words": 5406,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "04",
+          "title": "第一卷·第四章｜账桌上的红墨水与红盖头",
+          "words": 5124,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "05",
+          "title": "第一卷·第五章｜八四年那批卡在站台的铜棒",
+          "words": 5549,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "06",
+          "title": "第一卷·第六章｜散伙酒与铁皮报销箱",
+          "words": 5776,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "07",
+          "title": "第二卷·第七章｜快要生锈的三台旧车床",
+          "words": 5223,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "08",
+          "title": "第二卷·第八章｜一分钱成本倒逼出三成销量",
+          "words": 5172,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "09",
+          "title": "第二卷·第九章｜腰上的BP机与董老板的批条",
+          "words": 5174,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "10",
+          "title": "第二卷·第十章｜深圳罗湖桥边的一碗云吞面",
+          "words": 5769,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "11",
+          "title": "第二卷·第十一章｜九二年春天的那封辞职信",
+          "words": 5410,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "12",
+          "title": "第二卷·第十二章｜第一笔一百万的信用背书",
+          "words": 5581,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "13",
+          "title": "第三卷·第十三章｜绿皮车过道里的四方欠条",
+          "words": 5180,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "14",
+          "title": "第三卷·第十四章｜九四年冷雨夜的工人工资单",
+          "words": 5499,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "15",
+          "title": "第三卷·第十五章｜大起大落里翻了脸的兄弟",
+          "words": 5171,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "16",
+          "title": "第三卷·第十六章｜董怀信的空头支票碎在茶几上",
+          "words": 5764,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "17",
+          "title": "第三卷·第十七章｜九七年七月香港维多利亚港的汇票风暴",
+          "words": 5744,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "18",
+          "title": "第三卷·第十八章｜把三百份合同放进保险柜",
+          "words": 5163,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "19",
+          "title": "第四卷·第十九章｜一场伤筋动骨的股份制改造",
+          "words": 5768,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "20",
+          "title": "第四卷·第二十章｜发审大厅外的那只旧计算器",
+          "words": 5736,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c0.json"
+        },
+        {
+          "id": "21",
+          "title": "第四卷·第二十一章｜铜钟敲响之前的三分钟",
+          "words": 5094,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c1.json"
+        },
+        {
+          "id": "22",
+          "title": "第四卷·第二十二章｜市值翻倍那晚没人敬酒的书房",
+          "words": 5253,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c1.json"
+        },
+        {
+          "id": "23",
+          "title": "第四卷·第二十三章｜慕尼黑郊区的一座老电机厂",
+          "words": 5135,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c1.json"
+        },
+        {
+          "id": "24",
+          "title": "第四卷·第二十四章｜大结局·新世纪头一班早茶与远航货轮",
+          "words": 5138,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-033/c1.json"
+        }
+      ],
+      "total_words": 129793,
+      "deleted": false,
+      "listed": true,
+      "badge": "完结",
+      "featured": true,
+      "featured_rank": 1,
+      "last_updated": "2026-12-29 00:00"
+    },
     {
       "id": "W-032",
       "slug": "xi-ci",
@@ -371,7 +574,7 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 1,
+      "featured_rank": 2,
       "last_updated": "2026-12-29 00:00"
     },
     {
@@ -539,7 +742,7 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 2,
+      "featured_rank": 3,
       "last_updated": "2026-12-27 00:00"
     },
     {
@@ -623,8 +826,8 @@
       "deleted": false,
       "listed": true,
       "badge": "完结",
-      "featured": true,
-      "featured_rank": 3,
+      "featured": false,
+      "featured_rank": 0,
       "last_updated": "2026-12-24 00:00"
     },
     {
@@ -7289,6 +7492,12 @@
         "feedback_count": 0,
         "status": "boosted"
       },
+      "business-finance": {
+        "weight": 1.3,
+        "avg_rating": 9.5,
+        "feedback_count": 0,
+        "status": "boosted"
+      },
       "literary-connoisseur": {
         "weight": 1.3,
         "avg_rating": 9.5,
@@ -7301,13 +7510,14 @@
   "handbook": "",
   "changelog": "",
   "curation": {
-    "updated_at": "2026-12-29 10:05:00",
+    "updated_at": "2026-12-29 11:05:00",
     "featured": [
+      "W-033",
       "W-032",
-      "W-031",
-      "W-030"
+      "W-031"
     ],
     "order": [
+      "W-033",
       "W-032",
       "W-031",
       "W-030",
@@ -7345,6 +7555,7 @@
           "欧亚史诗",
           "人性世相",
           "官场浮沉",
+          "商海风云",
           "科幻未来",
           "刑侦罪案",
           "历史权谋",
@@ -7624,6 +7835,13 @@
         "badge": "完结",
         "genre": "小说连载",
         "collection": "官场浮沉"
+      },
+      "W-033": {
+        "listed": true,
+        "auto_write": false,
+        "badge": "完结",
+        "genre": "小说连载",
+        "collection": "商海风云"
       }
     }
   },
