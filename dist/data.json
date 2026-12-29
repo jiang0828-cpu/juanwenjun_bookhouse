@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-27 23:54",
+  "updated_at": "2026-12-29 10:01",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -144,6 +144,13 @@
       "tagline": "雪山冰碛从不认国界碑，割裂人间的从来不是大河改道，而是画在地图上的线条——以艾特玛托夫式的双语诗魂，写透草原、绿洲与水渠百年的苍茫共生"
     },
     {
+      "id": "officialdom-fiction",
+      "pen_name": "观澜",
+      "name": "观澜（官场世相 · 政治权衡与小人物浮沉长篇）",
+      "genre": "小说连载",
+      "tagline": "红头文件只有一页纸，纸背后面却排着十张椅子的次序、半句没说满的口风，和无数小人物吞进肚子里的凉水——看透廊檐下的权衡算计，依然写得出冷庙烧水、泥泞开路人的脊梁"
+    },
+    {
       "id": "literary-connoisseur",
       "pen_name": "枕书",
       "name": "枕书（文学品鉴 · 审读与创作扶正）",
@@ -164,13 +171,209 @@
       "四审时代器物与风俗：按古代王朝、清末民国、票证年代、当代(≤2023)四档锁死度量衡、器物与南北礼俗",
       "五审AI味零容忍手术：清零机械对举句、顿悟套话、网文神态词与篇末抽象说教升华尾段"
     ],
-    "works_audited": 24,
-    "chapters_audited": 822,
+    "works_audited": 25,
+    "chapters_audited": 846,
     "ok": true,
     "total_errors": 0,
     "total_warnings": 0
   },
   "works": [
+    {
+      "id": "W-032",
+      "slug": "xi-ci",
+      "title": "席次",
+      "cover_image": "assets/cover_w032.jpg",
+      "cover_short_title": "席次",
+      "cover_subtitle": "红头文件背后的座次、风向与小人物十年",
+      "genre": "小说连载",
+      "collection": "官场浮沉",
+      "era_profile": "contemporary",
+      "master_id": "officialdom-fiction",
+      "author_display": "观澜",
+      "summary": "在完全架空的苍南省云州市青禾县，农家出身、毫无背景的小科员季平川写了三年好材料，却屡屡替人作嫁，连会议室一张带杯托的桌席都排不上号。一场围绕五亿元高标准农田项目的虚报风波与劳务欠薪旧账突然炸开，上司想拿他当程序替罪羊，昔日称兄道弟的同僚一夜避而不见，亲友酒桌上的座位也跟着悄然换了次序。历经下放穷镇、停职冷板凳、真证据拆雷与人情翻转，季平川用十年辗转起伏写透廊檐下的政治权衡与世态炎凉。",
+      "auto_write": false,
+      "gate_score": 97.0,
+      "status": "completed",
+      "issue": "ISS-2026-02",
+      "published_at": "2026-12-29",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "第一卷·第一章｜茶水间门口的折叠椅",
+          "words": 5324,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "02",
+          "title": "第一卷·第二章｜附表倒数第二行",
+          "words": 5117,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "03",
+          "title": "第一卷·第三章｜酒桌主宾位左边那张椅",
+          "words": 5404,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "04",
+          "title": "第一卷·第四章｜灰岭镇的湿鞋印",
+          "words": 5150,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "05",
+          "title": "第一卷·第五章｜“原则同意”四个字",
+          "words": 5126,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "06",
+          "title": "第一卷·第六章｜调令写在星期五下班前",
+          "words": 5120,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "07",
+          "title": "第二卷·第七章｜冷灶房与铁皮茶壶",
+          "words": 5521,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "08",
+          "title": "第二卷·第八章｜灰岭东湾村的一场夏汛",
+          "words": 5246,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "09",
+          "title": "第二卷·第九章｜有人翻出了旧签字本",
+          "words": 5495,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "10",
+          "title": "第二卷·第十章｜三楼走廊等两小时",
+          "words": 5719,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "11",
+          "title": "第二卷·第十一章｜省督导专班下沉青禾",
+          "words": 5621,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "12",
+          "title": "第二卷·第十二章｜停职看茶的六个月",
+          "words": 5190,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "13",
+          "title": "第三卷·第十三章｜灰岭镇的硬骨头账",
+          "words": 5682,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "14",
+          "title": "第三卷·第十四章｜镇政府大院的一盘象棋",
+          "words": 5433,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "15",
+          "title": "第三卷·第十五章｜新项目卡在了会签单上",
+          "words": 5689,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "16",
+          "title": "第三卷·第十六章｜樊专员的半句点拨",
+          "words": 5707,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "17",
+          "title": "第三卷·第十七章｜半夜敲门的两瓶老酒",
+          "words": 5622,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "18",
+          "title": "第三卷·第十八章｜两张表并排放在桌面",
+          "words": 5458,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "19",
+          "title": "第四卷·第十九章｜春汛前的实地验水",
+          "words": 5771,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "20",
+          "title": "第四卷·第二十章｜那场没人鼓掌的调整会",
+          "words": 5647,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c0.json"
+        },
+        {
+          "id": "21",
+          "title": "第四卷·第二十一章｜舒婉家的圆桌",
+          "words": 5412,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c1.json"
+        },
+        {
+          "id": "22",
+          "title": "第四卷·第二十二章｜新来的年轻科员",
+          "words": 5294,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c1.json"
+        },
+        {
+          "id": "23",
+          "title": "第四卷·第二十三章｜重走那段半步走廊",
+          "words": 5370,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c1.json"
+        },
+        {
+          "id": "24",
+          "title": "第四卷·第二十四章｜雨后修路",
+          "words": 5173,
+          "updated": "2026-12-29",
+          "chunk": "chapters/W-032/c1.json"
+        }
+      ],
+      "total_words": 130291,
+      "deleted": false,
+      "listed": true,
+      "badge": "完结",
+      "featured": true,
+      "featured_rank": 1,
+      "last_updated": "2026-12-29 00:00"
+    },
     {
       "id": "W-031",
       "slug": "zero-and-one",
@@ -336,7 +539,7 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 1,
+      "featured_rank": 2,
       "last_updated": "2026-12-27 00:00"
     },
     {
@@ -421,204 +624,8 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 2,
-      "last_updated": "2026-12-24 00:00"
-    },
-    {
-      "id": "W-029",
-      "slug": "renjian-qinian",
-      "title": "人间七念",
-      "cover_image": "assets/cover_w029.jpg",
-      "cover_short_title": "人间七念",
-      "cover_subtitle": "七副欲念账本与白日渡己的微光长卷",
-      "genre": "小说连载",
-      "collection": "人性世相",
-      "era_profile": "contemporary",
-      "master_id": "human-nature",
-      "author_display": "照夜",
-      "summary": "2022年深冬至2023年初夏，宁城老巷「顺康理疗铺」的店主、五年前因问题假体案跌落的原骨科名医孟庭深，被康安集团上市前的一笔八百四十万历史纠纷清结基金重新卷入旧案。当年手术台上一名年轻货车司机的死因档案，牵出分属傲慢、嫉妒、暴怒、惰怠、贪婪、过度占有与越界私情的七个关联人。当和解金与洗白筹码摆上同一张桌，人重在战胜自己——可面对切身利益、体面与旧恨，七个人里究竟有几人真能跨过心里那道窄门？",
-      "auto_write": false,
-      "gate_score": 96.5,
-      "status": "completed",
-      "issue": "ISS-2026-02",
-      "published_at": "2026-12-19",
-      "chapters": [
-        {
-          "id": "01",
-          "title": "第一卷·第一章｜青桐巷十七号的红花油与黑衣人",
-          "words": 5966,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "02",
-          "title": "第一卷·第二章｜中药柜台后的冷醋味",
-          "words": 5121,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "03",
-          "title": "第一卷·第三章｜高架下的豪华茶室",
-          "words": 5820,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "04",
-          "title": "第一卷·第四章｜手术室门口的第三张椅子",
-          "words": 5330,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "05",
-          "title": "第一卷·第五章｜冷菜配二锅头",
-          "words": 5126,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "06",
-          "title": "第一卷·第六章｜深夜门缝里的那页纸",
-          "words": 5406,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "07",
-          "title": "第二卷·第七章｜五金店里的户口本",
-          "words": 5373,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "08",
-          "title": "第二卷·第八章｜助残晚宴上的羊绒披肩",
-          "words": 5832,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "09",
-          "title": "第二卷·第九章｜学区房预售单压在茶盘下",
-          "words": 5257,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "10",
-          "title": "第二卷·第十章｜雪夜猪肉案旁的半碗热汤",
-          "words": 5335,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "11",
-          "title": "第二卷·第十一章｜旧档案盒底下的铁锈斑",
-          "words": 5313,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "12",
-          "title": "第二卷·第十二章｜魏主任的失眠药盒",
-          "words": 5286,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "13",
-          "title": "第二卷·第十三章｜三方茶局上的暗扣",
-          "words": 5939,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "14",
-          "title": "第二卷·第十四章｜麻将桌翻了",
-          "words": 5282,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "15",
-          "title": "第三卷·第十五章｜那把差半格回不到零位的铜秤",
-          "words": 5369,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "16",
-          "title": "第三卷·第十六章｜温晓荷交出钥匙又追出门",
-          "words": 5267,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "17",
-          "title": "第三卷·第十七章｜霍崇文的体面账本",
-          "words": 5232,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "18",
-          "title": "第三卷·第十八章｜卢小虎把刀裹进旧报纸",
-          "words": 5667,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "19",
-          "title": "第三卷·第十九章｜戴咏娴的最后一个电话",
-          "words": 5420,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "20",
-          "title": "第三卷·第二十章｜雨夜药房的半瓶陈皮水",
-          "words": 5641,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c0.json"
-        },
-        {
-          "id": "21",
-          "title": "第四卷·第二十一章｜封闭听证会前两小时",
-          "words": 5170,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c1.json"
-        },
-        {
-          "id": "22",
-          "title": "第四卷·第二十二章｜魏明哲的两副口供",
-          "words": 5983,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c1.json"
-        },
-        {
-          "id": "23",
-          "title": "第四卷·第二十三章｜听证室外的日光与回音",
-          "words": 5901,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c1.json"
-        },
-        {
-          "id": "24",
-          "title": "第四卷·第二十四章｜大结局·青桐叶落满窗台",
-          "words": 5899,
-          "updated": "2026-12-19",
-          "chunk": "chapters/W-029/c1.json"
-        }
-      ],
-      "total_words": 131935,
-      "deleted": false,
-      "listed": true,
-      "badge": "完结",
-      "featured": true,
       "featured_rank": 3,
-      "last_updated": "2026-12-19 00:00"
+      "last_updated": "2026-12-24 00:00"
     },
     {
       "id": "W-026",
@@ -6920,6 +6927,202 @@
       "featured": false,
       "featured_rank": 0,
       "last_updated": "2026-12-16 00:00"
+    },
+    {
+      "id": "W-029",
+      "slug": "renjian-qinian",
+      "title": "人间七念",
+      "cover_image": "assets/cover_w029.jpg",
+      "cover_short_title": "人间七念",
+      "cover_subtitle": "七副欲念账本与白日渡己的微光长卷",
+      "genre": "小说连载",
+      "collection": "人性世相",
+      "era_profile": "contemporary",
+      "master_id": "human-nature",
+      "author_display": "照夜",
+      "summary": "2022年深冬至2023年初夏，宁城老巷「顺康理疗铺」的店主、五年前因问题假体案跌落的原骨科名医孟庭深，被康安集团上市前的一笔八百四十万历史纠纷清结基金重新卷入旧案。当年手术台上一名年轻货车司机的死因档案，牵出分属傲慢、嫉妒、暴怒、惰怠、贪婪、过度占有与越界私情的七个关联人。当和解金与洗白筹码摆上同一张桌，人重在战胜自己——可面对切身利益、体面与旧恨，七个人里究竟有几人真能跨过心里那道窄门？",
+      "auto_write": false,
+      "gate_score": 96.5,
+      "status": "completed",
+      "issue": "ISS-2026-02",
+      "published_at": "2026-12-19",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "第一卷·第一章｜青桐巷十七号的红花油与黑衣人",
+          "words": 5966,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "02",
+          "title": "第一卷·第二章｜中药柜台后的冷醋味",
+          "words": 5121,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "03",
+          "title": "第一卷·第三章｜高架下的豪华茶室",
+          "words": 5820,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "04",
+          "title": "第一卷·第四章｜手术室门口的第三张椅子",
+          "words": 5330,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "05",
+          "title": "第一卷·第五章｜冷菜配二锅头",
+          "words": 5126,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "06",
+          "title": "第一卷·第六章｜深夜门缝里的那页纸",
+          "words": 5406,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "07",
+          "title": "第二卷·第七章｜五金店里的户口本",
+          "words": 5373,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "08",
+          "title": "第二卷·第八章｜助残晚宴上的羊绒披肩",
+          "words": 5832,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "09",
+          "title": "第二卷·第九章｜学区房预售单压在茶盘下",
+          "words": 5257,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "10",
+          "title": "第二卷·第十章｜雪夜猪肉案旁的半碗热汤",
+          "words": 5335,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "11",
+          "title": "第二卷·第十一章｜旧档案盒底下的铁锈斑",
+          "words": 5313,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "12",
+          "title": "第二卷·第十二章｜魏主任的失眠药盒",
+          "words": 5286,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "13",
+          "title": "第二卷·第十三章｜三方茶局上的暗扣",
+          "words": 5939,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "14",
+          "title": "第二卷·第十四章｜麻将桌翻了",
+          "words": 5282,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "15",
+          "title": "第三卷·第十五章｜那把差半格回不到零位的铜秤",
+          "words": 5369,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "16",
+          "title": "第三卷·第十六章｜温晓荷交出钥匙又追出门",
+          "words": 5267,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "17",
+          "title": "第三卷·第十七章｜霍崇文的体面账本",
+          "words": 5232,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "18",
+          "title": "第三卷·第十八章｜卢小虎把刀裹进旧报纸",
+          "words": 5667,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "19",
+          "title": "第三卷·第十九章｜戴咏娴的最后一个电话",
+          "words": 5420,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "20",
+          "title": "第三卷·第二十章｜雨夜药房的半瓶陈皮水",
+          "words": 5641,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c0.json"
+        },
+        {
+          "id": "21",
+          "title": "第四卷·第二十一章｜封闭听证会前两小时",
+          "words": 5170,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c1.json"
+        },
+        {
+          "id": "22",
+          "title": "第四卷·第二十二章｜魏明哲的两副口供",
+          "words": 5983,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c1.json"
+        },
+        {
+          "id": "23",
+          "title": "第四卷·第二十三章｜听证室外的日光与回音",
+          "words": 5901,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c1.json"
+        },
+        {
+          "id": "24",
+          "title": "第四卷·第二十四章｜大结局·青桐叶落满窗台",
+          "words": 5899,
+          "updated": "2026-12-19",
+          "chunk": "chapters/W-029/c1.json"
+        }
+      ],
+      "total_words": 131935,
+      "deleted": false,
+      "listed": true,
+      "badge": "完结",
+      "featured": false,
+      "featured_rank": 0,
+      "last_updated": "2026-12-19 00:00"
     }
   ],
   "issues": [
@@ -7080,6 +7283,12 @@
         "feedback_count": 0,
         "status": "boosted"
       },
+      "officialdom-fiction": {
+        "weight": 1.3,
+        "avg_rating": 9.5,
+        "feedback_count": 0,
+        "status": "boosted"
+      },
       "literary-connoisseur": {
         "weight": 1.3,
         "avg_rating": 9.5,
@@ -7092,16 +7301,16 @@
   "handbook": "",
   "changelog": "",
   "curation": {
-    "updated_at": "2026-12-27 23:35:00",
+    "updated_at": "2026-12-29 10:05:00",
     "featured": [
+      "W-032",
       "W-031",
-      "W-030",
-      "W-029"
+      "W-030"
     ],
     "order": [
+      "W-032",
       "W-031",
       "W-030",
-      "W-029",
       "W-026",
       "W-025",
       "W-023",
@@ -7135,6 +7344,7 @@
         "collections": [
           "欧亚史诗",
           "人性世相",
+          "官场浮沉",
           "科幻未来",
           "刑侦罪案",
           "历史权谋",
@@ -7407,6 +7617,13 @@
         "badge": "完结",
         "genre": "小说连载",
         "collection": "科幻未来"
+      },
+      "W-032": {
+        "listed": true,
+        "auto_write": false,
+        "badge": "完结",
+        "genre": "小说连载",
+        "collection": "官场浮沉"
       }
     }
   },
