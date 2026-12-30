@@ -46,6 +46,12 @@ class FastBootChunkingTest(unittest.TestCase):
         chunk_payload = json.loads(chunk_path.read_text(encoding="utf-8"))
         self.assertIn("01", chunk_payload["contents"])
 
+    def test_frontend_uses_versioned_chunk_fetches(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        html = (root / "public" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("withVersionQuery(", html)
+        self.assertIn('cache: "reload"', html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -832,11 +832,19 @@
       } catch {}
     }
 
+    function withVersionQuery(url, extraTag) {
+      if (!url || /^data:/i.test(url)) return url;
+      const dt = (DATA && DATA.updated_at ? String(DATA.updated_at) : "").replace(/\D/g, "");
+      const tag = extraTag ? `${extraTag}-${dt}` : dt;
+      if (!tag) return url;
+      return url + (url.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(tag);
+    }
+
     let extrasPromise = null;
     async function ensureExtrasLoaded() {
       if (!DATA || !DATA.extras_url || DATA._extrasLoaded) return;
       if (!extrasPromise) {
-        extrasPromise = fetch(DATA.extras_url).then(r => {
+        extrasPromise = fetch(withVersionQuery(DATA.extras_url)).then(r => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
         }).then(ex => {
@@ -966,7 +974,7 @@
       }
       const theme = pickCoverTheme(w);
       const ratioCls = w.id === "W-026" ? " ratio-9-16" : "";
-      const bgImg = `<img class="cover-bg-img" src="${esc(w.cover_image)}" alt="" loading="lazy" decoding="async" />`;
+      const bgImg = `<img class="cover-bg-img" src="${esc(withVersionQuery(w.cover_image))}" alt="" loading="lazy" decoding="async" />`;
       if (theme === "theme-photo") {
         return `<div class="book-cover-art has-img theme-photo${ratioCls}">
           ${bgImg}
@@ -2251,22 +2259,34 @@
     async function ensureChapterLoaded(w, chIdx) {
       const ch = w && w.chapters && w.chapters[chIdx];
       if (!ch || typeof ch.content === "string" || !ch.chunk) return true;
-      const url = ch.chunk;
-      if (!loadedChunks.has(url)) {
-        loadedChunks.set(url, fetch(url).then(res => {
+      const base = ch.chunk;
+      const tag = `${w && w.chapters ? w.chapters.length : 0}-${(w && w.total_words) || 0}`;
+      const reqUrl = withVersionQuery(base, tag);
+      const applyPayload = payload => {
+        const map = (payload && payload.contents) || {};
+        (w.chapters || []).forEach(c => {
+          if (c.chunk === base && typeof map[c.id] === "string") c.content = map[c.id];
+        });
+      };
+      if (!loadedChunks.has(reqUrl)) {
+        loadedChunks.set(reqUrl, fetch(reqUrl).then(res => {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json();
-        }).then(payload => {
-          const map = (payload && payload.contents) || {};
-          (w.chapters || []).forEach(c => {
-            if (c.chunk === url && typeof map[c.id] === "string") c.content = map[c.id];
-          });
-        }).catch(err => {
-          loadedChunks.delete(url);
+        }).then(applyPayload).catch(err => {
+          loadedChunks.delete(reqUrl);
           throw err;
         }));
       }
-      await loadedChunks.get(url);
+      await loadedChunks.get(reqUrl);
+      if (typeof ch.content !== "string") {
+        loadedChunks.delete(reqUrl);
+        const freshUrl = base + (base.includes("?") ? "&" : "?") + "cb=" + Date.now();
+        const payload = await fetch(freshUrl, { cache: "reload" }).then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        });
+        applyPayload(payload);
+      }
       return typeof ch.content === "string";
     }
 
