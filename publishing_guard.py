@@ -40,6 +40,12 @@ ERA_FORBIDDEN_RE = re.compile(
     r"|(?<!\d)202[4-9]\s*[-/.]\s*(?:0?[1-9]|1[0-2])(?:\s*[-/.]\s*(?:0?[1-9]|[12]\d|3[01]))?(?!\d))"
 )
 
+CURRENT_AFFAIRS_FUTURE_RE = re.compile(
+    r"(?:(?<!\d)202[89]\s*年"
+    r"|(?:二〇二[八九]|二零二[八九])\s*年"
+    r"|(?<!\d)202[89]\s*[-/.]\s*(?:0?[1-9]|1[0-2])(?:\s*[-/.]\s*(?:0?[1-9]|[12]\d|3[01]))?(?!\d))"
+)
+
 META_LEAK_RE = re.compile(
     r"(?:作为(?:一名|一个)?\s*(?:AI|人工智能|语言模型)"
     r"|人工智能(?:语言)?(?:模型|助手)"
@@ -156,6 +162,10 @@ ERA_PROMPT_RULES = {
     "contemporary": (
         "【衡文审校·当代世情与时代截断铁律】故事年代严格锁定在 2023 年及以前（绝不出现 2024/2025/2026 年份与近三年时事政策）；"
         "涉及地域风俗、行业工序、薪资房贷物价与日常器物须真实可核，不造悬浮奇观，不用真实在世敏感人名与未脱敏单位。"
+    ),
+    "current_affairs": (
+        "【衡文审校·《月旦评》实时时政专栏铁律】允许依据经检索核实的多方公开信源撰写当代真实时政（2024–2027 真实日程），"
+        "仍严禁无实证臆测 2028–2029 年远期事件；篇内须显式标注信源归因、严格区分无形容词事实段与【月旦判断】段，并清零 AI 腔。"
     ),
 }
 
@@ -274,9 +284,15 @@ def audit_draft(
         add_err("连续性与体例", f"字数 {n} 不在 {min_chars}–{max_chars} 范围内（超长）")
 
     # ── 1. 基本合规、时代红线、隐私与元叙事泄露 ──
-    era_hits = [m.group(0) for m in (RU_ERA_FORBIDDEN_RE if is_ru else ERA_FORBIDDEN_RE).finditer(text)]
+    era_re = (
+        RU_ERA_FORBIDDEN_RE
+        if is_ru
+        else (CURRENT_AFFAIRS_FUTURE_RE if era == "current_affairs" else ERA_FORBIDDEN_RE)
+    )
+    era_hits = [m.group(0) for m in era_re.finditer(text)]
     if era_hits:
-        add_err("基本合规与时代红线", f"触碰 2024–2026 时代禁区（命中：{'、'.join(dict.fromkeys(era_hits))}）", era_hits[0])
+        lbl = "2028–2029 远期幻觉禁区" if era == "current_affairs" else "2024–2026 时代禁区"
+        add_err("基本合规与时代红线", f"触碰 {lbl}（命中：{'、'.join(dict.fromkeys(era_hits))}）", era_hits[0])
 
     meta_re = RU_META_LEAK_RE if is_ru else META_LEAK_RE
     meta_hits = [m.group(0).strip() for m in meta_re.finditer(text)]

@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-29 11:24",
+  "updated_at": "2026-12-30 10:22",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -158,6 +158,13 @@
       "tagline": "利润只写在纸面上，现金流才握在手里；真正的商业版图，不是靠一笔横财撞出来，而是把供需错配、契约信用、成本曲线与周期胆识一寸一寸熬出来的"
     },
     {
+      "id": "current-affairs",
+      "pen_name": "秉笔",
+      "name": "秉笔（月旦评 · 观世/观政/观财/观巷深度时评）",
+      "genre": "社会观察",
+      "tagline": "用记者的严谨、学者的纵深、文人的笔法，把一件正在发生的事，放回它三十年的历史里"
+    },
+    {
       "id": "literary-connoisseur",
       "pen_name": "枕书",
       "name": "枕书（文学品鉴 · 审读与创作扶正）",
@@ -178,13 +185,48 @@
       "四审时代器物与风俗：按古代王朝、清末民国、票证年代、当代(≤2023)四档锁死度量衡、器物与南北礼俗",
       "五审AI味零容忍手术：清零机械对举句、顿悟套话、网文神态词与篇末抽象说教升华尾段"
     ],
-    "works_audited": 27,
-    "chapters_audited": 890,
+    "works_audited": 28,
+    "chapters_audited": 891,
     "ok": true,
     "total_errors": 0,
     "total_warnings": 0
   },
   "works": [
+    {
+      "id": "W-035",
+      "slug": "yue-dan-ping",
+      "title": "月旦评",
+      "cover_image": "assets/cover_w035.jpg",
+      "cover_short_title": "月旦评",
+      "cover_subtitle": "观世·观政·观财·观巷 · 把今日放回三十年历史里",
+      "genre": "社会观察",
+      "collection": "月旦评",
+      "era_profile": "current_affairs",
+      "master_id": "current-affairs",
+      "author_display": "秉笔",
+      "summary": "用记者的严谨、学者的纵深、文人的笔法，把一件正在发生的事，放回它三十年的历史里。下设观世（国际时局）、观政（公共治理与法治）、观财（经济产业市场）、观巷（民生与个体权利）四条分线，坚持事实先于观点、每篇必附核验清单、事实段不加形容词、判断段明确挂出「月旦判断」。创刊号聚焦2026年12月28日哈瓦那凌晨美军空袭与美古断交危机，直通自1991年苏联撤援“特殊时期”、1996年《赫尔姆斯—伯顿法》至2026年委内瑞拉停油封锁的三十年暗线，同时拆解《联合国宪章》第51条与白宫国会战争权之争。",
+      "auto_write": false,
+      "gate_score": 97.5,
+      "status": "serializing",
+      "issue": "ISS-2026-02",
+      "published_at": "2026-12-30",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "第1期｜【月旦评·观世】哈瓦那凌晨三十二枚炸弹：把2026美古断交放回三十年的油轮与宪章里",
+          "words": 7711,
+          "updated": "2026-12-30",
+          "chunk": "chapters/W-035/c0.json"
+        }
+      ],
+      "total_words": 7711,
+      "deleted": false,
+      "listed": true,
+      "badge": "",
+      "featured": true,
+      "featured_rank": 1,
+      "last_updated": "2026-12-30 00:00"
+    },
     {
       "id": "W-034",
       "slug": "huo-zhi-jian-wen-lu",
@@ -350,7 +392,7 @@
       "listed": true,
       "badge": "",
       "featured": true,
-      "featured_rank": 1,
+      "featured_rank": 2,
       "last_updated": "2026-12-29 00:00"
     },
     {
@@ -546,7 +588,7 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 2,
+      "featured_rank": 3,
       "last_updated": "2026-12-29 00:00"
     },
     {
@@ -741,8 +783,8 @@
       "deleted": false,
       "listed": true,
       "badge": "完结",
-      "featured": true,
-      "featured_rank": 3,
+      "featured": false,
+      "featured_rank": 0,
       "last_updated": "2026-12-29 00:00"
     },
     {
@@ -7666,6 +7708,12 @@
         "feedback_count": 0,
         "status": "boosted"
       },
+      "current-affairs": {
+        "weight": 1.32,
+        "avg_rating": 9.6,
+        "feedback_count": 0,
+        "status": "boosted"
+      },
       "literary-connoisseur": {
         "weight": 1.3,
         "avg_rating": 9.5,
@@ -7678,13 +7726,14 @@
   "handbook": "",
   "changelog": "",
   "curation": {
-    "updated_at": "2026-12-29 11:25:00",
+    "updated_at": "2026-12-30 10:25:00",
     "featured": [
+      "W-035",
       "W-034",
-      "W-033",
-      "W-032"
+      "W-033"
     ],
     "order": [
+      "W-035",
       "W-034",
       "W-033",
       "W-032",
@@ -7757,6 +7806,7 @@
       {
         "name": "社会观察",
         "collections": [
+          "月旦评",
           "世界见闻",
           "区域深描",
           "结构解剖",
@@ -8019,6 +8069,13 @@
         "badge": "连载",
         "genre": "短篇小说",
         "collection": "商海见闻"
+      },
+      "W-035": {
+        "listed": true,
+        "auto_write": false,
+        "badge": "定更",
+        "genre": "社会观察",
+        "collection": "月旦评"
       }
     }
   },
