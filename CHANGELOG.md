@@ -6,6 +6,9 @@
 
 ## 一、版本迭代日志
 
+### [v3.77 · 2026-12-30] 清理《月旦评》1–6 期小节标题中重复前缀并沉淀至大师规范
+- 按馆长截图标注去掉正文全部小节标题前的 `月旦判断 ·` 机械前缀，标题直入三十年历史或冲突论点本身，同步更新 `SKILL.md`、`MASTER_SOUL.md` 与 `bookhouse_cli.py`，复审并重建上线。
+
 ### [v3.76 · 2026-12-30] 修复连载加更后分片 JSON 与书封 CDN/浏览器短时缓存错位问题（`public/index.html`）
 - **根因排查**：`GitHub Pages` 对静态 JSON 默认下发 `cache-control: max-age=600`。当《月旦评》（`W-035`）等在更作品由 1 章扩充至 6 章或刚精修正文后，此前浏览器缓存过旧版 `chapters/W-035/c0.json` 的读者在切换第 2–6 章时仍会命中未带版本号的旧 `c0.json`，导致页面停留在“正在轻翻书页……”。
 - **工程修复（`public/index.html`、`tests/test_fast_boot.py`）**：新增 `withVersionQuery()` 版本校验戳辅助函数，为章节分片（按 `章数-字数-updated_at` 生成校验戳）、`extras.json` 及 `cover_image` 统一附带版本号请求，并在 `ensureChapterLoaded()` 中补充缺章检测与 `{ cache: "reload" }` 单次自愈重试，消除分片更新卡顿风险。
