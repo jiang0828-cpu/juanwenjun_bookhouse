@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-30 11:22",
+  "updated_at": "2026-12-30 11:36",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -255,6 +255,7 @@
         }
       ],
       "total_words": 11511,
+      "cover_hash": "23c2c5f9",
       "deleted": false,
       "listed": true,
       "badge": "",
@@ -325,6 +326,7 @@
         }
       ],
       "total_words": 21550,
+      "cover_hash": "91d77e57",
       "deleted": false,
       "listed": true,
       "badge": "",
@@ -493,6 +495,7 @@
         }
       ],
       "total_words": 103672,
+      "cover_hash": "8ca51cfb",
       "deleted": false,
       "listed": true,
       "badge": "",
@@ -689,6 +692,7 @@
         }
       ],
       "total_words": 129793,
+      "cover_hash": "96636777",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -885,6 +889,7 @@
         }
       ],
       "total_words": 130291,
+      "cover_hash": "686b1daf",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -1053,6 +1058,7 @@
         }
       ],
       "total_words": 107645,
+      "cover_hash": "cbbbd077",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -1138,6 +1144,7 @@
         }
       ],
       "total_words": 43938,
+      "cover_hash": "61bd704d",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -1726,6 +1733,7 @@
         }
       ],
       "total_words": 375708,
+      "cover_hash": "44ac7be8",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -1894,6 +1902,7 @@
         }
       ],
       "total_words": 63464,
+      "cover_hash": "73561328",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -2062,6 +2071,7 @@
         }
       ],
       "total_words": 64511,
+      "cover_hash": "7cc65874",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -2196,6 +2206,7 @@
         }
       ],
       "total_words": 54720,
+      "cover_hash": "860ab319",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -2392,6 +2403,7 @@
         }
       ],
       "total_words": 82738,
+      "cover_hash": "f7cdab9a",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -2560,6 +2572,7 @@
         }
       ],
       "total_words": 67514,
+      "cover_hash": "dd89efe8",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -2756,6 +2769,7 @@
         }
       ],
       "total_words": 93479,
+      "cover_hash": "453341cc",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -2826,6 +2840,7 @@
         }
       ],
       "total_words": 26319,
+      "cover_hash": "9eec985e",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -3204,6 +3219,7 @@
         }
       ],
       "total_words": 241645,
+      "cover_hash": "0dc8946f",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -3554,6 +3570,7 @@
         }
       ],
       "total_words": 183807,
+      "cover_hash": "b099e147",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -3862,6 +3879,7 @@
         }
       ],
       "total_words": 158953,
+      "cover_hash": "fc22b521",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -4239,6 +4257,7 @@
         }
       ],
       "total_words": 277782,
+      "cover_hash": "7dea1602",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -4318,6 +4337,7 @@
         }
       ],
       "total_words": 25896,
+      "cover_hash": "61c9fae4",
       "deleted": false,
       "listed": true,
       "badge": "新书",
@@ -4397,6 +4417,7 @@
         }
       ],
       "total_words": 26353,
+      "cover_hash": "e1c17393",
       "deleted": false,
       "listed": true,
       "badge": "新书",
@@ -4465,6 +4486,7 @@
         }
       ],
       "total_words": 12056,
+      "cover_hash": "194a782e",
       "deleted": false,
       "listed": true,
       "auto_write": true,
@@ -4563,6 +4585,7 @@
         }
       ],
       "total_words": 12798,
+      "cover_hash": "77da0545",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -4695,6 +4718,7 @@
         }
       ],
       "total_words": 42852,
+      "cover_hash": "0bf0f312",
       "deleted": false,
       "listed": true,
       "auto_write": true,
@@ -4883,6 +4907,7 @@
         }
       ],
       "total_words": 20678,
+      "cover_hash": "b0c54421",
       "deleted": false,
       "listed": true,
       "auto_write": true,
@@ -4959,6 +4984,7 @@
         }
       ],
       "total_words": 11428,
+      "cover_hash": "43690c6f",
       "deleted": false,
       "listed": true,
       "auto_write": true,
@@ -5000,6 +5026,7 @@
         }
       ],
       "total_words": 2468,
+      "cover_hash": "b1bd4dee",
       "deleted": false,
       "listed": false,
       "auto_write": false,
@@ -5041,6 +5068,7 @@
         }
       ],
       "total_words": 2215,
+      "cover_hash": "2a09c1e5",
       "deleted": false,
       "listed": false,
       "auto_write": false,
@@ -5082,6 +5110,7 @@
         }
       ],
       "total_words": 659,
+      "cover_hash": "ea1a0925",
       "deleted": false,
       "listed": false,
       "auto_write": false,
@@ -5123,6 +5152,7 @@
         }
       ],
       "total_words": 1863,
+      "cover_hash": "9d85e3d1",
       "deleted": false,
       "listed": false,
       "auto_write": false,
@@ -5171,6 +5201,7 @@
         }
       ],
       "total_words": 5252,
+      "cover_hash": "14d9f890",
       "deleted": true,
       "listed": false,
       "auto_write": false,
@@ -5226,6 +5257,7 @@
         }
       ],
       "total_words": 9116,
+      "cover_hash": "85594738",
       "deleted": true,
       "listed": false,
       "auto_write": false,
@@ -5281,6 +5313,7 @@
         }
       ],
       "total_words": 12451,
+      "cover_hash": "b6ca0e82",
       "deleted": true,
       "listed": false,
       "auto_write": false,
@@ -6360,6 +6393,7 @@
         }
       ],
       "total_words": 840735,
+      "cover_hash": "36c824c6",
       "deleted": false,
       "listed": true,
       "badge": "完结",
@@ -7439,6 +7473,7 @@
         }
       ],
       "total_words": 379038,
+      "cover_hash": "ef8bfdcc",
       "deleted": false,
       "listed": true,
       "badge": "",
@@ -7635,6 +7670,7 @@
         }
       ],
       "total_words": 131935,
+      "cover_hash": "f8f57ec1",
       "deleted": false,
       "listed": true,
       "badge": "完结",

@@ -975,7 +975,7 @@
       const theme = pickCoverTheme(w);
       const coverKicker = esc((w.collection && w.collection !== rawTitle) ? w.collection : st.code);
       const ratioCls = w.id === "W-026" ? " ratio-9-16" : "";
-      const bgImg = `<img class="cover-bg-img" src="${esc(withVersionQuery(w.cover_image))}" alt="" loading="lazy" decoding="async" />`;
+      const bgImg = `<img class="cover-bg-img" src="${esc(withVersionQuery(w.cover_image, w.cover_hash || ""))}" alt="" loading="lazy" decoding="async" />`;
       if (theme === "theme-photo") {
         return `<div class="book-cover-art has-img theme-photo${ratioCls}">
           ${bgImg}
@@ -2877,7 +2877,7 @@
         const w = currentWork;
         const ch = (w.chapters && w.chapters[currentChIdx]) || (w.chapters && w.chapters[0]) || { title: "", content: "", words: 0 };
         const qrUrl = getPublicQrUrl(shareMode);
-        const coverImg = await loadPosterImage(w.cover_image || "");
+        const coverImg = await loadPosterImage(w.cover_image ? withVersionQuery(w.cover_image, w.cover_hash || "") : "");
 
         const W = 720, H = 980;
         const SERIF = "'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC','PingFang SC','Microsoft YaHei',serif";

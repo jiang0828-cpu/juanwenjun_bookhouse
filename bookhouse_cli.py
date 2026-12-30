@@ -602,6 +602,11 @@ def load_all_data() -> dict:
                     })
             meta["chapters"] = chapters
             meta["total_words"] = sum(c["words"] for c in chapters)
+            cov_rel = str(meta.get("cover_image") or "").lstrip("/")
+            if cov_rel:
+                cov_file = PUBLIC_DIR / cov_rel
+                if cov_file.is_file():
+                    meta["cover_hash"] = hashlib.md5(cov_file.read_bytes()).hexdigest()[:8]
             works.append(meta)
 
     issues = []

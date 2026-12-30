@@ -51,6 +51,7 @@ class FastBootChunkingTest(unittest.TestCase):
         html = (root / "public" / "index.html").read_text(encoding="utf-8")
         self.assertIn("withVersionQuery(", html)
         self.assertIn('cache: "reload"', html)
+        self.assertIn("w.cover_hash", html)
 
 
 if __name__ == "__main__":

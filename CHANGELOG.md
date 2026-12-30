@@ -6,8 +6,8 @@
 
 ## 一、版本迭代日志
 
-### [v3.80 · 2026-12-30] 重绘《满腹情》写实雨夜街头主视觉封面并去重封面同字小标（`public/assets/cover_w036.jpg`、`public/index.html`）
-- 将 `cover_w036.jpg` 升级为雨夜街头面摊暖灯下外卖骑手捧碗夜宵、斑马线白领撑伞守候的 35mm 纪实写实主视觉；在 `renderCoverArt()` 中新增 `coverKicker` 判重逻辑，当合集名与书名相同时改显体裁徽标（如 `散文 · 满腹情`、`纪实 · 月旦评`），杜绝封面上同字重复。
+### [v3.80 · 2026-12-30] 重绘《满腹情》写实雨夜街头主视觉封面、去重封面同字小标并修复封面哈希缓存（`public/assets/cover_w036.jpg`、`public/index.html`、`bookhouse_cli.py`）
+- 将 `cover_w036.jpg` 升级为雨夜街头面摊暖灯下外卖骑手捧碗夜宵、斑马线白领撑伞守候的 35mm 纪实写实主视觉；在 `renderCoverArt()` 中新增 `coverKicker` 判重逻辑，当合集名与书名相同时改显体裁徽标（如 `散文 · 满腹情`），杜绝同字重复；同时在 `load_all_data()` 计算每部封面文件的 8 位字节摘要 `cover_hash` 并传给 `withVersionQuery()` 与书摘海报渲染器，根治仅替换封面图时浏览器继续命中旧 `?v=` 缓存的问题。
 
 ### [v3.79 · 2026-12-30] 新立感性百工大师「沾衣」并上线《满腹情》专栏首期五篇（W-036）
 - **新立驻馆作家「沾衣」（`masters/livelihood-emotion/`、`bookhouse_cli.py`、`.agents/skills/wenjun-livelihood-emotion/`）**：确立“情感驱动 · 体感先行 · 不拘文体”的写作法度，负责 `散文随笔 · 满腹情` 书架，与秉笔《月旦评》形成“一理一情”双柱呼应。
