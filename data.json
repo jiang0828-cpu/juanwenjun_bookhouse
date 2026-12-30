@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-30 10:49",
+  "updated_at": "2026-12-30 11:04",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -214,47 +214,47 @@
         {
           "id": "01",
           "title": "第1期｜【月旦评·观世】哈瓦那的断电夜与迈阿密咖啡窗：三十年的美古旧账",
-          "words": 3324,
+          "words": 3312,
           "updated": "2026-12-30",
           "chunk": "chapters/W-035/c0.json"
         },
         {
           "id": "02",
           "title": "第2期｜【月旦评·观政】食品代工“甩锅账”终结？24小时召回与三十年的责任边界",
-          "words": 3296,
+          "words": 3284,
           "updated": "2026-12-30",
           "chunk": "chapters/W-035/c0.json"
         },
         {
           "id": "03",
           "title": "第3期｜【月旦评·观财】五千六百美元跌回三千六：岁末银行“卖金热”与美联储再加息的暗账",
-          "words": 3798,
+          "words": 3786,
           "updated": "2026-12-30",
           "chunk": "chapters/W-035/c0.json"
         },
         {
           "id": "04",
           "title": "第4期｜【月旦评·观巷】红灯停表之后：十四万骑手领补贴与新就业社保的十年坎",
-          "words": 3775,
+          "words": 3763,
           "updated": "2026-12-30",
           "chunk": "chapters/W-035/c0.json"
         },
         {
           "id": "05",
           "title": "第5期｜【月旦评·观财】告别期房垫资：现房销售、“好房子”与两万亿二手经济",
-          "words": 3674,
+          "words": 3662,
           "updated": "2026-12-30",
           "chunk": "chapters/W-035/c0.json"
         },
         {
           "id": "06",
           "title": "第6期｜【月旦评·观世】改道的货轮与高悬的卫星：2026年岁末重构中的全球贸易版图",
-          "words": 3755,
+          "words": 3743,
           "updated": "2026-12-30",
           "chunk": "chapters/W-035/c0.json"
         }
       ],
-      "total_words": 21622,
+      "total_words": 21550,
       "deleted": false,
       "listed": true,
       "badge": "",
