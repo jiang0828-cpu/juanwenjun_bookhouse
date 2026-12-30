@@ -973,6 +973,7 @@
         </div>`;
       }
       const theme = pickCoverTheme(w);
+      const coverKicker = esc((w.collection && w.collection !== rawTitle) ? w.collection : st.code);
       const ratioCls = w.id === "W-026" ? " ratio-9-16" : "";
       const bgImg = `<img class="cover-bg-img" src="${esc(withVersionQuery(w.cover_image))}" alt="" loading="lazy" decoding="async" />`;
       if (theme === "theme-photo") {
@@ -1001,7 +1002,7 @@
           ${bgImg}
           <div class="cover-noir-band">
             <div class="cover-noir-title-wrap">
-              <div class="cover-kicker">${esc(w.collection || st.code)}</div>
+              <div class="cover-kicker">${coverKicker}</div>
               <div class="cover-title${longCls}">${title}</div>
               ${sub}
             </div>
@@ -1012,7 +1013,7 @@
       if (theme === "theme-scifi") {
         return `<div class="book-cover-art has-img theme-scifi">
           ${bgImg}
-          <div class="cover-kicker">${w.id === "W-021" ? "2050 · " : ""}${esc(w.collection || st.code)}</div>
+          <div class="cover-kicker">${w.id === "W-021" ? "2050 · " : ""}${coverKicker}</div>
           <div>
             <div class="cover-title${longCls}">${title}</div>
             ${sub}
@@ -1024,7 +1025,7 @@
         return `<div class="book-cover-art has-img theme-poetic">
           ${bgImg}
           <div class="cover-poetic-band">
-            <div class="cover-kicker">${esc(w.collection || st.code)}</div>
+            <div class="cover-kicker">${coverKicker}</div>
             <div class="cover-title${longCls}">${title}</div>
             ${sub}
             <div class="cover-author">${author}</div>
@@ -1034,7 +1035,7 @@
       if (theme === "theme-stage") {
         return `<div class="book-cover-art has-img theme-stage">
           ${bgImg}
-          <div class="cover-kicker">${esc(w.collection || st.code)}</div>
+          <div class="cover-kicker">${coverKicker}</div>
           <div class="cover-stage-bot">
             <div class="cover-title${longCls}">${title}</div>
             ${sub}
@@ -1045,7 +1046,7 @@
       return `<div class="book-cover-art has-img theme-digest">
         ${bgImg}
         <div class="cover-mast">
-          <span class="cover-kicker">${esc(w.collection || st.code)}</span>
+          <span class="cover-kicker">${coverKicker}</span>
           <span class="cover-chop">刊</span>
         </div>
         <div>
