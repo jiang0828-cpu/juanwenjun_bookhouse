@@ -14,7 +14,7 @@
     },
     "current-affairs": {
       "name": "秉笔（月旦评 · 观世/观政/观财/观巷深度时评）",
-      "soul_hash": "503e709b6991"
+      "soul_hash": "f60941e2505f"
     },
     "digest-editor": {
       "name": "市声斋主（文摘杂志 · 《街角》主编）",
@@ -5069,12 +5069,12 @@
       "cover": "assets/cover_w035.jpg",
       "listed": true,
       "auto_write": false,
-      "summary_hash": "9cadcf8b740f",
+      "summary_hash": "f8002e76e340",
       "chapters": {
         "01": {
-          "title": "第1期｜【月旦评·观世】哈瓦那凌晨三十二枚炸弹：把2026美古断交放回三十年的油轮与宪章里",
-          "words": 7711,
-          "hash": "9b1c41657fec"
+          "title": "第1期｜【月旦评·观世】哈瓦那的断电夜与迈阿密咖啡窗：三十年的美古旧账",
+          "words": 3427,
+          "hash": "671857622f1d"
         }
       }
     }
