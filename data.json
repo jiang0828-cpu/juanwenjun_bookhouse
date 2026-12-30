@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-30 11:06",
+  "updated_at": "2026-12-30 11:22",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -165,6 +165,13 @@
       "tagline": "用记者的严谨、学者的纵深、文人的笔法，把一件正在发生的事，放回它三十年的历史里"
     },
     {
+      "id": "livelihood-emotion",
+      "pen_name": "沾衣",
+      "name": "沾衣（满腹情 · 百工体感与社会情绪随感）",
+      "genre": "散文随笔",
+      "tagline": "工服脱下来之前，谁不是把情绪咬碎了往肚里咽？我干过许多行当，只愿替千行百业心里那点不敢发声的波澜，留一处只讲人心的停靠处"
+    },
+    {
       "id": "literary-connoisseur",
       "pen_name": "枕书",
       "name": "枕书（文学品鉴 · 审读与创作扶正）",
@@ -185,13 +192,76 @@
       "四审时代器物与风俗：按古代王朝、清末民国、票证年代、当代(≤2023)四档锁死度量衡、器物与南北礼俗",
       "五审AI味零容忍手术：清零机械对举句、顿悟套话、网文神态词与篇末抽象说教升华尾段"
     ],
-    "works_audited": 28,
-    "chapters_audited": 896,
+    "works_audited": 29,
+    "chapters_audited": 901,
     "ok": true,
     "total_errors": 0,
     "total_warnings": 0
   },
   "works": [
+    {
+      "id": "W-036",
+      "slug": "man-fu-qing",
+      "title": "满腹情",
+      "cover_image": "assets/cover_w036.jpg",
+      "cover_short_title": "满腹情",
+      "cover_subtitle": "千行百业的体温 · 社会气压里没说出口的心事",
+      "genre": "散文随笔",
+      "collection": "满腹情",
+      "era_profile": "contemporary",
+      "master_id": "livelihood-emotion",
+      "author_display": "沾衣",
+      "summary": "脱下工服之前，每个人心里都压着一阵没跟外人说破的潮水。代驾师傅后备箱里那声响了一路的折叠车、收摊前菜场为了三毛钱涨红的眼圈、急诊夜班换班室冷掉的那半杯美式、大雨夜写字楼玻璃里外同时望向路面的两双眼睛——《满腹情》不拘体裁、不讲大道理，替千行百业贴身走过一遭，把社会气压落到人身上的委屈、体面与骤然心软，一笔笔写热给你看。",
+      "auto_write": false,
+      "gate_score": 98.0,
+      "status": "serializing",
+      "issue": "ISS-2026-02",
+      "published_at": "2026-12-30",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "第1期｜【随笔 · 工牌之外】后备箱里折叠车响了一声",
+          "words": 2365,
+          "updated": "2026-12-30",
+          "chunk": "chapters/W-036/c0.json"
+        },
+        {
+          "id": "02",
+          "title": "第2期｜【街头对话 · 街巷气压】收摊前二十分钟的三毛钱",
+          "words": 2163,
+          "updated": "2026-12-30",
+          "chunk": "chapters/W-036/c0.json"
+        },
+        {
+          "id": "03",
+          "title": "第3期｜【第一人称岗位手记 · 吾曾立处】我被叫了七百声“服务员”的那天",
+          "words": 2687,
+          "updated": "2026-12-30",
+          "chunk": "chapters/W-036/c0.json"
+        },
+        {
+          "id": "04",
+          "title": "第4期｜【未寄出的语音独白 · 寸心微澜】换班室冷掉的那半杯美式",
+          "words": 2398,
+          "updated": "2026-12-30",
+          "chunk": "chapters/W-036/c0.json"
+        },
+        {
+          "id": "05",
+          "title": "第5期｜【散文诗性短镜头 · 工牌之外】同一场秋雨落进两扇不同的门",
+          "words": 1898,
+          "updated": "2026-12-30",
+          "chunk": "chapters/W-036/c0.json"
+        }
+      ],
+      "total_words": 11511,
+      "deleted": false,
+      "listed": true,
+      "badge": "",
+      "featured": true,
+      "featured_rank": 1,
+      "last_updated": "2026-12-30 00:00"
+    },
     {
       "id": "W-035",
       "slug": "yue-dan-ping",
@@ -259,7 +329,7 @@
       "listed": true,
       "badge": "",
       "featured": true,
-      "featured_rank": 1,
+      "featured_rank": 2,
       "last_updated": "2026-12-30 00:00"
     },
     {
@@ -427,7 +497,7 @@
       "listed": true,
       "badge": "",
       "featured": true,
-      "featured_rank": 2,
+      "featured_rank": 3,
       "last_updated": "2026-12-29 00:00"
     },
     {
@@ -622,8 +692,8 @@
       "deleted": false,
       "listed": true,
       "badge": "完结",
-      "featured": true,
-      "featured_rank": 3,
+      "featured": false,
+      "featured_rank": 0,
       "last_updated": "2026-12-29 00:00"
     },
     {
@@ -7609,7 +7679,7 @@
     }
   ],
   "weights": {
-    "updated_at": "2026-12-16 11:27",
+    "updated_at": "2026-12-30 11:20",
     "masters": {
       "luyao-fiction": {
         "weight": 1.2,
@@ -7749,6 +7819,12 @@
         "feedback_count": 0,
         "status": "boosted"
       },
+      "livelihood-emotion": {
+        "weight": 1.16,
+        "avg_rating": 8.8,
+        "feedback_count": 0,
+        "status": "active"
+      },
       "literary-connoisseur": {
         "weight": 1.3,
         "avg_rating": 9.5,
@@ -7761,13 +7837,14 @@
   "handbook": "",
   "changelog": "",
   "curation": {
-    "updated_at": "2026-12-30 10:25:00",
+    "updated_at": "2026-12-30 11:20:00",
     "featured": [
+      "W-036",
       "W-035",
-      "W-034",
-      "W-033"
+      "W-034"
     ],
     "order": [
+      "W-036",
       "W-035",
       "W-034",
       "W-033",
@@ -7870,6 +7947,7 @@
       {
         "name": "散文随笔",
         "collections": [
+          "满腹情",
           "灯下随笔",
           "山河手记"
         ]
@@ -8111,6 +8189,13 @@
         "badge": "定更",
         "genre": "社会观察",
         "collection": "月旦评"
+      },
+      "W-036": {
+        "listed": true,
+        "auto_write": false,
+        "badge": "定更",
+        "genre": "散文随笔",
+        "collection": "满腹情"
       }
     }
   },
