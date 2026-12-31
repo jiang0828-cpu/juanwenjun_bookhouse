@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-31 14:01",
+  "updated_at": "2026-12-31 14:31",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -200,12 +200,229 @@
       "五审AI味零容忍手术：清零机械对举句、顿悟套话、网文神态词与篇末抽象说教升华尾段"
     ],
     "works_audited": 30,
-    "chapters_audited": 911,
+    "chapters_audited": 915,
     "ok": true,
     "total_errors": 0,
     "total_warnings": 0
   },
   "works": [
+    {
+      "id": "W-009",
+      "slug": "jiejiao",
+      "title": "街角",
+      "genre": "文摘杂志",
+      "collection": "街角",
+      "master_id": "digest-editor",
+      "author_display": "市声斋主 · 主编",
+      "summary": "以世俗生活打底、向更宽人间打开的原创文摘月刊：世相故事、人间博物、破壁札记、史海微尘、田野切片与荒诞一幕。现已出至第三期《新岁号》，真实、多元、有余味。",
+      "status": "serializing",
+      "issue": "街角·第三期（新岁号）",
+      "published_at": "2026-12-10",
+      "updated_at": "2026-12-31 14:20",
+      "cover_image": "assets/cover_w009.jpg",
+      "cover_short_title": "街角",
+      "cover_subtitle": "世俗烟火与更宽人间的原创文摘",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "创刊词｜街角有灯",
+          "words": 614,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "02",
+          "title": "目录｜创刊号 · 冬季号",
+          "words": 432,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "03",
+          "title": "街角故事｜多付的二十八块八",
+          "words": 1201,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "04",
+          "title": "烟火人间｜菜市场七点半",
+          "words": 1027,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "05",
+          "title": "小满语｜日子里的五粒盐",
+          "words": 479,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "06",
+          "title": "市井余味｜修表的老周",
+          "words": 906,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "07",
+          "title": "家常话｜我和母亲对了个暗号",
+          "words": 917,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "08",
+          "title": "巷口奇谈｜三楼的灯",
+          "words": 1274,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "09",
+          "title": "编后记｜下期还在这个街角",
+          "words": 378,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "10",
+          "title": "卷首｜从街角抬头看天",
+          "words": 408,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "11",
+          "title": "目录｜第二期 · 岁末号",
+          "words": 560,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "12",
+          "title": "世相人间｜老陈的抵押车",
+          "words": 1431,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "13",
+          "title": "人间博物｜探空气球的落点",
+          "words": 1188,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "14",
+          "title": "破壁札记｜五个反常识的账",
+          "words": 636,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "15",
+          "title": "史海微尘｜万历年的驿站草料账",
+          "words": 1000,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "16",
+          "title": "田野切片｜三号机房的二手CT",
+          "words": 1110,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "17",
+          "title": "荒诞一幕｜候车室第七排",
+          "words": 1279,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "18",
+          "title": "编后记｜把窗子再推开半寸",
+          "words": 440,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "19",
+          "title": "卷首｜慢半拍的钟",
+          "words": 540,
+          "updated": "2026-12-11 09:34",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "20",
+          "title": "目录｜第三期 · 新岁号",
+          "words": 522,
+          "updated": "2026-12-12 19:46",
+          "chunk": "chapters/W-009/c0.json"
+        },
+        {
+          "id": "21",
+          "title": "世相人间｜南极寄来的汇款单",
+          "words": 2412,
+          "updated": "2026-12-13 11:31",
+          "chunk": "chapters/W-009/c1.json"
+        },
+        {
+          "id": "22",
+          "title": "人间博物｜百叶箱里的风",
+          "words": 1533,
+          "updated": "2026-12-13 17:51",
+          "chunk": "chapters/W-009/c1.json"
+        },
+        {
+          "id": "23",
+          "title": "破壁札记｜忙中出错的五笔糊涂账",
+          "words": 636,
+          "updated": "2026-12-16 13:38",
+          "chunk": "chapters/W-009/c1.json"
+        },
+        {
+          "id": "24",
+          "title": "史海微尘｜乾隆三十八年的抄书匠",
+          "words": 1289,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c1.json"
+        },
+        {
+          "id": "25",
+          "title": "田野切片｜复读班门口的胶装机",
+          "words": 1642,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c1.json"
+        },
+        {
+          "id": "26",
+          "title": "荒诞一幕｜茶水间的空气炸锅",
+          "words": 1536,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c1.json"
+        },
+        {
+          "id": "27",
+          "title": "编后记｜留一件不赶时间的事",
+          "words": 473,
+          "updated": "2026-12-31 14:20",
+          "chunk": "chapters/W-009/c1.json"
+        }
+      ],
+      "total_words": 25863,
+      "cover_hash": "b0c54421",
+      "deleted": false,
+      "listed": true,
+      "auto_write": false,
+      "badge": "",
+      "featured": true,
+      "featured_rank": 1,
+      "last_updated": "2026-12-31 14:20"
+    },
     {
       "id": "W-037",
       "slug": "hui-chu-fang",
@@ -302,7 +519,7 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 1,
+      "featured_rank": 2,
       "last_updated": "2026-12-31 00:00"
     },
     {
@@ -366,7 +583,7 @@
       "listed": true,
       "badge": "",
       "featured": true,
-      "featured_rank": 2,
+      "featured_rank": 3,
       "last_updated": "2026-12-30 00:00"
     },
     {
@@ -436,8 +653,8 @@
       "deleted": false,
       "listed": true,
       "badge": "",
-      "featured": true,
-      "featured_rank": 3,
+      "featured": false,
+      "featured_rank": 0,
       "last_updated": "2026-12-30 00:00"
     },
     {
@@ -4834,195 +5051,6 @@
       "last_updated": "2026-12-16 13:12"
     },
     {
-      "id": "W-009",
-      "slug": "jiejiao",
-      "title": "街角",
-      "genre": "文摘杂志",
-      "collection": "街角",
-      "master_id": "digest-editor",
-      "author_display": "市声斋主 · 主编",
-      "summary": "以世俗生活打底、向更宽人间打开的原创文摘月刊：世相故事、人间博物、破壁札记、史海微尘、田野切片与荒诞一幕。真实、多元、有余味。",
-      "status": "published",
-      "issue": "街角·第二期（2026 年 12 月）",
-      "published_at": "2026-12-10",
-      "updated_at": "2026-12-10 22:40",
-      "cover_image": "assets/cover_w009.jpg",
-      "cover_short_title": "街角",
-      "cover_subtitle": "世俗烟火与更宽人间的原创文摘",
-      "chapters": [
-        {
-          "id": "01",
-          "title": "创刊词｜街角有灯",
-          "words": 614,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "02",
-          "title": "目录｜创刊号 · 冬季号",
-          "words": 432,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "03",
-          "title": "街角故事｜多付的二十八块八",
-          "words": 1201,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "04",
-          "title": "烟火人间｜菜市场七点半",
-          "words": 1027,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "05",
-          "title": "小满语｜日子里的五粒盐",
-          "words": 479,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "06",
-          "title": "市井余味｜修表的老周",
-          "words": 906,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "07",
-          "title": "家常话｜我和母亲对了个暗号",
-          "words": 917,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "08",
-          "title": "巷口奇谈｜三楼的灯",
-          "words": 1274,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "09",
-          "title": "编后记｜下期还在这个街角",
-          "words": 378,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "10",
-          "title": "卷首｜从街角抬头看天",
-          "words": 408,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "11",
-          "title": "目录｜第二期 · 岁末号",
-          "words": 560,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "12",
-          "title": "世相人间｜老陈的抵押车",
-          "words": 1431,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "13",
-          "title": "人间博物｜探空气球的落点",
-          "words": 1188,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "14",
-          "title": "破壁札记｜五个反常识的账",
-          "words": 636,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "15",
-          "title": "史海微尘｜万历年的驿站草料账",
-          "words": 1000,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "16",
-          "title": "田野切片｜三号机房的二手CT",
-          "words": 1110,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "17",
-          "title": "荒诞一幕｜候车室第七排",
-          "words": 1279,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "18",
-          "title": "编后记｜把窗子再推开半寸",
-          "words": 440,
-          "updated": "2026-12-10 22:40",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "19",
-          "title": "世相人间｜修表摊上的赊账本",
-          "words": 2025,
-          "updated": "2026-12-11 09:34",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "20",
-          "title": "人间博物｜A4 只有 435",
-          "words": 968,
-          "updated": "2026-12-12 19:46",
-          "chunk": "chapters/W-009/c0.json"
-        },
-        {
-          "id": "21",
-          "title": "破壁札记｜手机里五个没说破的账",
-          "words": 517,
-          "updated": "2026-12-13 11:31",
-          "chunk": "chapters/W-009/c1.json"
-        },
-        {
-          "id": "22",
-          "title": "史海微尘｜宣统三年的一双银镯",
-          "words": 856,
-          "updated": "2026-12-13 17:51",
-          "chunk": "chapters/W-009/c1.json"
-        },
-        {
-          "id": "23",
-          "title": "田野切片｜胶装十八，双面五毛",
-          "words": 1032,
-          "updated": "2026-12-16 13:38",
-          "chunk": "chapters/W-009/c1.json"
-        }
-      ],
-      "total_words": 20678,
-      "cover_hash": "b0c54421",
-      "deleted": false,
-      "listed": true,
-      "auto_write": true,
-      "badge": "新书",
-      "featured": false,
-      "featured_rank": 0,
-      "last_updated": "2026-12-16 13:38"
-    },
-    {
       "id": "W-003",
       "slug": "cough-syrup",
       "title": "半瓶止咳糖浆",
@@ -7985,13 +8013,14 @@
   "handbook": "",
   "changelog": "",
   "curation": {
-    "updated_at": "2026-12-31 13:40:00",
+    "updated_at": "2026-12-31 14:25:00",
     "featured": [
+      "W-009",
       "W-037",
-      "W-036",
-      "W-035"
+      "W-036"
     ],
     "order": [
+      "W-009",
       "W-037",
       "W-036",
       "W-035",
@@ -8017,7 +8046,6 @@
       "W-012",
       "W-011",
       "W-001",
-      "W-009",
       "W-003",
       "W-004",
       "W-005",
@@ -8154,8 +8182,8 @@
       },
       "W-009": {
         "listed": true,
-        "auto_write": true,
-        "badge": "新书",
+        "auto_write": false,
+        "badge": "定更",
         "genre": "文摘杂志",
         "collection": "街角"
       },

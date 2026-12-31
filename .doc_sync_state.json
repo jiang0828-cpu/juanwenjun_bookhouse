@@ -409,8 +409,8 @@
       "author": "市声斋主 · 主编",
       "cover": "assets/cover_w009.jpg",
       "listed": true,
-      "auto_write": true,
-      "summary_hash": "2649d7872a38",
+      "auto_write": false,
+      "summary_hash": "c016829ec6d8",
       "chapters": {
         "01": {
           "title": "创刊词｜街角有灯",
@@ -503,29 +503,49 @@
           "hash": "a12dd54340fd"
         },
         "19": {
-          "title": "世相人间｜修表摊上的赊账本",
-          "words": 2025,
-          "hash": "52ef719e16b0"
+          "title": "卷首｜慢半拍的钟",
+          "words": 540,
+          "hash": "ee81395cb0c1"
         },
         "20": {
-          "title": "人间博物｜A4 只有 435",
-          "words": 968,
-          "hash": "9b00e45d515a"
+          "title": "目录｜第三期 · 新岁号",
+          "words": 522,
+          "hash": "f66c7690d1d8"
         },
         "21": {
-          "title": "破壁札记｜手机里五个没说破的账",
-          "words": 517,
-          "hash": "f543870c14d4"
+          "title": "世相人间｜南极寄来的汇款单",
+          "words": 2412,
+          "hash": "f46cea3980ac"
         },
         "22": {
-          "title": "史海微尘｜宣统三年的一双银镯",
-          "words": 856,
-          "hash": "d8035aea1f1c"
+          "title": "人间博物｜百叶箱里的风",
+          "words": 1533,
+          "hash": "68dedd1e40eb"
         },
         "23": {
-          "title": "田野切片｜胶装十八，双面五毛",
-          "words": 1032,
-          "hash": "30de3c97168e"
+          "title": "破壁札记｜忙中出错的五笔糊涂账",
+          "words": 636,
+          "hash": "5753970e5d68"
+        },
+        "24": {
+          "title": "史海微尘｜乾隆三十八年的抄书匠",
+          "words": 1289,
+          "hash": "229683009105"
+        },
+        "25": {
+          "title": "田野切片｜复读班门口的胶装机",
+          "words": 1642,
+          "hash": "b1169ec51aef"
+        },
+        "26": {
+          "title": "荒诞一幕｜茶水间的空气炸锅",
+          "words": 1536,
+          "hash": "f692ad93a448"
+        },
+        "27": {
+          "title": "编后记｜留一件不赶时间的事",
+          "words": 473,
+          "hash": "181890b8f71d"
         }
       }
     },
