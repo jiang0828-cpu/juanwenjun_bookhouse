@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 13:56",
+  "updated_at": "2027-01-02 07:58",
   "masters": {
     "luyao-fiction": {
       "weight": 1.2,
@@ -146,6 +146,12 @@
       "status": "active"
     },
     "noir-realism": {
+      "weight": 1.16,
+      "avg_rating": 8.8,
+      "feedback_count": 0,
+      "status": "active"
+    },
+    "dream-psychology": {
       "weight": 1.16,
       "avg_rating": 8.8,
       "feedback_count": 0,

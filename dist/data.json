@@ -1,7 +1,7 @@
 {
   "platform_name": "文隽书屋",
   "subtitle": "多大师协同创作 · 三审三校安全把关 · 自我进化文学馆",
-  "updated_at": "2026-12-31 14:31",
+  "updated_at": "2027-01-02 07:58",
   "masters": [
     {
       "id": "luyao-fiction",
@@ -179,6 +179,13 @@
       "tagline": "世道底色越是凄凉，人越不能闭着眼写童话。我看过白纸黑字底下怎样吃人，也见过黑灯瞎火里怎样讲账——只写把命押进黑白缝隙里冲刺的小人物，怎么带着一身伤疤，硬生生拼出一片见光的局面"
     },
     {
+      "id": "dream-psychology",
+      "pen_name": "叩扉",
+      "name": "叩扉（深度心理 · 梦境解析与当代人心叙事）",
+      "genre": "心性哲思",
+      "tagline": "人在白天说尽了体面话，唯有闭上眼做梦时才肯对自己说真话。我不做算命先生的吉凶占卜，只陪你在荒诞的梦境碎片里，认出那个被社会规训藏起来的自己"
+    },
+    {
       "id": "literary-connoisseur",
       "pen_name": "枕书",
       "name": "枕书（文学品鉴 · 审读与创作扶正）",
@@ -199,13 +206,77 @@
       "四审时代器物与风俗：按古代王朝、清末民国、票证年代、当代(≤2023)四档锁死度量衡、器物与南北礼俗",
       "五审AI味零容忍手术：清零机械对举句、顿悟套话、网文神态词与篇末抽象说教升华尾段"
     ],
-    "works_audited": 30,
-    "chapters_audited": 915,
+    "works_audited": 31,
+    "chapters_audited": 920,
     "ok": true,
     "total_errors": 0,
     "total_warnings": 0
   },
   "works": [
+    {
+      "id": "W-038",
+      "slug": "jie-meng-shuo-hua-de-ren",
+      "title": "借梦说话的人",
+      "cover_image": "assets/cover_w038.jpg",
+      "cover_short_title": "借梦说话的人",
+      "cover_subtitle": "半卷人间暗事 · 半卷梦与心理学深解",
+      "genre": "心性哲思",
+      "collection": "梦与心理",
+      "era_profile": "contemporary",
+      "master_id": "dream-psychology",
+      "author_display": "叩扉",
+      "summary": "人在白天说尽了体面话，只有闭上眼做梦时才肯对自己吐露真言。老城梧桐巷有一间傍晚六点才亮灯的咨询室，裁掉十年老友后总梦见透明电梯坠向负三层的技术总监、身家千万却夜夜在考场面对无字白卷的老板、跪在地上给空鱼缸换水的退休母亲、婚礼前夜穿反红皮鞋狂奔的好姑娘，挨个推门入座。前半卷是抽丝剥茧的人心故事，后半卷是深入浅出的心理学拆梦手记——陪你在荒诞的午夜梦境里，认出那个被社会规训藏起来的自己。",
+      "auto_write": false,
+      "gate_score": 98.5,
+      "status": "serializing",
+      "issue": "ISS-2026-02",
+      "published_at": "2027-01-02",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "第一案｜永远停在负三层的透明电梯",
+          "words": 3869,
+          "updated": "2027-01-02",
+          "chunk": "chapters/W-038/c0.json"
+        },
+        {
+          "id": "02",
+          "title": "第二案｜考场上突然字迹全消的准考证",
+          "words": 3415,
+          "updated": "2027-01-02",
+          "chunk": "chapters/W-038/c0.json"
+        },
+        {
+          "id": "03",
+          "title": "第三案｜给空鱼缸换水的母亲",
+          "words": 3623,
+          "updated": "2027-01-02",
+          "chunk": "chapters/W-038/c0.json"
+        },
+        {
+          "id": "04",
+          "title": "第四案｜婚礼前夜穿反的红皮鞋",
+          "words": 3430,
+          "updated": "2027-01-02",
+          "chunk": "chapters/W-038/c0.json"
+        },
+        {
+          "id": "05",
+          "title": "第五案｜怎么也投不进硬币的旧公用电话",
+          "words": 4083,
+          "updated": "2027-01-02",
+          "chunk": "chapters/W-038/c0.json"
+        }
+      ],
+      "total_words": 18420,
+      "cover_hash": "70d964f0",
+      "deleted": false,
+      "listed": true,
+      "badge": "",
+      "featured": true,
+      "featured_rank": 1,
+      "last_updated": "2027-01-02 00:00"
+    },
     {
       "id": "W-009",
       "slug": "jiejiao",
@@ -420,7 +491,7 @@
       "auto_write": false,
       "badge": "",
       "featured": true,
-      "featured_rank": 1,
+      "featured_rank": 2,
       "last_updated": "2026-12-31 14:20"
     },
     {
@@ -519,7 +590,7 @@
       "listed": true,
       "badge": "完结",
       "featured": true,
-      "featured_rank": 2,
+      "featured_rank": 3,
       "last_updated": "2026-12-31 00:00"
     },
     {
@@ -582,8 +653,8 @@
       "deleted": false,
       "listed": true,
       "badge": "",
-      "featured": true,
-      "featured_rank": 3,
+      "featured": false,
+      "featured_rank": 0,
       "last_updated": "2026-12-30 00:00"
     },
     {
@@ -7849,7 +7920,7 @@
     }
   ],
   "weights": {
-    "updated_at": "2026-12-31 13:56",
+    "updated_at": "2027-01-02 07:58",
     "masters": {
       "luyao-fiction": {
         "weight": 1.2,
@@ -8001,6 +8072,12 @@
         "feedback_count": 0,
         "status": "active"
       },
+      "dream-psychology": {
+        "weight": 1.16,
+        "avg_rating": 8.8,
+        "feedback_count": 0,
+        "status": "active"
+      },
       "literary-connoisseur": {
         "weight": 1.3,
         "avg_rating": 9.5,
@@ -8013,13 +8090,14 @@
   "handbook": "",
   "changelog": "",
   "curation": {
-    "updated_at": "2026-12-31 14:25:00",
+    "updated_at": "2027-01-02 07:50:00",
     "featured": [
-      "W-009",
+      "W-038",
       "W-037",
-      "W-036"
+      "W-009"
     ],
     "order": [
+      "W-038",
       "W-009",
       "W-037",
       "W-036",
@@ -8117,6 +8195,7 @@
       {
         "name": "心性哲思",
         "collections": [
+          "梦与心理",
           "佛学与觉察",
           "古典哲思",
           "生命省思"
@@ -8381,6 +8460,13 @@
         "badge": "完结",
         "genre": "小说连载",
         "collection": "黑白世相"
+      },
+      "W-038": {
+        "listed": true,
+        "auto_write": false,
+        "badge": "连载",
+        "genre": "心性哲思",
+        "collection": "梦与心理"
       }
     }
   },
